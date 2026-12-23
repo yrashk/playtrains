@@ -142,3 +142,7 @@ noscript { position: fixed; inset: 0; display: grid; place-items: center; }
   .desk :is(#switch, #swap), .desk :is(#switch, #swap).up { left: var(--pad); bottom: calc(max(20px, env(safe-area-inset-bottom)) + 104px); transform: none; } .desk #switch button { width: calc((100vw - 124px - 2 * var(--pad)) / 2); } .desk #swap { width: 118px; }
   .desk #map { left: calc((100vw - 110px) / 2); bottom: calc(max(20px, env(safe-area-inset-bottom)) + 206px); width: min(38vw, calc((var(--desk) - 244px) * 1.26)); }
 }
+
+#swap { width: clamp(170px, 34vmin, 280px) !important; box-shadow: 0 0 0 8px rgba(255, 211, 77, .35), 0 14px 34px rgba(0, 0, 0, .45); }
+#swap em { position: absolute; left: 50%; bottom: -14px; transform: translateX(-50%); padding: 6px 18px; border-radius: 20px; background: #2fa36b; color: #fff; font: 900 20px/1.2 inherit; font-family: inherit; font-style: normal; white-space: nowrap; }
+@media (max-height: 520px) { #swap { width: min(170px, 42vh) !important; } } .desk #swap { width: min(34vw, 180px) !important; }

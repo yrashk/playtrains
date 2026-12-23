@@ -195,8 +195,8 @@ export function nearTrack(x, z) { const t = nearBase(x, z); let d = t.dist ** 2;
 /** The mountain line stands on trestles; hills that would swallow it are cut back. */
 export function cutting(x, z) { let h = 1e9; for (const p of high) { const d = Math.hypot(p.x - x, p.z - z); if (d < 30) h = Math.min(h, p.y - 0.9 + Math.max(0, d - 3.2) * 1.3); } return h; }
 
-/** `west` holds Thailand's rails, which are only drawn when they can be seen. */
-export function buildTrack(scene, west, both, tappable) { lay(scene, SNOW.concat(M).filter(s => s !== T)); lay(both, [T], true); lay(west, THAI, true, '#b8a081'); points(scene, tappable, switches.filter(s => !s.land)); points(west, tappable, switches.filter(s => s.land === 'thai')); }
+/** One continuous world: every rail is always there, whichever train she drives. Only the lever posts belong to a land. */
+export function buildTrack(scene, west, both, tappable) { lay(both, SNOW.concat(M).filter(s => s !== T)); lay(both, [T], true); lay(both, [K1], true, '#a79a92'); lay(both, THAI.filter(s => s !== K1), true, '#b8a081'); points(scene, tappable, switches.filter(s => !s.land)); points(west, tappable, switches.filter(s => s.land === 'thai')); }
 function lay(scene, list, plain, gravel = '#8d8aa6') {
   const bed = new Kit(), rails = new Kit(), at = [];
   for (const s of list) {

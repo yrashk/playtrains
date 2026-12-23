@@ -25,7 +25,7 @@ function smooth(prev, value, dt, tolerance = 0.012) {
 export class HeadLook {
   constructor() { this.yaw = this.pitch = this.roll = 0; this.reset(); }
   reset() { this.neutral = null; this.last = -Infinity; this.targetYaw = this.targetPitch = this.targetRoll = 0; this.release(); }
-  release() { this.turn = { rate: 0, dir: 0, since: 0 }; this.depth = 0; this.brow = false; this.browReady = false; this.lean = { dir: 0, since: 0 }; this.tilt = { dir: 0, since: 0, fired: false }; this.notch = this.route = 0; }
+  release() { this.held = null; this.turn = { rate: 0, dir: 0, since: 0 }; this.depth = 0; this.brow = false; this.browReady = false; this.lean = { dir: 0, since: 0 }; this.tilt = { dir: 0, since: 0, fired: false }; this.notch = this.route = 0; }
 
   sample(value, now) {
     if (!value) return this.release();
@@ -49,7 +49,10 @@ export class HeadLook {
     // Leaning steps the lever one notch, then again if the lean is held
     this.depth = smooth(this.depth, 1 - value.depth / base.depth, dt);
     const lean = this.lean.dir ? axis(this.depth, 0.07, 0.21) : axis(this.depth, 0.1, 0.21), dir = Math.sign(lean);
-    if (dir !== this.lean.dir) this.lean = { dir, since: now + 300 };
+    // Her hand on the lever wins: this lean is ignored until she sits back, leans the other way or clearly further
+    if (this.held && (dir !== this.held.dir || (this.depth - this.held.depth) * dir > 0.06)) { this.held = null; this.lean = { dir, since: now + 300 }; }
+    if (this.held) this.lean = { dir, since: Infinity };
+    else if (dir !== this.lean.dir) this.lean = { dir, since: now + 300 };
     else if (dir && now >= this.lean.since) { this.notch += dir; this.lean.since = now + 1100; }
 
     // A held sideways tilt picks a track, once per tilt
@@ -57,6 +60,8 @@ export class HeadLook {
     if (td !== this.tilt.dir) this.tilt = { dir: td, since: now, fired: false };
     else if (td && !this.tilt.fired && now - this.tilt.since >= 220) { this.route = td; this.tilt.fired = true; }
   }
+  /** The lever was moved by hand: let go of the current lean. */
+  yield() { this.notch = 0; if (this.lean.dir) this.held = { dir: this.lean.dir, depth: this.depth }; }
   /** Lever steps (+/-) and route (-1 left, +1 right) since last asked. */
   take() { const r = { notch: this.notch, route: this.route }; this.notch = this.route = 0; return r; }
 

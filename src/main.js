@@ -61,7 +61,7 @@ const lands = {
   snow: { title: ['Jingle', 'the Christmas train'], who: 'jingle', names: SNOW_NAMES, group: snowG, stops: world.stops, station: world.station, home: HOMES.snow, prog: save, paints: PAINTS, start: () => new Path(segs.A, world.station.s + 5), goal: 'To the big tree!', beam: V(0, 0, 25), card: 'Find the ', swaps: [{ ...STOPS.jingle, to: 'thai' }] },
   thai: { title: ['Mali', 'the train from Thailand'], who: 'mali', names: ['elephant', 'gibbon', 'buffalo', 'hornbill', 'cat'], group: thaiG, stops: thai.stops, station: thai.station, home: HOMES.thai, prog: save.thai, paints: STYLES.mali.paints, start: () => new Path(STOPS.mali.seg, STOPS.mali.s), goal: 'To the river!', beam: V(thai.station.pos.x, 0, thai.station.pos.z + 14), card: 'Find the ', swaps: [{ ...STOPS.mali, to: 'snow' }] },
 };
-for (const [id, l] of Object.entries(lands)) { l.id = id; l.path = l.start(); l.train = id === 'snow' ? new Train(scene, l.path, save.paint) : new Train(scene, l.path, l.prog.paint ?? l.paints[0], () => engineOf(l.who), i => carriageOf(l.who, i)); l.train.mine(false); l.train.show(false); l.train.loco.group.userData.land = id; tappable.push(l.train.loco.group); }
+for (const [id, l] of Object.entries(lands)) { l.id = id; l.path = l.start(); l.train = id === 'snow' ? new Train(scene, l.path, save.paint) : new Train(scene, l.path, l.prog.paint ?? l.paints[0], () => engineOf(l.who), i => carriageOf(l.who, i)); l.train.mine(false); l.train.show(false); l.train.loco.group.userData.land = id; tappable.push(l.train.loco.group); for (const w of l.train.wagons) { w.group.userData.tap = 'loco'; w.group.userData.land = id; } }
 let land = lands.snow, train = land.train, path = land.path; const jingle = lands.snow.train, P = () => land.prog;
 // Where she begins: Christmas time belongs to Jingle; otherwise where she left off, and newcomers start inside the mountain
 export const christmas = d => { const m = d.getMonth() + 1, n = d.getDate(); return (m === 12 && n >= 15) || (m === 1 && n <= 7); };
@@ -188,7 +188,7 @@ function setLever(v) {
   leverEl.querySelector('b').style.top = 10 + (3 - v) * 20 + '%'; marks.forEach((m, i) => m.classList.toggle('sel', 3 - i === v));
   leverEl.setAttribute('aria-valuenow', v); leverEl.setAttribute('aria-valuetext', LABEL[v]);
 }
-const leverAt = e => { const r = leverEl.querySelector('.slot').getBoundingClientRect(); setLever(3 - Math.max(0, Math.min(4, Math.floor((e.clientY - r.top) / r.height * 5)))); };
+const leverAt = e => { look.yield(); const r = leverEl.querySelector('.slot').getBoundingClientRect(); setLever(3 - Math.max(0, Math.min(4, Math.floor((e.clientY - r.top) / r.height * 5)))); };
 leverEl.onpointerdown = e => { leverEl.setPointerCapture(e.pointerId); leverAt(e); }; leverEl.onpointermove = e => { if (leverEl.hasPointerCapture(e.pointerId)) leverAt(e); };
 
 let snap = true, whistling = false, whistleT = [], whistleHead = false;
@@ -247,7 +247,7 @@ const COMMANDS = {
   fly: ['🪽', () => fly()], land: ['🛬', () => comeDown()], change: ['🔁', () => change()], tunnel: ['🚇', () => setSwitch(land === lands.snow ? switches[3] : switches[5], 1)], mountain: ['⛰️', () => { setSwitch(switches[0], 1); setSwitch(switches[2], 1); }], left: ['👈', () => choose(0)], right: ['👉', () => choose(1)], tune: ['🎵', () => audio.nextSong()], whistle: ['🎺', () => { whistle(true); setTimeout(() => whistle(false), 900); }],
   puff: ['💨', () => { for (let i = 0; i < 9; i++) setTimeout(() => { sfx.chuff(0.9); puff(train.loco.group.localToWorld(train.loco.chimney.clone()), V(Math.random() * 2 - 1, 4.5 + Math.random() * 2, Math.random() * 2 - 1), 2.4, 2.6); }, (i % 3) * 90 + Math.floor(i / 3) * 420); }],
 };
-const command = c => { if (!playing || eraseBox.open) return; told_you(COMMANDS[c][0]); COMMANDS[c][1](); };
+const command = c => { if (!playing || eraseBox.open) return; told_you(COMMANDS[c][0]); look.yield(); COMMANDS[c][1](); };
 let talkTold = false;
 const talk = voiceCommands({ onCommand: command, level: audio.loudness, loud: () => whistling || audio.loudness() > 0.12, line: () => (say.speaker ? say.line : ''),
   onVoice: on => audio.soften(on ? 0.2 : talk.active ? 0.6 : 1), onMiss: text => { const t = text.replace(/\[[^\]]*\]|\([^)]*\)/g, '').trim(); if (/[a-z]/i.test(t) && t.split(/\s+/).length < 5) told_you('👂 ' + t); }, onState: (s, p) => {
@@ -258,7 +258,7 @@ const talk = voiceCommands({ onCommand: command, level: audio.loudness, loud: ()
 talk.answer = text => { if (!eraseBox.open) return false; const a = findAnswer(text); if (a?.yes) void eraseAll(); else if (a?.no) eraseBox.close(); return true; };
 $('#talk').hidden = !navigator.mediaDevices?.getUserMedia || !isSecureContext; $('#talk').onclick = () => (talk.active ? talk.stop() : void talk.start());
 
-const keys = { ArrowUp: () => setLever(lever + 1), w: () => setLever(lever + 1), ArrowDown: () => setLever(lever - 1), s: () => setLever(lever - 1), ArrowLeft: () => choose(0), a: () => choose(0), ArrowRight: () => choose(1), d: () => choose(1), c: () => $('#cam').click() };
+const nudge = d => { look.yield(); setLever(lever + d); }, keys = { ArrowUp: () => nudge(1), w: () => nudge(1), ArrowDown: () => nudge(-1), s: () => nudge(-1), ArrowLeft: () => choose(0), a: () => choose(0), ArrowRight: () => choose(1), d: () => choose(1), c: () => $('#cam').click() };
 addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   if (!playing || e.target.matches('input')) return;
@@ -301,7 +301,7 @@ function tap(x, y) {
     friend: () => { sfx[o.userData.name]?.(); const f = F(o.userData.name); if (!f) return; f.joy = 1.5; if (!say.speaker) say(o.userData.name); },
     santa: () => { claus.scale.setScalar(1.35); sfx.reindeer(); if (!say.speaker) say('santa'); },
     gift: () => skip(), bunny: () => { bunny.joy = 1.5; sfx.boing(); },
-    house: () => { sfx.bell(); sparks.burst(h.point, 24, ['#ff9ac0', '#ffd34d'], 3, 1.2, -1); }, snowman: () => sfx.boing(), skater: () => sfx.penguin(), loco: () => { if (o.userData.land !== land.id) return void change(o.userData.land); whistle(true); setTimeout(() => whistle(false), 350); }, elephant: () => { o.userData.want = 3; sfx.trumpet(); },
+    house: () => { sfx.bell(); sparks.burst(h.point, 24, ['#ff9ac0', '#ffd34d'], 3, 1.2, -1); }, snowman: () => sfx.boing(), skater: () => sfx.penguin(), loco: () => { if (o.userData.land !== land.id) return void change(o.userData.land); if (!o.userData.wheels && o !== train.loco.group) return; whistle(true); setTimeout(() => whistle(false), 350); }, elephant: () => { o.userData.want = 3; sfx.trumpet(); },
     tree: () => { sfx.ding(); sparks.burst(h.point, 40, PARTY, 5, 1.2, 3); }, switch: () => setSwitch(o.userData.sw, 1 - o.userData.sw.state),
   })[o.userData.tap]?.();
 }
@@ -395,7 +395,7 @@ const tmp = V(0, 0, 0);
 const fresh0 = () => !P().riders.length && !P().done, near = (a, b) => friends.some(f => { const o = f.state === 'wait' ? path.offsetTo(f.stop.seg, f.stop.s) : null; return o !== null && o > a && o < b; });
 const FITS = {
   hello: () => fresh0() && lever === 0 && train.travel < 5, friends: () => fresh0() && !near(-45, 20), slow: () => lever > 0 && near(-45, -2), missed: () => near(12, 45), choose: () => !!upcoming,
-  more: () => P().riders.length < 5, all: () => P().riders.length === 5 && !cine, village: () => { const o = path.offsetTo(land.station.seg, land.station.s); return !cine && o !== null && o > -60 && o < 0; }, missing: () => P().riders.length < 5, tunnel: () => upcoming === switches[3], arrive: () => !cine && !parked(), swap: () => !!parked(), inside: () => indoors(), sea: () => upcoming === switches[4], market: () => thai.folding || upcoming === null, water: () => path.locate(path.d).seg === segs.K3, temple: () => !flight, wave: () => !flight, passby: () => !!passing, over: () => !!flight, homeward: () => !!flight,
+  more: () => P().riders.length < 5, all: () => P().riders.length === 5 && !cine, village: () => { const o = path.offsetTo(land.station.seg, land.station.s); return !cine && o !== null && o > -60 && o < 0; }, missing: () => P().riders.length < 5, tunnel: () => upcoming === switches[3], arrive: () => !cine && !rollingIn(-20), swap: () => !!rollingIn(), inside: () => indoors(), sea: () => upcoming === switches[4], market: () => thai.folding || upcoming === null, water: () => path.locate(path.d).seg === segs.K3, temple: () => !flight, wave: () => !flight, passby: () => !!passing, over: () => !!flight, homeward: () => !!flight,
   wild: () => onMountain() !== null, loop: () => onMountain() !== null, help: () => land === lands.snow && bunny.state === 'wait' && !cine, rolling: () => roll.on, fly: () => !!flight, soon: () => flySoon, head: () => look.active && !cine, talk: () => talk.active && !cine, santa: () => !!cine, gift: () => cine?.stage === 'gift',
 };
 const PATIENT = new Set(['more', 'all', 'santa', 'gift', 'help', 'missing']), GROUND = new Set(['friends', 'slow', 'missed', 'choose', 'village', 'missing', 'help', 'wild', 'loop', 'tunnel', 'arrive', 'swap', 'sea', 'market', 'water']);
@@ -573,10 +573,13 @@ function indoors() { if (flight) return false; const e = path.locate(path.d), s 
 function tunnelView() { const st = land.swaps.find(q => [segs.T, segs.K1].includes(q.seg)), o = path.offsetTo(st.seg, st.s); return o !== null && o > -26 && o < 30 ? 'hall' : 'tunnel'; }
 const landAt = (x, z) => (x > -116 ? Math.max(ground(x, z), ridge(x, z)) : skyFloor(x, z) - 6);
 /** Standing at a platform where trains can be changed? */
-function parked() { return playing && !flight && !cine && lever === 0 && Math.abs(train.speed) < 0.25 ? land.swaps.find(q => { const o = path.offsetTo(q.seg, q.s); return o !== null && o > -11 && o < 15; }) : null; }
+function parked() { return Math.abs(train.speed) < 0.25 && lever === 0 ? rollingIn(-13, 24) : null; }
+/** The platform she is at, or about to reach. */
+function rollingIn(a = -42, b = 24) { return playing && !flight && !cine ? land.swaps.find(q => { const o = path.offsetTo(q.seg, q.s); return o !== null && o > a && o < b; }) : null; }
+let wantSwap = null; // tapped while still moving: brake, creep up to the platform, then change
 const swapBtn = $('#swap'); swapBtn.onclick = () => change(); let offered = null, justCame = false; // no offer to swap straight back
 function travelStory() {
-  const near_ = parked(); if (justCame && land.swaps.every(k => { const o = path.offsetTo(k.seg, k.s); return o === null || o < -20 || o > 20; })) justCame = false; const q = justCame ? null : near_; if (q !== offered) { offered = q; swapBtn.classList.toggle('up', !!q); if (q) { const l = lands[q.to]; swapBtn.innerHTML = `<img alt="" src="${pics[l.who]}"><b>⇄</b>`; swapBtn.setAttribute('aria-label', 'Drive ' + l.who); say('swap_' + q.to, { now: true }); if (save.at !== 'station') { save.at = 'station'; store(); } } }
+  const near_ = rollingIn(); if (wantSwap) { const q = land.swaps.find(k => k.to === wantSwap), o = q && rollingIn() === q ? path.offsetTo(q.seg, q.s) : null; look.yield(); if (o === null) wantSwap = null; else if (parked()) change(wantSwap); else setLever(o < -7 && train.speed < 3 ? 1 : 0); } if (justCame && land.swaps.every(k => { const o = path.offsetTo(k.seg, k.s); return o === null || o < -20 || o > 20; })) justCame = false; const q = justCame ? null : near_; if (q !== offered) { offered = q; swapBtn.classList.toggle('up', !!q); if (q) { const l = lands[q.to]; swapBtn.innerHTML = `<img alt="" src="${pics[l.who]}"><b>⇄</b><em>Drive ${l.title[0]}!</em>`; swapBtn.setAttribute('aria-label', 'Drive ' + l.who); say('swap_' + q.to, { now: true }); if (save.at !== 'station') { save.at = 'station'; store(); } } }
   for (const s of land.swaps) { const o = path.offsetTo(s.seg, s.s); if (o === null) continue; const l = lands[s.to], other = l.swaps.find(x => x.to === land.id);
     if (o > -130 && o < 60) { void voicesFor(l.who); if (l.at !== other && !l.train.route) { l.at = other; l.train.path = l.path = new Path(other.seg, other.s); l.train.speed = 0; l.train.place(0); } }
     if (o > -60 && o < -24 && lever > 0) once('arrive', 2); if (o > 60 && save.at === 'station') { save.at = land.id; store(); if (land === lands.snow) setSwitch(switches[3], 0); else setSwitch(switches[5], 0); } }
@@ -591,10 +594,11 @@ function board(id, now) {
   land = l; train = l.train; path = l.path; train.mine(true); train.show(true); train.place(0); l.at = null; friends = l.friends; upcoming = null; orbit.yaw = orbit.pitch = 0; snap = true; goalNow = null; guide.shown = null;
   audio.layers.clear(); friends.forEach(f => f.state === 'ride' && audio.layers.add(f.name)); audio.visit(id); buildSlots(); refresh(); buildPaints(); showSwitches(); train.setInside(view === 2); void voicesFor(l.who); void now;
 }
+const overThere = pointer.clone(); overThere.traverse(o => { if (o.material) { o.material = o.material.clone(); } }); overThere.scale.setScalar(1); scene.add(overThere);
 const walker = engineer(); walker.visible = false; caveG.add(walker);
 /** The engineer hops off, crosses the footbridge and climbs into the other train. */
 function change(want) {
-  const q = parked(); if (!q || (want && want !== q.to)) return; const to = lands[q.to], pts = land === lands.snow ? mountain.station.walk : [...mountain.station.walk].reverse(), len = [0]; for (let i = 1; i < pts.length; i++) len.push(len[i - 1] + pts[i].distanceTo(pts[i - 1]));
+  const soon = rollingIn(); if (!soon || (want && want !== soon.to)) return; const q = parked(); if (!q) { wantSwap = soon.to; return; } wantSwap = null; const to = lands[q.to], pts = land === lands.snow ? mountain.station.walk : [...mountain.station.walk].reverse(), len = [0]; for (let i = 1; i < pts.length; i++) len.push(len[i - 1] + pts[i].distanceTo(pts[i - 1]));
   swapBtn.classList.remove('up'); offered = null; sfx.hop(); say('bye', { now: true }); train.setInside(false); train.mine(false); walker.visible = true; walker.position.copy(pts[0]); orbit.yaw = orbit.pitch = 0;
   cine = { t: 0, s: 0, stage: 'change', to: to.id, pts, len, end: len.at(-1) / 5.2 + 0.6, at: walker.position, crowd: guests(to) };
 }
@@ -625,6 +629,7 @@ let dayNow = 0;
 function surroundings(dt) {
   const x = camera.position.x, inHere = !playing ? land !== lands.snow || path.locate(path.d).seg === segs.T : indoors(), c = inHere ? Math.min(smooth(-103, -122, x), smooth(-263, -244, x)) : 0, evening = thai.party > 0 && land === lands.thai && cine ? 0.12 : 1; dayNow += (evening - dayNow) * Math.min(1, dt * 0.8); const d = smooth(-125, -235, x) * Math.max(0.12, dayNow);
   const e = path.locate(path.d), s = path.d - e.start, mine = land === lands.snow, close = mine ? e.seg === segs.T && s > T_IN - 95 || (path.offsetTo(segs.T, T_OUT) ?? 99) < 60 : e.seg === segs.K1 || (path.offsetTo(segs.K1, K_OUT) ?? 99) < 70 || (e.seg === segs.K4);
+  overThere.visible = !!offered && !cine; if (offered) { const t = lands[offered.to].train.loco.group.position; overThere.position.set(t.x, t.y + 7.4 + Math.abs(Math.sin(time * 3)) * 1.2, t.z); overThere.rotation.y = time * 1.5; }
   caveG.visible = !flight && close || !playing && inHere; mountain.darks.forEach(q => (q.visible = !caveG.visible));
   snowG.visible = flight ? x > -300 : mine && (!inHere || x > -150 || (e.seg === segs.T && (s < T_IN + 45 || s > T_OUT - 45))); thaiG.visible = flight ? x < -20 : !mine && (!inHere || x < -230);
   for (const l of Object.values(lands)) if (l !== land) l.train.show(!!l.train.route || (caveG.visible && !!l.at)); if (!playing && inHere) for (const l of Object.values(lands)) l.train.show(true);
@@ -651,7 +656,7 @@ function cameraWork(dt) {
   else if (deep === 'tunnel') { // close behind and above, between the lights
     const d = path.d - 15 * Math.min(1.25, orbit.zoom); path.at(Math.max(d, path.list[0].start + 0.5), wantEye); path.head(d, tan); side.crossVectors(UP, tan).normalize(); wantEye.addScaledVector(side, -3.6); wantEye.y += 6.2; path.at(path.d + 3, wantAim); wantAim.y += 2.2; wantAim.sub(wantEye).applyAxisAngle(UP, orbit.yaw).add(wantEye); wantAim.y -= orbit.pitch * 12; rate = 5;
   } else {
-    const sky = view === 3, d = Math.min(deep ? 23 : 99, (sky ? 62 : flight ? 25 : 19) * orbit.zoom * tall), p = Math.min(1.45, Math.max(0.12, (sky ? 0.95 : 0.42) + orbit.pitch)), yaw = (flight ? 0.22 : sky ? 0.5 : 0.62) + orbit.yaw;
+    const sky = view === 3, d = Math.min(deep ? 23 : 99, (sky ? 62 : flight ? 25 : 19) * orbit.zoom * tall), p = Math.min(1.45, Math.max(0.12, (sky ? 0.95 : 0.42) + orbit.pitch)), yaw = (flight ? 0.22 : sky ? 0.5 : deep && land === lands.snow ? -0.55 : 0.62) + orbit.yaw;
     wantAim.copy(pos).addScaledVector(tan, sky ? 0 : 1.5); wantAim.y += 2;
     wantEye.copy(wantAim).addScaledVector(tan, -Math.cos(yaw) * Math.cos(p) * d).addScaledVector(side, -Math.sin(yaw) * Math.cos(p) * d); wantEye.y += Math.sin(p) * d; if (!deep) wantEye.y = Math.max(wantEye.y, landAt(wantEye.x, wantEye.z) + 2.5);
     if (sky) rate = 2.2;
