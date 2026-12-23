@@ -24,6 +24,7 @@ import { buildMountain, STOPS, T_IN, T_OUT, K_IN, K_OUT } from './mountain.js';
 import { buildThai } from './thai.js';
 import { china } from './china.js';
 import { canada } from './canada.js';
+import { california } from './california.js';
 import { Ferry } from './voyages.js';
 import { skyFloor } from './world.js';
 import { ridge } from './terrain.js';
@@ -64,7 +65,7 @@ const lands = {
   snow: { title: ['Jingle', 'the Christmas train'], who: 'jingle', names: SNOW_NAMES, group: snowG, stops: world.stops, station: world.station, home: HOMES.snow, prog: save, paints: PAINTS, start: () => new Path(segs.A, world.station.s + 5), goal: 'To the big tree!', beam: V(0, 0, 25), swaps: [{ ...STOPS.jingle, to: 'thai' }] },
   thai: { title: ['Mali', 'the train from Thailand'], who: 'mali', names: ['elephant', 'gibbon', 'buffalo', 'hornbill', 'cat'], group: thaiG, stops: thai.stops, station: thai.station, home: HOMES.thai, prog: save.thai, paints: STYLES.mali.paints, start: () => new Path(STOPS.mali.seg, STOPS.mali.s), goal: 'To the river!', beam: V(thai.station.pos.x, 0, thai.station.pos.z + 14), swaps: [{ ...STOPS.mali, to: 'snow' }], place: thai, icon: '🏮' },
 };
-const FAR = { china, canada }; // lands that are built when she comes near
+const FAR = { china, canada, california }; // lands that are built when she comes near
 for (const [id, f] of Object.entries(FAR)) { lands[id] = { ...f, id, far: true, prog: save[id], paints: STYLES[f.who].paints, home: HOMES[id], swaps: [] }; for (const q of f.swaps) lands[q.from ?? id].swaps.push(q); }
 const built = () => Object.values(lands).filter(l => l.train);
 const giveTrain = (id, l) => { l.id = id; l.path = l.start(); l.train = id === 'snow' ? new Train(scene, l.path, save.paint) : new Train(scene, l.path, l.prog.paint ?? l.paints[0], () => engineOf(l.who), i => carriageOf(l.who, i)); l.train.mine(false); l.train.show(false); l.train.loco.group.userData.land = id; tappable.push(l.train.loco.group); for (const w of l.train.wagons) { w.group.userData.tap = 'loco'; w.group.userData.land = id; } };
@@ -614,7 +615,7 @@ function travelStory() {
     if (o > -130 && o < 60) { if (l.at !== other) beside(s.to); }
     if (o > -60 && o < -24 && lever > 0) once('arrive', 2); if (o > 60 && save.at === 'station') { save.at = land.id; store(); for (const sw of switches) if (sw.cross && (sw.land ?? 'snow') === land.id) setSwitch(sw, 1 - sw.out); } }
   if (land === lands.snow) { const o = path.offsetTo(segs.T, T_IN + 26); if (o !== null && o > 0 && o < 8 && lever > 0) once('inside', 2); return; }
-  for (const [id, seg, s, a, b, n] of land.cues ?? []) { const q = path.offsetTo(segs[seg], s); if (q !== null && q > a && q < b && lever > 0) once(id, n ?? 1); }
+  for (const [id, seg, s, a, b, n, dark] of land.cues ?? []) { const q = path.offsetTo(segs[seg], s); if (q !== null && q > a && q < b && lever > 0) { if (dark && dusk < 1) dusk = dark; once(id, n ?? 1); } }
   if (land !== lands.thai) return;
   const o = (seg, x, z, a, b) => { const q = path.offsetTo(seg, seg.nearest(x, z)); return q !== null && q > a && q < b && lever > 0; };
   if (o(segs.K2, -355, -8, -26, -8)) once('market', 2); if (o(segs.K3, -428, 6, 0, 12)) once('water'); if (o(segs.K2, -341, -32, 6, 14)) once('wave', 2); if (o(segs.K5, -271, 2, 10, 22) || o(segs.K2, -355, 22, 0, 9)) once('temple');
@@ -689,14 +690,14 @@ let dayNow = 0; const THAI_BOX = { x0: -470, x1: -252, z0: -140, z1: 90 }, SKY =
 const blend = (a, b, k) => { for (const q in a) mixed[q] = typeof a[q] === 'number' ? a[q] + (b[q] - a[q]) * k : '#' + m1.set(a[q]).lerp(m2.set(b[q]), k).getHexString(); return mixed; };
 function surroundings(dt) {
   const x = camera.position.x, inHere = !playing ? land !== lands.snow || path.locate(path.d).seg === segs.T : indoors(), c = inHere ? Math.min(smooth(-103, -122, x), smooth(-263, -244, x)) : 0, evening = (land.place?.party > 0 && cine) || dusk > 0 ? 0.12 : 1; dayNow += (evening - dayNow) * Math.min(1, dt * (dusk > 0 ? 2 : 0.8)); const z = camera.position.z, off = a => Math.hypot(Math.max(a.x0 - x, 0, x - a.x1), Math.max(a.z0 - z, 0, z - a.z1)); let farL = null, farK = 0; for (const l of Object.values(lands)) if (l.far) { const k = smooth(95, 0, off(l.area)); if (k > farK) { farK = k; farL = l; } }
-  const d = Math.max(farK, smooth(-125, -235, x)) * Math.max(0.12, dayNow);
+  const away = Math.max(farK, smooth(-125, -235, x)), d = away * Math.max(0.12, dayNow);
   const e = path.locate(path.d), s = path.d - e.start, mine = land === lands.snow, close = mine ? e.seg === segs.T && s > T_IN - 95 || (path.offsetTo(segs.T, T_OUT) ?? 99) < 60 : e.seg === segs.K1 || (path.offsetTo(segs.K1, K_OUT) ?? 99) < 70 || (e.seg === segs.K4);
   overThere.visible = !!offered && !cine && !!lands[offered.to].train && voyages[offered.voyage]?.rider !== land.id; if (overThere.visible) { const t = lands[offered.to].train.loco.group.position; overThere.position.set(t.x, t.y + 7.4 + Math.abs(Math.sin(time * 3)) * 1.2, t.z); overThere.rotation.y = time * 1.5; }
   caveG.visible = !flight && close || !playing && inHere; mountain.darks.forEach(q => (q.visible = !caveG.visible));
   snowG.visible = flight ? x > -300 : mine && (!inHere || x > -150 || (e.seg === segs.T && (s < T_IN + 45 || s > T_OUT - 45))); thaiG.visible = off(THAI_BOX) < (flight || cine?.stage === 'voyage' ? 230 : 120) && (flight || (!mine && (!inHere || x < -230)));
   for (const l of built()) if (l.far) l.group.visible = off(l.area) < (flight || cine?.stage === 'voyage' ? 210 : 130);
   for (const l of built()) if (l !== land) l.train.show(!!l.train.route || !!l.at && (![segs.T, segs.K1].includes(l.at.seg) || caveG.visible)); if (!playing && inHere) { lands.snow.train.show(true); lands.thai.train.show(true); }
-  flakes.visible = c < 0.5 && d < 0.5; flakes.material.opacity = 0.85 * (1 - smooth(0.1, 0.5, d));
+  flakes.visible = c < 0.5 && away < 0.5; flakes.material.opacity = 0.85 * (1 - smooth(0.1, 0.5, away));
   const A = LIGHT.snow, C = LIGHT.cave, B = farL ? blend(LIGHT.thai, farL.light, farK) : LIGHT.thai, col = k => mixA.set(A[k]).lerp(mixB.set(B[k]), d).lerp(mixB.set(C[k]), c), num = k => (A[k] + (B[k] - A[k]) * d) * (1 - c) + C[k] * c;
   for (const k in SKY) { skyMat.uniforms[k].value.copy(SKY[k]); if (farL) skyMat.uniforms[k].value.lerp((farL.skyV ??= Object.fromEntries(farL.sky.map((q, i) => ['d' + i, new THREE.Vector3(...q)])))[k], farK); }
   hemi.color.copy(col('sky')); hemi.groundColor.copy(col('low')); hemi.intensity = num('hemi'); sun.color.copy(col('sun')); sun.intensity = num('power'); scene.fog.color.copy(col('fog')); scene.fog.near = num('near'); scene.fog.far = num('far'); beamDir.copy(SUN).lerp(DOWN, c).normalize();

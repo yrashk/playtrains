@@ -59,6 +59,16 @@ export const TUNES = {
     song('Tide Song', 3, 0.62, 'C Am F G C Am G C', `
       E2 G1 | C'2 A1 | A1 G1 F1 | D3 | E2 G1 | A2 E1 | D1 E1 b1 | C3`),
   ],
+  california: [
+    song("Coming Round the Mountain", 4, 1.05, 'F F F C F G C F F F F C F G C F', `
+      F.5 F.5 F.5 F.5 D.5 C.5 a.5 C.5 | F3 F.5 G.5 | A.5 A.5 A.5 A.5 C'.5 A.5 G.5 F.5 | G3 C'.5 C'.5 | A.5 A.5 A.5 A.5 G.5 F.5 F.5 E.5 | D.5 D.5 D.5 D.5 G.5 F.5 E.5 D.5 | C.5 C.5 C.5 C.5 F.5 E.5 D.5 E.5 | F2 A1 C'1 |
+      A1 F1 C1 F1 | A.5 G.5 F1 C2 | A1 A1 C'.5 A.5 G.5 F.5 | G3 C'1 | A1 A1 G.5 F.5 F.5 E.5 | D1 D1 G1 D1 | C.5 D.5 E.5 F.5 G.5 F.5 E.5 D.5 | F4`),
+    song('Clementine', 3, 0.8, 'C C C G F C G C', `
+      C1 g1 E1 | E1 C1 C.5 E.5 | G1 G1 F.5 E.5 | D2 D.5 E.5 | F1 F1 E.5 D.5 | E1 C1 C.5 E.5 | D1 g1 b.5 D.5 | C3`),
+    song("Sunny's Ride", 4, 0.95, 'C Am F G C Am F G F C G Am F C G C', `
+      E.5 G1 G.5 A.5 G.5 E1 | C.5 E1 E.5 G.5 E.5 C1 | F.5 A1 A.5 C'.5 A.5 F1 | G3 E.5 F.5 | G.5 C'1 C'.5 B.5 G.5 E1 | E.5 A1 A.5 G.5 E.5 C1 | F.5 A1 G.5 F.5 E.5 D1 | G2 D1 E1 |
+      F1 A.5 C'1 A.5 F1 | E1 G.5 C'1 G.5 E1 | D1 G.5 B1 G.5 D1 | C1 E.5 A1 E.5 C1 | F.5 E.5 F.5 A.5 C'1 A1 | G.5 E.5 C.5 E.5 G2 | D.5 E.5 F.5 D.5 b1 D1 | C4`),
+  ],
   china: [
     song('Jasmine Flower', 4, 0.68, 'Am Am C G Am Am C G C F Am C C G Am G', `
       E1 E.5 G.5 A.5 C'.5 C'.5 A.5 | G1 G.5 A.5 G2 | E1 E.5 G.5 A.5 C'.5 C'.5 A.5 | G1 G.5 A.5 G2 | G1 G1 G1 E.5 G.5 | A1 A1 G2 | E1 D.5 E.5 G1 E.5 D.5 | C1 C.5 D.5 C2 |

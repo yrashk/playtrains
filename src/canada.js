@@ -3,9 +3,8 @@ import * as THREE from 'three';
 import { Kit, box, ball, cyl, cone, torus, prism, glow, glowMat, fir, boughs, rand, smooth } from './kit.js';
 import { segs, along, cutBy, nearBase, Path } from './track.js';
 import { REGIONS } from './terrain.js';
-import { person } from './thai.js';
 import { paintedGround, planted, scatter, broadTree, halt, posts, water } from './scenery.js';
-import { V, slab, groundOf, lineDistance, pictureSign, garland, on } from './land-kit.js';
+import { V, slab, groundOf, lineDistance, pictureSign, garland, on, folk as person } from './land-kit.js';
 import { whale, leap } from './voyages.js';
 import { sign, bench } from './world.js';
 
@@ -25,9 +24,9 @@ export const ground = (() => { const g = groundOf(line, hills, { cut, pads: [{ x
 REGIONS.push({ x0: -470, x1: -236, z0: 326, z1: 625, floor(x, z) { let h = z < 350 ? 8 : Math.max(ground(x, z), 0) + 7; if (z > 350 && river(x, z) > 5 && z < 560) h = Math.max(h, 26); if (Math.hypot(x + 446, z - 350) < 12) h = Math.max(h, 24); if (Math.abs(z - 612) < 12) h = Math.max(h, 24); return h; } });
 
 /** A cedar hundreds of years old: a fluted trunk like a tower, and long drooping branches. */
-function giant(v) {
-  const H = 25 + v * 3, g = new THREE.CylinderGeometry(0.35, 1.75, H, 26, 26), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), a = Math.atan2(z, x), t = (y + H / 2) / H, w = 1 + (0.13 * Math.abs(Math.sin(a * 5 + v)) + 0.05 * Math.sin(a * 13 + y)) * (1 - t * 0.6) + 0.75 * Math.exp(-t * 16) * (0.6 + 0.4 * Math.sin(a * 5 + v)); p.setXYZ(i, x * w, y, z * w); } g.computeVertexNormals();
-  const o = { tiers: 9, R: 4.3, H: H - 7, y0: 8, seg: 16, frost: 0, green: ['#3a7a50', '#2f6b4a', '#4a8450'][v] }; return new Kit().add(g, '#9a5f42', 0, H / 2 - 0.3, 0, { pbr: [0.95, 0, 0.06] }).raw(fir({ ...o, R: 3.4 }).geo).raw(boughs({ ...o, per: 11, lobes: 3 })).geometry();
+export function giant(v, { H = 25 + v * 3, from = 8, bark = '#9a5f42', greens = ['#3a7a50', '#2f6b4a', '#4a8450'] } = {}) {
+  const g = new THREE.CylinderGeometry(0.35, 1.75, H, 26, 26), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), a = Math.atan2(z, x), t = (y + H / 2) / H, w = 1 + (0.13 * Math.abs(Math.sin(a * 5 + v)) + 0.05 * Math.sin(a * 13 + y)) * (1 - t * 0.6) + 0.75 * Math.exp(-t * 16) * (0.6 + 0.4 * Math.sin(a * 5 + v)); p.setXYZ(i, x * w, y, z * w); } g.computeVertexNormals();
+  const o = { tiers: 9, R: 4.3, H: H - from + 1, y0: from, seg: 16, frost: 0, green: greens[v] }; return new Kit().add(g, bark, 0, H / 2 - 0.3, 0, { pbr: [0.95, 0, 0.06] }).raw(fir({ ...o, R: 3.4 }).geo).raw(boughs({ ...o, per: 11, lobes: 3 })).geometry();
 }
 function build(scene, tappable) {
   const k = new Kit(), w = new Kit(), moss = new THREE.Color('#5f9a4e'), fern = new THREE.Color('#3f7a48'), earth = new THREE.Color('#8a6a4c'), sand = new THREE.Color('#b9ab90'), rock = new THREE.Color('#8e918f'), snow = new THREE.Color('#f7faff'), near = (x, z) => nearBase(x, z, line).dist, rails = along(ring), free = (x, z) => nearBase(x, z, rails).dist;

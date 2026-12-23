@@ -14,6 +14,13 @@ export function lineDistance(pts) { return (x, z) => { let d = 1e9; for (let i =
 
 /** The spot on one of several rails nearest to a place: its frame, with seg and s. */
 export function on(list, x, z) { let best = null; for (const seg of list) { const s = seg.nearest(x, z), f = seg.frame(s), d = Math.hypot(f.pos.x - x, f.pos.z - z); if (!best || d < best.d) best = { ...f, seg, s, d }; } return best; }
+let who = 0;
+/** Little people of every kind: caps, buns, curls and long hair. `wear(k)` may add something of the place. */
+export function folk(k, x, y, z, shirt, r = 0, wear) {
+  const i = who++, skin = ['#f2c9a0', '#8a5a3c', '#d9a06b', '#f7d9bd', '#b87a4c'][i % 5], hair = ['#5b3a28', '#1f1a24', '#c98a3c', '#7a4a30', '#e0b050', '#a8482c'][(i * 5 + 1) % 6], q = new Kit().add(cyl(0.2, 0.3, 0.7, 12), shirt, 0, 0.35).add(ball(0.24, 14), skin, 0, 0.92).pair(ball(0.03, 6), '#1d1426', 0.09, 0.93, 0.22).pair(cyl(0.06, 0.06, 0.45, 8), shirt, 0.28, 0.5, 0.06, { r: [0, 0, 0.5] });
+  if (wear) wear(q, i); else if (i % 4 === 0) q.add(ball(0.25, 12), '#3f7de0', 0, 0.99, -0.02, { s: [1, 0.75, 1] }).add(cyl(0.17, 0.17, 0.03, 14), '#3f7de0', 0, 1, 0.2); else if (i % 4 === 1) q.add(ball(0.26, 12), hair, 0, 0.98, -0.04, { s: [1, 0.85, 1] }).add(ball(0.12, 10), hair, 0, 1.22, -0.08); else if (i % 4 === 2) q.add(ball(0.26, 12), hair, 0, 0.98, -0.04, { s: [1, 0.85, 1] }).add(ball(0.2, 10), hair, 0, 0.78, -0.14, { s: [1.1, 1.3, 0.6] }); else for (let j = 0; j < 9; j++) q.add(ball(0.1, 8), hair, Math.cos(j * 0.7) * 0.17, 1.03 + (j % 2) * 0.07, Math.sin(j * 0.7) * 0.17 - 0.06);
+  k.raw(q.geometry().rotateY(r).translate(x, y, z));
+}
 /** A roof whose corners sweep up, as on Chinese halls and pagodas. */
 export function sweptRoof(w, d, h, lift = 0.5) {
   const n = 16, g = new THREE.PlaneGeometry(2, 2, n, n), p = g.attributes.position; g.rotateX(-Math.PI / 2);

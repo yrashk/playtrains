@@ -9,13 +9,30 @@ const everyday = (who, more) => {
   return Object.fromEntries(Object.entries(base).map(([k, t]) => [who + '_' + k, [who, t]]));
 };
 export const FAR_CAST = { // [voice, speed, pitch]
-  long: ['am_puck', 1.0, 1.08], cedar: ['bf_emma', 0.94, 1.02], blackbear: ['am_fenrir', 0.95, 0.9], otter: ['af_sky', 0.95, 1.2], orca: ['af_bella', 0.86, 0.96], raccoon: ['am_puck', 1.0, 1.24], eagle: ['bm_george', 0.92, 1.06], panda: ['am_fenrir', 0.9, 1.0], monkey: ['af_sky', 1.0, 1.22], crane: ['bf_emma', 0.88, 1.08], tiger: ['bm_george', 0.95, 0.88], dragon: ['am_puck', 0.92, 1.32],
+  long: ['am_puck', 1.0, 1.08], sunny: ['af_heart', 1.02, 1.04], sealion: ['am_michael', 0.95, 1.04], pelican: ['bm_lewis', 0.94, 1.0], roadrunner: ['am_puck', 1.12, 1.2], grizzly: ['am_onyx', 0.94, 0.96], hummingbird: ['af_nicole', 1.12, 1.26], cedar: ['bf_emma', 0.94, 1.02], blackbear: ['am_fenrir', 0.95, 0.9], otter: ['af_sky', 0.95, 1.2], orca: ['af_bella', 0.86, 0.96], raccoon: ['am_puck', 1.0, 1.24], eagle: ['bm_george', 0.92, 1.06], panda: ['am_fenrir', 0.9, 1.0], monkey: ['af_sky', 1.0, 1.22], crane: ['bf_emma', 0.88, 1.08], tiger: ['bm_george', 0.95, 0.88], dragon: ['am_puck', 0.92, 1.32],
 };
-export const FAR_GROUPS = { cedar: ['blackbear', 'otter', 'orca', 'raccoon', 'eagle'], long: ['panda', 'monkey', 'crane', 'tiger', 'dragon'] };
+export const FAR_GROUPS = { sunny: ['sealion', 'pelican', 'roadrunner', 'grizzly', 'hummingbird'], cedar: ['blackbear', 'otter', 'orca', 'raccoon', 'eagle'], long: ['panda', 'monkey', 'crane', 'tiger', 'dragon'] };
 export const FAR_LINES = {
+  ...everyday('sunny', {
+    greet: 'Hey hey{n}! I am Sunny, the coast train! Welcome to California! Hold on to your hat, we are going over the big red bridge!',
+    back: 'Left goes to the pier, with the big wheel! Right goes over the red bridge again!', wallway: 'Left goes through the orange flowers. Right goes to the desert! Which way{n}?',
+    all: 'Everybody is here! Now to the station. The big wheel is waiting for us!', done: 'Look at the big wheel{n}! All the lights are on. And shooting stars! Make a wish!',
+    bye: 'Bye bye{n}! Keep on shining!', swap_canada: 'There is Cedar! Do you want to go back to the big forest? Tap the picture!', over_canada: 'Look down! There is Vancouver Island, with the tall forest!',
+    redwood: 'These trees are redwoods. They are the tallest trees in the whole world! Taller than a house on top of a house on top of a house!',
+    fog: 'Where did the bridge go? It is hiding in the fog! Fog is a cloud that came down to sit on the sea.',
+    wobble: 'Wibble wobble! Sometimes the ground here shakes a little. That is an earthquake. These houses can bend and wiggle, so they stay safe!',
+    dipper: 'Look at the stars! Seven of them make a giant spoon. It is called the Big Dipper!', poppy: 'So many orange flowers! They are poppies. At night they close, and they go to sleep, just like you!',
+    lions: 'Do you hear barking? Those are not dogs. Those are sea lions! They love to sleep in the sun, all in one big pile.',
+  }),
+  sealion: ['sealion', 'Arf arf! I am Sea Lion! I sleep in the sun all day, on top of my friends. I play the drum!'],
+  pelican: ['pelican', 'Good day! I am Pelican. My beak is a big fishing net! It holds more than my tummy does.'],
+  roadrunner: ['roadrunner', 'Beep beep! I am Roadrunner! I can fly, but I like running much, much better. I shake the shakers!'],
+  grizzly: ['grizzly', 'Hello, my friend. I am Grizzly Bear. My picture is on the flag of California! Look for it at the station.'],
+  hummingbird: ['hummingbird', 'Hi hi hi! I am Hummingbird! My wings go so fast that they hum. And I am the only bird that can fly backwards!'],
   ...everyday('cedar', {
     greet: 'Hello{n}, and welcome to Vancouver Island! I am Cedar, the forest train. Breathe in! It smells like trees and the sea!',
     back: 'Left goes round again. Right goes to the harbour, and the big ship!', wallway: 'Left goes to the salmon river. Right goes up, onto the high wooden bridge! Which way{n}?',
+    coast: 'Left goes home to the village. Right follows the sea to California, where it is warm and sunny!', swap_california: 'That silver train is Sunny, from California! Do you want to drive Sunny down the coast? Tap the picture!', over_california: 'Look down! There is California, and a big red bridge!',
     all: 'Everyone is on board! Now to Cedar Village. Somebody in the bay wants to say hello!', done: 'Look at the water{n}! The orca family is dancing for us, under the northern lights!',
     bye: 'Happy travels{n}! Come back to the forest soon!', swap_thai: 'There is the big ship, with Mali on board! Do you want to sail back to Thailand? Tap the picture!', over_thai: 'Look down! There is warm Thailand!',
     first: 'First Nations people have lived on this island for thousands and thousands of years. This is their home, and we are guests here.',
