@@ -33,6 +33,7 @@ See CONCEPT.md for the plan.
 - **Mali's Thailand:** five animals who each teach something, a market that folds away when the train comes, a line across the sea, and a lantern evening.
 - **Santa's presents:** every visit after a good ride brings another surprise, without repeats until she has them all.
 - **Touch:** tap the left or right half of the screen to pick a track. In the air, hold a finger where the train should go.
+- **Driver's desk:** on touch screens the desk button (in ••• on small ones) puts the view above and big controls below. On a half-folded phone the split sits on the hinge. Safari does not report the fold, so there it is a button; browsers that do report it switch by themselves.
 - **Testing:** `tools/robot.js` drives the train by itself from the browser console.
 
 ## Flying, hills and views

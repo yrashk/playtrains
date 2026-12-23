@@ -272,11 +272,18 @@ $('#fly').onclick = () => (flight ? comeDown() : fly());
 document.addEventListener('visibilitychange', () => { whistle(false); audio.suspend(document.hidden); });
 
 // --- Touching the world ------------------------------------------------------
+// Driver's desk: the view above, big controls below. On a half-folded phone the split sits on the hinge.
+// Browsers that report the fold switch by themselves; elsewhere the desk button does it.
+let desk = false, wantDesk = false; const viewH = () => (desk ? innerHeight - deskH() : innerHeight);
+function deskH() { const s = window.viewport?.segments; if (s?.length === 2 && s[1].top > s[0].top) return innerHeight - s[1].top; const whole = Math.max(innerHeight, Math.min(outerHeight || 0, innerHeight + 160)); return Math.round(Math.min(innerHeight * 0.58, whole / 2)); }
+function setDesk(on) { wantDesk = on; desk = on && innerHeight > innerWidth * 1.05; document.body.classList.toggle('desk', desk); document.documentElement.style.setProperty('--desk', deskH() + 'px'); $('#desk').setAttribute('aria-pressed', on); fold(false); resize(); }
+$('#desk').onclick = () => { setDesk(!wantDesk); save.desk = wantDesk; store(); }; $('#desk').hidden = !matchMedia('(any-pointer: coarse)').matches;
+const folded = matchMedia('(vertical-viewport-segments: 2)'); folded.addEventListener?.('change', () => setDesk(folded.matches));
 const orbit = { yaw: 0, pitch: 0, zoom: 1 }, ptr = new Map(), ray = new THREE.Raycaster(), wob = new Map(); let moved = 0, pinch = 0;
 const cv = $('#view'), touchDot = $('#dot');
 cv.onpointerdown = e => { if (e.isTrusted) cv.setPointerCapture(e.pointerId); ptr.set(e.pointerId, [e.clientX, e.clientY]); if (ptr.size === 1) moved = 0; pinch = 0; flyTo(e); };
 /** In the air, hold a finger where the train should go. */
-function flyTo(e) { if (!flight || ptr.size !== 1) return; const c = v => Math.max(-1, Math.min(1, v * 1.5)), dead = v => (Math.abs(v) < 0.14 ? 0 : v); steer.x = dead(c(e.clientX / innerWidth * 2 - 1)); steer.y = dead(c(1 - e.clientY / innerHeight * 2)); steer.x ||= 0.0001; touchDot.style.cssText = `left:${e.clientX}px;top:${e.clientY}px`; touchDot.classList.add('up'); }
+function flyTo(e) { if (!flight || ptr.size !== 1) return; const c = v => Math.max(-1, Math.min(1, v * 1.5)), dead = v => (Math.abs(v) < 0.14 ? 0 : v); steer.x = dead(c(e.clientX / innerWidth * 2 - 1)); steer.y = dead(c(1 - e.clientY / viewH() * 2)); steer.x ||= 0.0001; touchDot.style.cssText = `left:${e.clientX}px;top:${e.clientY}px`; touchDot.classList.add('up'); }
 cv.onpointermove = e => {
   const p = ptr.get(e.pointerId); if (!p) return; const dx = e.clientX - p[0], dy = e.clientY - p[1]; p[0] = e.clientX; p[1] = e.clientY; moved += Math.abs(dx) + Math.abs(dy);
   if (ptr.size === 1) { if (flight) flyTo(e); else if (moved > 8) { orbit.yaw -= dx * 0.006; orbit.pitch = Math.max(view === 0 && !filming() ? -0.35 : -1.2, Math.min(0.8, orbit.pitch + dy * 0.004)); } }
@@ -286,7 +293,7 @@ cv.onpointerup = e => { steer.x = steer.y = 0; touchDot.classList.remove('up'); 
 cv.onwheel = e => { e.preventDefault(); orbit.zoom = Math.max(0.5, Math.min(2, orbit.zoom * Math.exp(e.deltaY * 0.001))); }; cv.addEventListener('wheel', e => e.preventDefault(), { passive: false });
 function wobble(o) { if (!wob.has(o)) wob.set(o, { t: 0, s: o.scale.x }); }
 function tap(x, y) {
-  ray.setFromCamera(new THREE.Vector2(x / innerWidth * 2 - 1, 1 - y / innerHeight * 2), camera); const seen = o => { for (; o; o = o.parent) if (!o.visible) return false; return true; }, h = ray.intersectObjects(tappable, true).find(q => seen(q.object)), side_ = () => { if (upcoming && !flight) choose(x < innerWidth / 2 ? 0 : 1); };
+  ray.setFromCamera(new THREE.Vector2(x / innerWidth * 2 - 1, 1 - y / viewH() * 2), camera); const seen = o => { for (; o; o = o.parent) if (!o.visible) return false; return true; }, h = ray.intersectObjects(tappable, true).find(q => seen(q.object)), side_ = () => { if (upcoming && !flight) choose(x < innerWidth / 2 ? 0 : 1); };
   if (!h || h.distance > 90 || (h.object.name === 'trees' && upcoming)) return side_(); // left or right half of the screen picks the track
   if (h.object.name === 'trees') { sfx.snow(); sparks.burst(h.point, 30, ['#ffffff', '#cfe0ff'], 2.5, 1.2, 4); return; }
   let o = h.object; while (o && !o.userData.tap) o = o.parent; if (!o) return side_(); wobble(o);
@@ -688,7 +695,7 @@ function step(dt) {
 // Finishing: contact shadows, glow, then a gentle colour grade. Quality steps
 // down by itself if the device cannot keep up.
 const touch = matchMedia('(pointer: coarse)').matches; let quality = touch ? 1.5 : 1.75, ratio = 1;
-const sharp = () => Math.max(Math.min(1, devicePixelRatio), Math.min(devicePixelRatio, quality, Math.sqrt(2.6e6 / (innerWidth * innerHeight)))); // no more than 2.6 million pixels
+const sharp = () => Math.max(Math.min(1, devicePixelRatio), Math.min(devicePixelRatio, quality, Math.sqrt(2.6e6 / (innerWidth * viewH())))); // no more than 2.6 million pixels
 const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 }));
 composer.addPass(new RenderPass(scene, camera));
 const ao = new GTAOPass(scene, camera, 4, 4); ao.updateGtaoMaterial({ radius: 0.9, distanceExponent: 1.4, thickness: 1, scale: 1.25, samples: 12 }); ao.blendIntensity = 0.85; ao.enabled = !touch;
@@ -708,11 +715,12 @@ composer.addPass(new ShaderPass({ uniforms: { tDiffuse: { value: null } }, verte
     c=mix(vec3(l),c,1.12); c=mix(c,c*c*(3.-2.*c),.22); c*=1.-.30*smoothstep(.45,.95,length((u-.5)*vec2(1.05,1.))); gl_FragColor=vec4(c,1.); }` }));
 const lens = () => (camera.aspect < 0.8 ? 62 : view === 2 && !filming() ? 64 : 50);
 function resize() {
+  if (wantDesk) { desk = innerHeight > innerWidth * 1.05; document.body.classList.toggle('desk', desk); document.documentElement.style.setProperty('--desk', deskH() + 'px'); } // lying sideways there is no room for a desk
   ratio = sharp();
-  renderer.setPixelRatio(ratio); renderer.setSize(innerWidth, innerHeight, false); composer.setPixelRatio(ratio); composer.setSize(innerWidth, innerHeight);
-  camera.aspect = innerWidth / innerHeight; camera.fov = lens(); camera.updateProjectionMatrix(); puffMesh.material.uniforms.h.value = innerHeight * ratio / (2 * Math.tan(camera.fov * Math.PI / 360));
+  renderer.setPixelRatio(ratio); renderer.setSize(innerWidth, viewH(), false); composer.setPixelRatio(ratio); composer.setSize(innerWidth, viewH());
+  camera.aspect = innerWidth / viewH(); camera.fov = lens(); camera.updateProjectionMatrix(); puffMesh.material.uniforms.h.value = viewH() * ratio / (2 * Math.tan(camera.fov * Math.PI / 360));
 }
-addEventListener('resize', resize); resize();
+addEventListener('resize', resize); if (folded.matches || (save.desk && !$('#desk').hidden)) setDesk(true); else resize();
 // Full speed only while something is happening: 60 pictures a second when driving, 30 when
 // parked or on the menus, 12 when another window is in front.
 let last = performance.now(), slow = 0, touched = 0, front = document.hasFocus();

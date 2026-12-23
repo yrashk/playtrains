@@ -128,3 +128,17 @@ noscript { position: fixed; inset: 0; display: grid; place-items: center; }
 @media (max-width: 440px) and (max-height: 520px) { #switch { bottom: 108px; left: var(--pad); transform: none; } #switch button { width: calc((100vw - 2 * var(--pad) - 116px) / 2); } }
 .tools #guide { opacity: 0 !important; }
 @media (max-height: 520px) { #guide { top: calc(max(12px, env(safe-area-inset-top)) + 22px); } }
+
+/* Driver's desk */
+.desk canvas#view { height: calc(100% - var(--desk)); }
+.desk::before { content: ""; position: fixed; left: 0; right: 0; bottom: 0; height: var(--desk); pointer-events: none; border-top: 10px solid #d9a441; background: repeating-linear-gradient(90deg, rgba(0, 0, 0, .1) 0 2px, transparent 2px 74px), linear-gradient(#9a5a34, #6b3a20); box-shadow: inset 0 12px 26px rgba(0, 0, 0, .35); }
+.desk #whistle { width: min(25vw, calc(var(--desk) * .36)); } .desk #fly { left: calc(var(--pad) + min(12.5vw, var(--desk) * .18) - 38px); bottom: calc(max(20px, env(safe-area-inset-bottom)) + min(25vw, var(--desk) * .36) + 26px); width: 76px; }
+.desk #lever { height: calc(var(--desk) - 34px - max(20px, env(safe-area-inset-bottom))); width: 112px; } .desk #lever ol { font-size: 30px; } .desk #lever b { width: 56px; height: 56px; margin: -28px; }
+.desk #map { left: calc(50% - 20px + min(8vw, 40px) / 4); top: auto; bottom: calc(var(--desk) * .47); width: min(38vw, calc(var(--desk) * .56)); transform: translateX(-50%); border: 4px solid #d9a441; } .desk #map.big { width: min(560px, 90vw); left: 50%; }
+.desk :is(#switch, #swap) { left: calc(50% - 10px); bottom: max(26px, env(safe-area-inset-bottom)); transform: translate(-50%, 30%); } .desk :is(#switch, #swap).up { transform: translateX(-50%); animation: none; } .desk #switch button { width: min(18vw, 130px); } .desk #swap { width: min(34vw, 200px); }
+.desk #guide { top: calc(max(14px, env(safe-area-inset-top)) + 84px); } .desk #stars { bottom: calc(var(--desk) + 16px); } .desk .tools #lever { opacity: 1; visibility: visible; } #desk[aria-pressed=true] { background: #2fa36b; }
+@media (max-width: 480px) {
+  .desk #lever { width: 100px; } .desk #whistle { width: 88px; } .desk #fly { left: calc(var(--pad) + 104px); bottom: max(20px, env(safe-area-inset-bottom)); width: 64px; }
+  .desk :is(#switch, #swap), .desk :is(#switch, #swap).up { left: var(--pad); bottom: calc(max(20px, env(safe-area-inset-bottom)) + 104px); transform: none; } .desk #switch button { width: calc((100vw - 124px - 2 * var(--pad)) / 2); } .desk #swap { width: 118px; }
+  .desk #map { left: calc((100vw - 110px) / 2); bottom: calc(max(20px, env(safe-area-inset-bottom)) + 206px); width: min(38vw, calc((var(--desk) - 244px) * 1.26)); }
+}
