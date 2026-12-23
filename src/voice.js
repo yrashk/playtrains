@@ -182,7 +182,7 @@ const fill = () => prepare(Object.keys(LINES).filter(id => named(id) || missing(
 export async function loadVoices(who, onProgress) {
   name = who; report = onProgress; report('loading', 0.2);
   try { const o = indexedDB.open('jingle-voices', 1); o.onupgradeneeded = () => o.result.createObjectStore('clips'); db = await req(o); } catch { db = null; }
-  try { index = await (await fetch(new URL('../voices/index.json', import.meta.url), { cache: 'no-cache' })).json(); listed(); report('loading', 0.5); await pack('jingle'); report('ready', 1); } catch (e) { console.warn('No recorded voices:', e); report('failed', 0); listed(); }
+  try { index = await (await fetch(new URL('../' + (document.documentElement.dataset.voices ?? 'voices/index.json'), import.meta.url), { cache: 'no-cache' })).json(); listed(); report('loading', 0.5); await pack('jingle'); report('ready', 1); } catch (e) { console.warn('No recorded voices:', e); report('failed', 0); listed(); }
   settled = true; await fill(); progress();
 }
 /** Get another land's voices ready. */

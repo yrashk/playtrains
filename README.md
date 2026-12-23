@@ -50,3 +50,5 @@ See CONCEPT.md for the plan.
 - **Views by voice:** "cabin", "roof", "above", "follow".
 - **Tracks:** the cards disappear just before the split, when the rails can no longer move.
 - **Power:** 60 pictures a second while something moves, 30 when parked, 12 when another window is in front. Nothing is drawn when the tab is hidden.
+
+Before every commit run `python3 tools/stamp.py`: it gives each file an address with its fingerprint, so nobody gets a mix of old and new files after an update.

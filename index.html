@@ -1,15 +1,52 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-voices="voices/index.json?v=64c07c64">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#1b1d45">
 <title>Jingle the Christmas Train</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚂</text></svg>">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=ea4be80f">
 <script type="importmap">{ "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
-  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/",
+  "./src/animals.js": "./src/animals.js?v=6ac557e9",
+  "./src/audio.js": "./src/audio.js?v=16897c79",
+  "./src/california.js": "./src/california.js?v=163c9548",
+  "./src/canada.js": "./src/canada.js?v=32995abd",
+  "./src/china.js": "./src/china.js?v=6e02fcd7",
+  "./src/commands.js": "./src/commands.js?v=3f1e2d87",
+  "./src/far-lines.js": "./src/far-lines.js?v=6bdc0ff2",
+  "./src/flight.js": "./src/flight.js?v=065a3b4a",
+  "./src/fly-past.js": "./src/fly-past.js?v=6ad27466",
+  "./src/gifts.js": "./src/gifts.js?v=bd2c9b37",
+  "./src/hand-camera.js": "./src/hand-camera.js?v=ff685f80",
+  "./src/hand-detector.js": "./src/hand-detector.js?v=93552bd9",
+  "./src/hand-pose.js": "./src/hand-pose.js?v=6bf82358",
+  "./src/head-camera.js": "./src/head-camera.js?v=a641d106",
+  "./src/head-detector.js": "./src/head-detector.js?v=3409e4d7",
+  "./src/head-pose.js": "./src/head-pose.js?v=5bcf22f0",
+  "./src/kit.js": "./src/kit.js?v=3e088dc9",
+  "./src/land-kit.js": "./src/land-kit.js?v=40a10435",
+  "./src/main.js": "./src/main.js?v=080a37c2",
+  "./src/mountain.js": "./src/mountain.js?v=d8e39ca0",
+  "./src/name.js": "./src/name.js?v=8127bf63",
+  "./src/norway.js": "./src/norway.js?v=f00038c9",
+  "./src/santa.js": "./src/santa.js?v=dd7e48d2",
+  "./src/scenery.js": "./src/scenery.js?v=90632f99",
+  "./src/self-hearing.js": "./src/self-hearing.js?v=9c974270",
+  "./src/songs.js": "./src/songs.js?v=cee6ed72",
+  "./src/terrain.js": "./src/terrain.js?v=45168e3c",
+  "./src/thai.js": "./src/thai.js?v=ce43612e",
+  "./src/track.js": "./src/track.js?v=7066bcd7",
+  "./src/train.js": "./src/train.js?v=e9e5983d",
+  "./src/trains.js": "./src/trains.js?v=e06506e1",
+  "./src/ukraine.js": "./src/ukraine.js?v=cd1359ae",
+  "./src/voice.js": "./src/voice.js?v=14f9c301",
+  "./src/voyages.js": "./src/voyages.js?v=28e848f6",
+  "./src/word-finder.js": "./src/word-finder.js?v=600cbe3e",
+  "./src/world-map.js": "./src/world-map.js?v=67492209",
+  "./src/world.js": "./src/world.js?v=915e2944"
 } }</script>
 </head>
 <body class="title">
@@ -69,7 +106,7 @@
 <script>
 // Hosted without the speed headers? Let sw.js add them, reload once, then start.
 (async () => {
-  const start = () => { const s = document.createElement('script'); s.type = 'module'; s.src = 'src/main.js'; s.onload = () => delete sessionStorage.retry; s.onerror = () => { const n = +(sessionStorage.retry ?? 0); if (n < 3) { sessionStorage.retry = n + 1; setTimeout(() => location.reload(), 800); } }; document.body.append(s); }; // a lost connection: try again
+  const start = () => { const s = document.createElement('script'); s.type = 'module'; s.src = 'src/main.js?v=080a37c2'; s.onload = () => delete sessionStorage.retry; s.onerror = () => { const n = +(sessionStorage.retry ?? 0); if (n < 3) { sessionStorage.retry = n + 1; setTimeout(() => location.reload(), 800); } }; document.body.append(s); }; // a lost connection: try again
   if (window.crossOriginIsolated || !navigator.serviceWorker || !isSecureContext || sessionStorage.isolated) return start();
   sessionStorage.isolated = 1;
   try { await navigator.serviceWorker.register('sw.js'); await Promise.race([navigator.serviceWorker.ready, new Promise((_, no) => setTimeout(no, 5000))]); location.reload(); } catch { start(); }
