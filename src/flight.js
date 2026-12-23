@@ -7,9 +7,9 @@ import { smooth } from './kit.js';
 const UP = new THREE.Vector3(0, 1, 0), v = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 export const FREE = 50; // seconds before the glide home; take-off and landing make it about 60
 // Where each land's flights may land (no tunnels, bridges or loops), and the middle of the land
-export const HOMES = { snow: { x: 0, z: 0, on: ['A', 'B0', 'B1', 'D0', 'D1', 'D2'] }, thai: { x: -340, z: 0, on: ['K2', 'K4', 'K5', 'K0'] }, china: { x: -330, z: -430, on: ['c2', 'c5', 'c4', 'c0'] }, canada: { x: -350, z: 440, on: ['v2', 'v5', 'v4', 'v0'] }, california: { x: -350, z: 800, on: ['s2', 's5', 's4', 's0'] } };
+export const HOMES = { snow: { x: 0, z: 0, on: ['A', 'B0', 'B1', 'D0', 'D1', 'D2'] }, thai: { x: -340, z: 0, on: ['K2', 'K4', 'K5', 'K0'] }, china: { x: -330, z: -430, on: ['c2', 'c5', 'c4', 'c0'] }, canada: { x: -350, z: 440, on: ['v2', 'v5', 'v4', 'v0'] }, california: { x: -350, z: 800, on: ['s2', 's5', 's4', 's0'] }, ukraine: { x: 40, z: 440, on: ['u2', 'u5', 'u4', 'u0'] } };
 /** The nearest point of the airway: straight lines joining the lands. Flights are turned back gently when they stray from it. */
-export const AIRWAYS = [['snow', 'thai'], ['thai', 'china'], ['thai', 'canada'], ['canada', 'california']];
+export const AIRWAYS = [['snow', 'thai'], ['thai', 'china'], ['thai', 'canada'], ['canada', 'california'], ['canada', 'ukraine']];
 function airway(p) { let best = null; for (const [a, b] of AIRWAYS) { const A = HOMES[a], B = HOMES[b], dx = B.x - A.x, dz = B.z - A.z, k = clamp(((p.x - A.x) * dx + (p.z - A.z) * dz) / (dx * dx + dz * dz), 0, 1), x = A.x + dx * k, z = A.z + dz * k, d = Math.hypot(p.x - x, p.z - z); if (!best || d < best.d) best = { x, z, d }; } return best; }
 
 export class Flight {

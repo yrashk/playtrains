@@ -22,7 +22,7 @@ export function makeSolid(params = {}, nearFade = false) {
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nfloat rim = pow(1. - saturate(dot(normal, normalize(vViewPosition))), 3.); totalEmissiveRadiance += diffuseColor.rgb * rim * vPbr.z;');
     // Trees right in front of the lens dissolve instead of hiding the train
     if (nearFade) s.uniforms.fadeOn = nearFadeOn;
-    if (nearFade) s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float fadeOn;').replace('#include <color_fragment>', '#include <color_fragment>\nif (fadeOn > .5 && smoothstep(fadeOn * .6, fadeOn, vViewPosition.z) < fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(.0671, .00584)))) + .004) discard;');
+    if (nearFade) s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float fadeOn;').replace('#include <color_fragment>', '#include <color_fragment>\nif (fadeOn > .5 && vViewPosition.z < fadeOn && smoothstep(fadeOn * .6, fadeOn, vViewPosition.z) < fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(.0671, .00584)))) + .004) discard;');
   };
   m.customProgramCacheKey = () => 'solid' + nearFade;
   return m;

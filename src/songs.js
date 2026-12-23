@@ -69,6 +69,17 @@ export const TUNES = {
       E.5 G1 G.5 A.5 G.5 E1 | C.5 E1 E.5 G.5 E.5 C1 | F.5 A1 A.5 C'.5 A.5 F1 | G3 E.5 F.5 | G.5 C'1 C'.5 B.5 G.5 E1 | E.5 A1 A.5 G.5 E.5 C1 | F.5 A1 G.5 F.5 E.5 D1 | G2 D1 E1 |
       F1 A.5 C'1 A.5 F1 | E1 G.5 C'1 G.5 E1 | D1 G.5 B1 G.5 D1 | C1 E.5 A1 E.5 C1 | F.5 E.5 F.5 A.5 C'1 A1 | G.5 E.5 C.5 E.5 G2 | D.5 E.5 F.5 D.5 b1 D1 | C4`),
   ],
+  ukraine: [
+    song('Shchedryk', 3, 1.02, 'Am Am Am Am F F Am Am Dm Dm Am Am E E Am Am', `
+      C'1 B.5 C'.5 A1 | C'1 B.5 C'.5 A1 | C'1 B.5 C'.5 A1 | C'1 B.5 C'.5 A1 | C'1 B.5 C'.5 A1 | C'1 B.5 C'.5 A1 | C1 C.5 D.5 E1 | A2 G1 |
+      F1 F.5 G.5 A1 | D'1 C'.5 B.5 A1 | E1 E.5 F.5 G1 | A1 G.5 F.5 E1 | E.5 F.5 G.5 A.5 B1 | B1 A.5 G.5 E1 | C'1 B.5 C'.5 A1 | A3`),
+    song("Sonia's Song", 3, 0.8, 'C F C G C F G C Am Dm G C Am F G C', `
+      E1 G1 E1 | F1 A1 F1 | E1 G1 C'1 | B2 G1 | C'1 G1 E1 | A1 F1 A1 | G1 F1 D1 | C3 |
+      E1 A1 C'1 | A1 F1 D1 | G1 B1 G1 | E3 | C'1 A1 E1 | F1 A1 C'1 | B1 G1 D1 | C3`),
+    song('Sunflower Dance', 2, 1.0, 'Am Am E Am C G E Am Am Dm E Am C G E Am', `
+      A.5 B.5 C'.5 A.5 | A.5 E.5 E1 | E.5 G.5 B.5 G.5 | A1 A1 | C'.5 C'.5 G.5 G.5 | B.5 G.5 D1 | E.5 F.5 G.5 B.5 | A2 |
+      E.5 A.5 C'.5 A.5 | F.5 A.5 D'1 | B.5 G.5 E.5 G.5 | A.5 C'.5 E1 | G.5 C'.5 G.5 E.5 | D.5 G.5 B1 | E.5 G.5 B.5 G.5 | A2`),
+  ],
   china: [
     song('Jasmine Flower', 4, 0.68, 'Am Am C G Am Am C G C F Am C C G Am G', `
       E1 E.5 G.5 A.5 C'.5 C'.5 A.5 | G1 G.5 A.5 G2 | E1 E.5 G.5 A.5 C'.5 C'.5 A.5 | G1 G.5 A.5 G2 | G1 G1 G1 E.5 G.5 | A1 A1 G2 | E1 D.5 E.5 G1 E.5 D.5 | C1 C.5 D.5 C2 |

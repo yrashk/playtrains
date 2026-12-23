@@ -9,10 +9,27 @@ const everyday = (who, more) => {
   return Object.fromEntries(Object.entries(base).map(([k, t]) => [who + '_' + k, [who, t]]));
 };
 export const FAR_CAST = { // [voice, speed, pitch]
-  long: ['am_puck', 1.0, 1.08], sunny: ['af_heart', 1.02, 1.04], sealion: ['am_michael', 0.95, 1.04], pelican: ['bm_lewis', 0.94, 1.0], roadrunner: ['am_puck', 1.12, 1.2], grizzly: ['am_onyx', 0.94, 0.96], hummingbird: ['af_nicole', 1.12, 1.26], cedar: ['bf_emma', 0.94, 1.02], blackbear: ['am_fenrir', 0.95, 0.9], otter: ['af_sky', 0.95, 1.2], orca: ['af_bella', 0.86, 0.96], raccoon: ['am_puck', 1.0, 1.24], eagle: ['bm_george', 0.92, 1.06], panda: ['am_fenrir', 0.9, 1.0], monkey: ['af_sky', 1.0, 1.22], crane: ['bf_emma', 0.88, 1.08], tiger: ['bm_george', 0.95, 0.88], dragon: ['am_puck', 0.92, 1.32],
+  long: ['am_puck', 1.0, 1.08], sonia: ['af_bella', 0.96, 1.1], stork: ['bm_fable', 0.94, 1.04], hedgehog: ['am_puck', 0.98, 1.28], foxcub: ['af_sky', 1.0, 1.22], squirrel: ['bf_lily', 1.12, 1.22], bee: ['af_nicole', 1.05, 1.32], sunny: ['af_heart', 1.02, 1.04], sealion: ['am_michael', 0.95, 1.04], pelican: ['bm_lewis', 0.94, 1.0], roadrunner: ['am_puck', 1.12, 1.2], grizzly: ['am_onyx', 0.94, 0.96], hummingbird: ['af_nicole', 1.12, 1.26], cedar: ['bf_emma', 0.94, 1.02], blackbear: ['am_fenrir', 0.95, 0.9], otter: ['af_sky', 0.95, 1.2], orca: ['af_bella', 0.86, 0.96], raccoon: ['am_puck', 1.0, 1.24], eagle: ['bm_george', 0.92, 1.06], panda: ['am_fenrir', 0.9, 1.0], monkey: ['af_sky', 1.0, 1.22], crane: ['bf_emma', 0.88, 1.08], tiger: ['bm_george', 0.95, 0.88], dragon: ['am_puck', 0.92, 1.32],
 };
-export const FAR_GROUPS = { sunny: ['sealion', 'pelican', 'roadrunner', 'grizzly', 'hummingbird'], cedar: ['blackbear', 'otter', 'orca', 'raccoon', 'eagle'], long: ['panda', 'monkey', 'crane', 'tiger', 'dragon'] };
+export const FAR_GROUPS = { sonia: ['stork', 'hedgehog', 'foxcub', 'squirrel', 'bee'], sunny: ['sealion', 'pelican', 'roadrunner', 'grizzly', 'hummingbird'], cedar: ['blackbear', 'otter', 'orca', 'raccoon', 'eagle'], long: ['panda', 'monkey', 'crane', 'tiger', 'dragon'] };
 export const FAR_LINES = {
+  ...everyday('sonia', {
+    greet: 'Pryvit{n}! That means hello! I am Sonia, the sunflower train. Welcome to Ukraine!',
+    back: 'Left goes to the fountains. Right goes to the big glass station!', wallway: 'Left goes to the sunflowers. Right goes to the old town, and the golden domes! Which way{n}?',
+    all: 'Everybody is on board! To Sunflower Station! I have a surprise for you.', done: 'Look at the sunflowers{n}! They are glowing, just for you! Dyakuyu! That means thank you!',
+    bye: 'Bye bye{n}! Come and see me again soon!', swap_canada: 'Cedar is waiting for you, beside the glass station! Do you want to ride the northern lights back to the forest? Tap the picture!', over_canada: 'Look down! There is the big green forest!',
+    first: 'Can you say pryvit? Pree vit! That is how we say hello in Ukraine!',
+    kids: 'Do you see the little train by the fountain? Children drive it, all by themselves! In Kharkiv there is a real railway that kids help to run. They are engineers, just like you!',
+    pysanka: 'What beautiful eggs! We call one egg a pysanka. You draw on it with wax, then you dip it in color, again and again!',
+    sunflower: 'Young sunflowers turn their heads to follow the sun, all day long! Can you turn your head too?',
+    tram: 'This is a town like Lviv. Ding ding, there goes the tram! And can you smell the chocolate?', domes: 'See the golden domes on the hill, over the big river? They shine like that in Kyiv!',
+    metro: 'In Kyiv, the trains go under the hills, very, very deep! The moving stairs are so long that you can sing three whole songs on the way down!',
+  }),
+  stork: ['stork', 'Pryvit! I am Stork. I build my big nest on top of a pole, and people say I bring good luck!'],
+  hedgehog: ['hedgehog', 'Oh! Pryvit! I am Hedgehog. When I am scared, I roll into a ball. But you are not scary at all!'],
+  foxcub: ['foxcub', 'Hi! I am Fox Cub! I can hear a tiny mouse under the snow. Do you want to hear me play?'],
+  squirrel: ['squirrel', 'Quick, quick! I am Squirrel! I hide my nuts for the winter. And then I forget where they are!'],
+  bee: ['bee', 'Bzz, pryvit! I am Bee! I do a little wiggle dance to tell my sisters where the flowers are!'],
   ...everyday('sunny', {
     greet: 'Hey hey{n}! I am Sunny, the coast train! Welcome to California! Hold on to your hat, we are going over the big red bridge!',
     back: 'Left goes to the pier, with the big wheel! Right goes over the red bridge again!', wallway: 'Left goes through the orange flowers. Right goes to the desert! Which way{n}?',
@@ -32,6 +49,8 @@ export const FAR_LINES = {
   ...everyday('cedar', {
     greet: 'Hello{n}, and welcome to Vancouver Island! I am Cedar, the forest train. Breathe in! It smells like trees and the sea!',
     back: 'Left goes round again. Right goes to the harbour, and the big ship!', wallway: 'Left goes to the salmon river. Right goes up, onto the high wooden bridge! Which way{n}?',
+    aurora: 'Left goes up, up, up, onto the hill of lights! Right goes through the forest!', swap_ukraine: 'See the lights in the sky? They are a railway! Do you want to ride over the northern lights, all the way to Ukraine? Tap the picture!', over_ukraine: 'Look down! That is Ukraine! See the yellow sunflowers?',
+    lights: 'Hold tight! Here we go, up onto the northern lights!', top: 'We are on top of the world{n}! When the sun blows on the sky, the sky starts to glow. That is what the northern lights are!',
     coast: 'Left goes home to the village. Right follows the sea to California, where it is warm and sunny!', swap_california: 'That silver train is Sunny, from California! Do you want to drive Sunny down the coast? Tap the picture!', over_california: 'Look down! There is California, and a big red bridge!',
     all: 'Everyone is on board! Now to Cedar Village. Somebody in the bay wants to say hello!', done: 'Look at the water{n}! The orca family is dancing for us, under the northern lights!',
     bye: 'Happy travels{n}! Come back to the forest soon!', swap_thai: 'There is the big ship, with Mali on board! Do you want to sail back to Thailand? Tap the picture!', over_thai: 'Look down! There is warm Thailand!',

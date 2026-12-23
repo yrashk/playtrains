@@ -25,7 +25,8 @@ import { buildThai } from './thai.js';
 import { china } from './china.js';
 import { canada } from './canada.js';
 import { california } from './california.js';
-import { Ferry } from './voyages.js';
+import { ukraine } from './ukraine.js';
+import { Ferry, Aurora } from './voyages.js';
 import { skyFloor } from './world.js';
 import { ridge } from './terrain.js';
 import { GIFTS, nextGift } from './gifts.js';
@@ -65,12 +66,12 @@ const lands = {
   snow: { title: ['Jingle', 'the Christmas train'], who: 'jingle', names: SNOW_NAMES, group: snowG, stops: world.stops, station: world.station, home: HOMES.snow, prog: save, paints: PAINTS, start: () => new Path(segs.A, world.station.s + 5), goal: 'To the big tree!', beam: V(0, 0, 25), swaps: [{ ...STOPS.jingle, to: 'thai' }] },
   thai: { title: ['Mali', 'the train from Thailand'], who: 'mali', names: ['elephant', 'gibbon', 'buffalo', 'hornbill', 'cat'], group: thaiG, stops: thai.stops, station: thai.station, home: HOMES.thai, prog: save.thai, paints: STYLES.mali.paints, start: () => new Path(STOPS.mali.seg, STOPS.mali.s), goal: 'To the river!', beam: V(thai.station.pos.x, 0, thai.station.pos.z + 14), swaps: [{ ...STOPS.mali, to: 'snow' }], place: thai, icon: '🏮' },
 };
-const FAR = { china, canada, california }; // lands that are built when she comes near
+const FAR = { china, canada, california, ukraine }; // lands that are built when she comes near
 for (const [id, f] of Object.entries(FAR)) { lands[id] = { ...f, id, far: true, prog: save[id], paints: STYLES[f.who].paints, home: HOMES[id], swaps: [] }; for (const q of f.swaps) lands[q.from ?? id].swaps.push(q); }
 const built = () => Object.values(lands).filter(l => l.train);
 const giveTrain = (id, l) => { l.id = id; l.path = l.start(); l.train = id === 'snow' ? new Train(scene, l.path, save.paint) : new Train(scene, l.path, l.prog.paint ?? l.paints[0], () => engineOf(l.who), i => carriageOf(l.who, i)); l.train.mine(false); l.train.show(false); l.train.loco.group.userData.land = id; tappable.push(l.train.loco.group); for (const w of l.train.wagons) { w.group.userData.tap = 'loco'; w.group.userData.land = id; } };
 giveTrain('snow', lands.snow); giveTrain('thai', lands.thai);
-const voyages = { ferry: new Ferry(scene) }, BEYOND = ['canada', 'california', 'ukraine', 'norway'];
+const voyages = { ferry: new Ferry(scene), aurora: new Aurora(scene, segs.vU, segs.vU.nearest(-333, 420), segs.uY, segs.uY.nearest(52, 349)) }, BEYOND = ['canada', 'california', 'ukraine', 'norway'];
 let land = lands.snow, train = land.train, path = land.path; const jingle = lands.snow.train, P = () => land.prog;
 // Where she begins: Christmas time belongs to Jingle; otherwise where she left off, and newcomers start inside the mountain
 export const christmas = d => { const m = d.getMonth() + 1, n = d.getDate(); return (m === 12 && n >= 15) || (m === 1 && n <= 7); };
@@ -82,7 +83,7 @@ const leftOff = save.pos && save.pos[0] === startLand && segs[save.pos[1]] ? new
 function bookmark() { if (!playing || flight || cine) return; const e = path.locate(path.d); save.pos = [land.id, e.seg.name, Math.round((path.d - e.start) * 10) / 10]; store(); }
 setInterval(bookmark, 4000); addEventListener('pagehide', bookmark); document.addEventListener('visibilitychange', bookmark);
 if (leftOff && startLand !== 'snow') lands[startLand].start = () => leftOff; if (leftOff && lands[startLand].train) lands[startLand].path = lands[startLand].train.path = leftOff; path = land.path;
-if (BEYOND.includes(startLand)) { voyages.ferry.set(1); lands.thai.train.carry = voyages.ferry.carry; }
+if (BEYOND.includes(startLand)) { voyages.ferry.set(1); lands.thai.train.carry = voyages.ferry.carry; } if (['ukraine', 'norway'].includes(startLand)) voyages.aurora.set(1);
 if (!leftOff && startLand === 'snow' && !xmas && (save.at === 'station' || (!save.asked && !save.riders.length))) lands.snow.path = path = land.train.path = new Path(STOPS.jingle.seg, STOPS.jingle.s);
 
 // --- Particles -------------------------------------------------------------
@@ -628,7 +629,7 @@ function raise(id, now = false) {
     l.steps = [
       () => { buildRails(scene, g, tappable, l.rails, id, l.gravel); for (const s of switches) if (s.land === id) { s.post.userData.tap = 'switch'; s.post.userData.sw = s; } showSwitches(); },
       () => { const q = (l.place = l.build(g, tappable, { sparks, rockets, scene })); l.stops = q.stops; l.station = q.station; },
-      () => { f = makeFriends(l); }, () => { l.friends = f; giveTrain(id, l); seatAll(l); }, () => shoot(l), () => { portrait(l); mapFriends(l); resize(); void t; l.ready = true; },
+      () => { f = makeFriends(l); }, () => { l.friends = f; giveTrain(id, l); seatAll(l); }, () => shoot(l), () => { portrait(l); mapFriends(l); resize(); void t; l.ready = true; guide.shown = null; },
     ]; }
   if (now) while (l.steps.length) l.steps.shift()(); else raising.add(l);
 }
@@ -649,11 +650,11 @@ function change(want) {
   const soon = rollingIn(); if (!soon || (want && want !== soon.to)) return; const q = parked(); if (!q) { wantSwap = soon.to; return; } wantSwap = null; const v = voyages[q.voyage]; if (v && v.rider === land.id) return setOff(v, 1, () => { raise(q.to, true); beside(q.to); walkOver(q); }); walkOver(q);
 }
 /** The train of another land waits where it meets this one. */
-function beside(id) { const l = lands[id], other = l.swaps.find(x => x.to === land.id); if (l.at === other || l.train.route) return; l.at = other; l.train.path = l.path = new Path(other.seg, other.s); l.train.speed = 0; l.train.place(0); }
+function beside(id) { const l = lands[id], other = l.swaps.find(x => x.to === land.id), v = Object.values(voyages).find(q => q.rider === id); if (v) l.train.carry = v.carry; if (l.at === other || l.train.route) return; l.at = other; l.train.path = l.path = new Path(other.seg, other.s); l.train.speed = 0; l.train.place(0); }
 /** The whole train travels, then `then` happens. */
 function setOff(v, dir, then) { swapBtn.classList.remove('up'); offered = null; train.setInside(false); orbit.yaw = orbit.pitch = 0; cine = { t: 0, s: 0, stage: 'voyage', v, dir, then, spoken: 0 }; audio.whistle(true, land.who); setTimeout(() => audio.whistle(false), 1100); if (dir > 0) raise(v.far); }
 function sailing(s) {
-  const c = cine, l = lands[c.v.rider], q = c.v.sail(s, c.dir); l.train.carry = c.v.carry; l.train.place(performance.now() / 1000); if (c.spoken === 0 && s > 2.5) { c.spoken = 1; once(c.v.lines[0], 9); } else if (c.spoken === 1 && q > 0.36) { c.spoken = 2; once(c.v.lines[1], 9); }
+  const c = cine, l = lands[c.v.rider], q = c.v.sail(s, c.dir, l.train); if (c.v.night) dusk = Math.max(dusk, 0.6); l.train.carry = c.v.carry; l.train.place(performance.now() / 1000); if (c.spoken === 0 && s > 2.5) { c.spoken = 1; once(c.v.lines[0], 9); } else if (c.spoken === 1 && q > 0.36) { c.spoken = 2; once(c.v.lines[1], 9); }
   if (q < 1) return; cine = null; snap = false; audio.whistle(true, land.who); setTimeout(() => audio.whistle(false), 700); c.then();
 }
 function walkOver(q) {
