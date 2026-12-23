@@ -56,7 +56,7 @@ export function echo(k) { if (!wet || Math.abs(k - echoNow) < 0.02) return; echo
 let song = SONGS[0], bag = [], step = 0, next = 0, tempo = 168, key = 0, plays = 1, rest = 0;
 export const nowPlaying = () => song.name;
 export const setTempo = k => { tempo = 150 + 34 * k; };
-export function restartMusic() { song = book()[place === 'thai' ? 1 : 0]; key = 0; plays = 1; step = rest = 0; next = ctx.currentTime + 0.15; }
+export function restartMusic() { song = book()[place === 'thai' || place === 'canada' ? 1 : 0]; key = 0; plays = 1; step = rest = 0; next = ctx.currentTime + 0.15; }
 /** Shuffle through every carol before any comes back, each time in a fresh key. */
 export function nextSong() {
   if (!bag.length) bag = book().filter(s => s !== song).map(s => [Math.random(), s]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
@@ -131,6 +131,8 @@ export const sfx = {
   elephant: () => sfx.trumpet(), gibbon: () => [0, 0.28, 0.5].forEach((d, i) => tone(fx, 'sine', 520 + i * 130, now() + d, 0.26, 0.25, { slide: 860 + i * 160, a: 0.04 })), buffalo: () => tone(fx, 'sawtooth', 150, now(), 0.8, 0.3, { lp: 520, slide: 105, a: 0.1, vib: 0.03 }),
   hornbill: () => [0, 0.22, 0.4].forEach(d => tone(fx, 'square', 460, now() + d, 0.14, 0.12, { lp: 1500, slide: 330 })), cat: () => tone(fx, 'triangle', 620, now(), 0.55, 0.3, { slide: 430, a: 0.08, vib: 0.03 }),
   panda: () => { for (const d of [0, 0.18]) tone(fx, 'triangle', 240, now() + d, 0.16, 0.3, { slide: 330, a: 0.03 }); }, monkey: () => [0, 0.13, 0.26, 0.42].forEach((d, i) => tone(fx, 'sine', 760 + (i % 2) * 240, now() + d, 0.12, 0.22, { slide: 1150, a: 0.02 })), crane: () => [0, 0.3].forEach(d => tone(fx, 'square', 620, now() + d, 0.26, 0.1, { lp: 2100, slide: 520, vib: 0.05 })), tiger: () => tone(fx, 'sawtooth', 160, now(), 0.75, 0.3, { lp: 700, slide: 90, a: 0.09, vib: 0.07 }), dragon: () => { tone(fx, 'sine', 380, now(), 0.5, 0.25, { slide: 980, a: 0.04 }); sfx.ding(); },
+  blackbear: () => sfx.bear(), otter: () => [0, 0.12, 0.3].forEach((d, i) => tone(fx, 'sine', 1300 + i * 160, now() + d, 0.1, 0.18, { slide: 1750, a: 0.01 })), orca: () => { tone(fx, 'sine', 620, now(), 0.9, 0.22, { slide: 1500, a: 0.12, vib: 0.04 }); tone(fx, 'sine', 1400, now() + 0.8, 0.7, 0.16, { slide: 760, a: 0.08 }); }, raccoon: () => [0, 0.09, 0.18, 0.27, 0.36].forEach(d => tone(fx, 'triangle', 540, now() + d, 0.07, 0.24, { slide: 700, vib: 0.08 })), eagle: () => [0, 0.2, 0.36, 0.5].forEach((d, i) => tone(fx, 'sine', 2300 - i * 150, now() + d, 0.17, 0.13, { slide: 1700 - i * 100, a: 0.01 })),
+  splash: () => noise(fx, now(), 0.7, 0.2, 'bandpass', 900, 0.5, 0.04),
   click: () => { tone(fx, 'square', 320, now(), 0.05, 0.1, { lp: 1500 }); tone(fx, 'triangle', 170, now() + 0.05, 0.08, 0.3); },
   hop: () => tone(fx, 'sine', 300, now(), 0.35, 0.3, { slide: 900 }),
   ding: () => [0, 4, 7, 12].forEach((k, i) => tone(fx, 'sine', F(84 + k), now() + i * 0.08, 0.7, 0.16)),

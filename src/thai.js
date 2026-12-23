@@ -7,7 +7,7 @@ import { sign } from './world.js';
 import { V, slab, paintedGround, planted, scatter, palm, broadTree, tower, halt, posts, water, leafMat } from './scenery.js';
 
 const GOLD = '#ffd34e', gold = { pbr: [0.24, 0.9, 0.1] };
-const { K0, K2, K3, K3a, K4, K5, K6 } = segs, HI = [...K3.pts, ...K3a.pts, ...K6.pts].filter((p, i) => i % 4 === 0 && p.z > -150);
+const { K0, K2, K3, K3a, K3b, K4, K5, K6, K7 } = segs, HI = [...K3.pts, ...K3a.pts, ...K3b.pts, ...K7.pts, ...K6.pts].filter((p, i) => i % 4 === 0 && p.z > -150);
 const lineDist = (x, z) => { let d = nearThai(x, z).dist; for (const p of HI) d = Math.min(d, Math.hypot(p.x - x, p.z - z)); return d; };
 
 /** Steep stacked roofs with golden edges, for temple, houses and station. */
@@ -33,7 +33,7 @@ export function buildThai(scene, tappable) {
 
   const k = new Kit(), w = new Kit();
   // --- Limestone islands; the sea line climbs right through the biggest
-  const isles = [[-438, -78, 9, 34], [-462, -40, 10, 40], [-450, 0, 6, 24], [-470, 26, 9, 36], [-447, 58, 7, 28], [-408, -20, 5.5, 20], [-405, 14, 4.5, 15], [-418, 78, 9, 31], [-376, 86, 6, 22], [-500, -12, 13, 52], [-496, 60, 12, 46], [-452, 104, 12, 44], [-392, 118, 10, 36], [-340, 108, 9, 32], [-300, 98, 7, 26], [-520, 30, 14, 58], [-398, -104, 11, 33], [-360, -106, 9, 26]];
+  const isles = [[-438, -78, 9, 34], [-462, -40, 10, 40], [-450, 0, 6, 24], [-470, 26, 9, 36], [-447, 58, 7, 28], [-408, -20, 5.5, 20], [-405, 14, 4.5, 15], [-418, 78, 9, 31], [-434, 90, 6, 22], [-500, -12, 13, 52], [-496, 60, 12, 46], [-452, 104, 12, 44], [-414, 128, 10, 36], [-308, 134, 9, 32], [-286, 104, 7, 26], [-520, 30, 14, 58], [-398, -104, 11, 33], [-360, -106, 9, 26]];
   const rocks = isles.map(([x, z, r, h], i) => { const y = Math.max(-1.5, ground(x, z) - 2); THAI.towers.push({ x, z, r, top: y + h * 1.12 }); return [x, y, z, r / 8, i * 1.7, h / 30]; });
   for (let v = 0; v < 3; v++) planted(scene, tower(8, 30, { wob: v * 2 }), rocks.filter((_, i) => i % 3 === v).map(([x, y, z, s, r, h]) => [x, y, z, [s, h, s], r]), { tile: 200 });
   { // the cave: a hollow arch of rock over the top of the climb, with crystals inside
@@ -43,9 +43,9 @@ export function buildThai(scene, tappable) {
     const f = K3.frame(s0), y = -2; k.raw(tower(9, f.pos.y - 0.9, { wob: 1.2 }).translate(f.pos.x, y, f.pos.z)); THAI.towers.push({ x: f.pos.x, z: f.pos.z, r: 9, top: f.pos.y + 13 }); void P;
     for (let i = 0; i < 26; i++) { const s = s0 - 9 + (i % 13) * 1.45, q = K3.frame(s), t = 0.7 + (i % 5) * 0.42, p = q.pos.clone().addScaledVector(q.side, Math.cos(t) * 7.4).setY(q.pos.y - 1.5 + Math.sin(t) * 12.4); k.add(ball(rand(1, 1.9), 9), i % 2 ? '#3f8f45' : '#2f7347', p.x, p.y, p.z, { s: [1.2, 0.6, 1.2], pbr: [0.95, 0, 0.1] }); }
   }
-  scene.add(posts(K3, 0, K3.length - 6, (x, z) => Math.max(-3, ground(x, z)), { color: '#b9a68c', cap: '#d9c9ae', gap: 5 }).mesh());
+  for (const [q, a, b] of [[K3, 0, K3.length], [K3b, 2, K3b.length - 6], [K7, 2, K7.gap[0]], [K7, K7.gap[1], K7.length - 14]]) scene.add(posts(q, a, b, (x, z) => Math.max(-3, ground(x, z)), { color: '#b9a68c', cap: '#d9c9ae', gap: 5 }).mesh());
   { // low white rails along the water, so the train seems to float
-    const a = K3.nearest(-429, 0), b = K3.nearest(-378, 53); for (let s = a; s < b; s += 2.6) { const f = K3.frame(s); for (const o of [-1.7, 1.7]) k.add(slab(0.14, 0.7, 0.14), '#fff6e3', f.pos.x + f.side.x * o, f.pos.y + 0.2, f.pos.z + f.side.z * o); w.add(ball(0.1, 6), '#ffd76a', f.pos.x + f.side.x * 1.7, f.pos.y + 0.65, f.pos.z + f.side.z * 1.7); k.add(slab(3.6, 0.16, 2.6), '#d9c9ae', f.pos.x, f.pos.y - 0.22, f.pos.z, { r: [0, f.angle, 0] }); }
+    for (const [q, a, b] of [[K3, K3.nearest(-429, 0), K3.length], [K3b, 5, K3b.nearest(-378, 53)], [K7, 5, K7.gap[0] - 1], [K7, K7.gap[1] + 1, K7.nearest(-312, 71)]]) for (let s = a; s < b; s += 2.6) { const f = q.frame(s); for (const o of [-1.7, 1.7]) k.add(slab(0.14, 0.7, 0.14), '#fff6e3', f.pos.x + f.side.x * o, f.pos.y + 0.2, f.pos.z + f.side.z * o); w.add(ball(0.1, 6), '#ffd76a', f.pos.x + f.side.x * 1.7, f.pos.y + 0.65, f.pos.z + f.side.z * 1.7); k.add(slab(3.6, 0.16, 2.6), '#d9c9ae', f.pos.x, f.pos.y - 0.22, f.pos.z, { r: [0, f.angle, 0] }); }
   }
 
   // --- Rice fields: shallow mirrors with rows of green, ringed by little dikes
@@ -85,7 +85,7 @@ export function buildThai(scene, tappable) {
   scene.add(halt(sf, 15, { sign: null, roof: (a, b, len) => { for (const z of [-6, -2, 2, 6]) for (const x of [-0.6, 1]) a.add(cyl(0.1, 0.13, 3, 10), '#a3402c', x, 2.1, z).add(cyl(0.17, 0.12, 0.25, 10), GOLD, x, 3.55, z, gold); tieredRoof(a, 0.2, 3.65, 0, 4.4, len, 3, ['#d8552e', '#2f8f5b', '#d8552e']); for (let i = 0; i <= 30; i++) b.add(ball(0.09, 6), ['#ffb648', '#ff7a4a', '#ffd76a'][i % 3], -1.25, 3.45 - Math.abs(Math.sin(i / 30 * 12.566)) * 0.35, -len / 2 + i * len / 30); } }));
   { const b = sign('River Station', 3.2); b.position.copy(sf.pos).addScaledVector(sf.side, 1.55).setY(3.5); b.rotation.y = sf.angle - Math.PI / 2; scene.add(b); }
   // longtail boats with ribbons on the bow
-  const boats = [[-330, 72, 1.4], [-352, 78, 0.6], [-392, 24, 2.2], [-390, 66, -0.4], [-302, 80, 1.9]].map(([x, z, r], i) => { const q = new Kit(); for (let j = 0; j < 12; j++) { const t = j / 11, W = 1.3 * Math.sin(Math.min(1, t * 1.25 + 0.12) * Math.PI) ** 0.5 + 0.12, y = t > 0.6 ? (t - 0.6) ** 2 * 7 : 0; q.add(box(W, 0.42, 0.75, 0.1), j % 2 ? '#8a5636' : '#a5683f', 0, 0.25 + y, -3.6 + j * 0.66); if (j < 8) q.add(box(W + 0.12, 0.08, 0.7, 0.03), COLS[i % 6], 0, 0.5 + y, -3.6 + j * 0.66); } for (let j = 0; j < 3; j++) q.add(torus(0.18, 0.05, 6, 14), ['#ff7ab0', '#ffd34e', '#2fa36b'][j], 0, 1.35 + j * 0.13, 3.55); for (const s of [-0.5, 0.5]) for (const u of [-2, 0.4]) q.add(cyl(0.035, 0.035, 1.3, 6), '#6b4029', s, 1.1, u); q.add(box(1.3, 0.08, 2.9, 0.03), COLS[(i + 2) % 6], 0, 1.78, -0.8); person(q, 0, 0.45, -2.7, COLS[(i + 4) % 6]); const m = q.mesh(); m.position.set(x, -0.5, z); m.rotation.y = r; m.userData.r = r; scene.add(m); return m; });
+  const boats = [[-330, 72, 1.4], [-352, 78, 0.6], [-392, 24, 2.2], [-390, 66, -0.4], [-288, 84, 1.9]].map(([x, z, r], i) => { const q = new Kit(); for (let j = 0; j < 12; j++) { const t = j / 11, W = 1.3 * Math.sin(Math.min(1, t * 1.25 + 0.12) * Math.PI) ** 0.5 + 0.12, y = t > 0.6 ? (t - 0.6) ** 2 * 7 : 0; q.add(box(W, 0.42, 0.75, 0.1), j % 2 ? '#8a5636' : '#a5683f', 0, 0.25 + y, -3.6 + j * 0.66); if (j < 8) q.add(box(W + 0.12, 0.08, 0.7, 0.03), COLS[i % 6], 0, 0.5 + y, -3.6 + j * 0.66); } for (let j = 0; j < 3; j++) q.add(torus(0.18, 0.05, 6, 14), ['#ff7ab0', '#ffd34e', '#2fa36b'][j], 0, 1.35 + j * 0.13, 3.55); for (const s of [-0.5, 0.5]) for (const u of [-2, 0.4]) q.add(cyl(0.035, 0.035, 1.3, 6), '#6b4029', s, 1.1, u); q.add(box(1.3, 0.08, 2.9, 0.03), COLS[(i + 2) % 6], 0, 1.78, -0.8); person(q, 0, 0.45, -2.7, COLS[(i + 4) % 6]); const m = q.mesh(); m.position.set(x, -0.5, z); m.rotation.y = r; m.userData.r = r; scene.add(m); return m; });
 
   // --- Elephants at the water hole
   const H = PADS.hole, mud = pond.clone(); mud.geometry = new THREE.CircleGeometry(4.6, 32); mud.material = new THREE.MeshStandardMaterial({ color: '#7fb0a0', roughness: 0.1 }); mud.position.set(H.x, 0.08, H.z); scene.add(mud);

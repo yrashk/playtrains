@@ -5,7 +5,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 /** 1 when trees near the lens should dissolve (outside views), 0 when riding. */
-export const nearFadeOn = { value: 1 };
+export const nearFadeOn = { value: 14 };
 /** Standard material whose roughness, metalness and soft rim come from the shapes themselves. */
 export function makeSolid(params = {}, nearFade = false) {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, ...params });
@@ -22,12 +22,12 @@ export function makeSolid(params = {}, nearFade = false) {
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nfloat rim = pow(1. - saturate(dot(normal, normalize(vViewPosition))), 3.); totalEmissiveRadiance += diffuseColor.rgb * rim * vPbr.z;');
     // Trees right in front of the lens dissolve instead of hiding the train
     if (nearFade) s.uniforms.fadeOn = nearFadeOn;
-    if (nearFade) s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float fadeOn;').replace('#include <color_fragment>', '#include <color_fragment>\nif (fadeOn > .5 && smoothstep(8., 14., vViewPosition.z) < fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(.0671, .00584)))) + .004) discard;');
+    if (nearFade) s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float fadeOn;').replace('#include <color_fragment>', '#include <color_fragment>\nif (fadeOn > .5 && smoothstep(fadeOn * .6, fadeOn, vViewPosition.z) < fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(.0671, .00584)))) + .004) discard;');
   };
   m.customProgramCacheKey = () => 'solid' + nearFade;
   return m;
 }
-export const solidMat = makeSolid();
+export const solidMat = makeSolid(), airyMat = makeSolid({}, true);
 // Brighter than white on purpose: the bloom pass turns the excess into glow
 export const glowMat = new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color(2.3, 2.3, 2.3) });
 export function withPbr(g, r = 0.6, m = 0, rim = 0.12) {

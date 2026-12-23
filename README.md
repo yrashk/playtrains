@@ -32,6 +32,7 @@ See CONCEPT.md for the plan.
 - **Where the game starts:** from 15 December to 7 January with Jingle in the snow; otherwise where she left off, and new players at the mountain station. Add `?date=2026-07-01` to the address to try another day.
 - **Mali's Thailand:** five animals who each teach something, a market that folds away when the train comes, a line across the sea, and a lantern evening.
 - **Long's China:** a bridge climbs from Thailand to a station above the clouds. Beyond it: a bamboo wood, tea terraces, the Great Wall with gates for the train, signs whose words are pictures, five lanterns to count, and a dancing dragon at the end.
+- **Cedar's Vancouver Island:** in Thailand, the rails run straight onto a ferry that sails across the ocean, past whales and glowing jellyfish. Beyond it: giant cedars, salmon jumping up a river, a high wooden trestle, a lighthouse, floating homes, otters holding hands, and an orca family under the northern lights at the end.
 - **Going on where she left off:** the game remembers the land, the train and the exact spot on the rails. Only the first start of a Christmas season (15 December to 7 January) begins with Jingle.
 - **Santa's presents:** every visit after a good ride brings another surprise, without repeats until she has them all.
 - **Touch:** tap the left or right half of the screen to pick a track. In the air, hold a finger where the train should go.

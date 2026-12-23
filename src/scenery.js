@@ -1,6 +1,6 @@
 // Things every land is built from: planted trees, platforms, painted ground, houses and water.
 import * as THREE from 'three';
-import { Kit, box, ball, cyl, cone, torus, prism, glow, glowMat, solidMat, withPbr, rand, smooth } from './kit.js';
+import { Kit, box, ball, cyl, cone, torus, prism, glow, glowMat, solidMat, airyMat, withPbr, rand, smooth } from './kit.js';
 export const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), slab = (w, h, d) => new THREE.BoxGeometry(w, h, d);
 
 /** A piece of ground coloured by a function of place, height and steepness. */
@@ -11,7 +11,7 @@ export function paintedGround(x0, x1, z0, z1, step, height, colorAt, rough = 0.9
   g.setAttribute('color', new THREE.BufferAttribute(C, 3)); withPbr(g, rough, 0, 0.05); const m = new THREE.Mesh(g, solidMat); m.receiveShadow = true; return m;
 }
 /** Many copies of one shape; list items are [x, y, z, scale, turn, colour]. Split into tiles so unseen ones are skipped. */
-export function planted(group, geo, list, { shadow = true, mat = solidMat, tile = 55 } = {}) {
+export function planted(group, geo, list, { shadow = true, mat = airyMat, tile = 55 } = {}) {
   const tiles = new Map(); for (const q of list) { const k = Math.floor(q[0] / tile) + ',' + Math.floor(q[2] / tile); tiles.has(k) ? tiles.get(k).push(q) : tiles.set(k, [q]); }
   const o = new THREE.Object3D(), c = new THREE.Color();
   for (const t of tiles.values()) { const m = new THREE.InstancedMesh(geo, mat, t.length); t.forEach(([x, y, z, s = 1, r = 0, col], i) => { o.position.set(x, y, z); o.rotation.set(0, r, 0); Array.isArray(s) ? o.scale.set(...s) : o.scale.setScalar(s); o.updateMatrix(); m.setMatrixAt(i, o.matrix); if (col) m.setColorAt(i, c.set(col)); }); m.castShadow = shadow; m.receiveShadow = true; m.computeBoundingSphere(); m.raycast = () => {}; group.add(m); }

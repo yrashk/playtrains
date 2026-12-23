@@ -12,6 +12,8 @@ export function groundOf(line, h, { pads = [], cut, wide = 12 } = {}) {
 /** Distance to a broken line. */
 export function lineDistance(pts) { return (x, z) => { let d = 1e9; for (let i = 0; i < pts.length - 1; i++) { const [ax, az] = pts[i], [bx, bz] = pts[i + 1], dx = bx - ax, dz = bz - az, k = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz))); d = Math.min(d, Math.hypot(x - ax - dx * k, z - az - dz * k)); } return d; }; }
 
+/** The spot on one of several rails nearest to a place: its frame, with seg and s. */
+export function on(list, x, z) { let best = null; for (const seg of list) { const s = seg.nearest(x, z), f = seg.frame(s), d = Math.hypot(f.pos.x - x, f.pos.z - z); if (!best || d < best.d) best = { ...f, seg, s, d }; } return best; }
 /** A roof whose corners sweep up, as on Chinese halls and pagodas. */
 export function sweptRoof(w, d, h, lift = 0.5) {
   const n = 16, g = new THREE.PlaneGeometry(2, 2, n, n), p = g.attributes.position; g.rotateX(-Math.PI / 2);

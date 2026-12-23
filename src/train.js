@@ -174,7 +174,7 @@ export class Train {
     this.cars.forEach((c, i) => {
       if (i) d -= i === 1 ? 4.75 : LEN.wagon;
       way.at(d - c.bogie, b); if (this.route && !i) way.at(d, a).multiplyScalar(2).sub(b); else way.at(d + c.bogie, a); // nothing lies ahead of a flying engine
-      if (this.shift) { a.add(this.shift); b.add(this.shift); } c.group.position.lerpVectors(a, b, 0.5); way.up(d, c.group.up); c.group.lookAt(a);
+      way.up(d, c.group.up); if (this.carry && !this.route) { a.applyMatrix4(this.carry); b.applyMatrix4(this.carry); c.group.up.transformDirection(this.carry); } c.group.position.lerpVectors(a, b, 0.5); c.group.lookAt(a);
       c.body.position.y = Math.sin(this.travel * 2.4 + i * 1.7) * 0.025 * Math.min(1, v / 3);
       c.body.rotation.z = Math.sin(this.travel * 0.9 + i) * 0.014 * Math.min(1, v / 3);
       for (const w of c.wheels) w.rotation.x = this.travel / w.userData.r;
