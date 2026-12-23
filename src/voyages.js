@@ -3,6 +3,8 @@ import * as THREE from 'three';
 import { Kit, box, ball, cyl, cone, torus, glowMat, rand, smooth } from './kit.js';
 import { V, slab, water } from './scenery.js';
 import { sign } from './world.js';
+import { cloudSea } from './land-kit.js';
+import { makeSleigh, makeSanta, animateSanta } from './santa.js';
 
 const ease = k => k * k * (3 - 2 * k), turnTo = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k;
 
@@ -67,28 +69,32 @@ export class Ferry {
 }
 
 /** A road of northern lights between two hilltop stations: the train leaves the rails, flies, and lands on others. */
-export class Aurora {
-  constructor(scene, seg, s, stub, end) {
-    this.rider = 'canada'; this.far = 'ukraine'; this.seconds = 36; this.lines = ['lights', 'top']; this.night = true; this.k = 0; this.group = new THREE.Group(); this.group.visible = false; scene.add(this.group);
+export class SkyRide {
+  /** ways: the points in between, on the way back and on the way out. `deer`: Santa's team pulls the train. */
+  constructor(scene, seg, s, stub, end, { rider, far, seconds, lines, ways, deer = false }) {
+    Object.assign(this, { rider, far, seconds, lines, deer }); this.night = true; this.k = 0; this.group = new THREE.Group(); this.group.visible = false; scene.add(this.group);
     const a = seg.frame(s).pos, b = stub.frame(end).pos; this.shift = new THREE.Matrix4().makeTranslation(b.x - a.x, b.y - a.y, b.z - a.z);
     const run = (from, mid, to) => { const P = [[from.x - 47, from.y, from.z], [from.x - 40, from.y, from.z], [from.x, from.y, from.z], [from.x + 9, from.y, from.z], ...mid, [to.x - 45, to.y + 0.6, to.z], [to.x - 38, to.y, to.z], [to.x, to.y, to.z], [to.x + 8, to.y, to.z]], c = new THREE.CatmullRomCurve3(P.map(p => V(...p)), false, 'centripetal'); c.arcLengthDivisions = 600; const L = c.getLength(), find = q => { let best = 0, d = 1e9; for (let i = 0; i <= 900; i++) { const e = c.getPointAt(i / 900).distanceTo(q); if (e < d) { d = e; best = i / 900; } } return best * L; }; return { c, L, d0: find(from), d1: find(to) }; };
-    this.ways = [run(b, [[95, 16, 352], [122, 40, 374], [108, 62, 404], [40, 74, 428], [-60, 78, 440], [-180, 72, 452], [-300, 52, 458], [-395, 35, 452], [-432, 25, 437], [-420, 17, 424]], a), run(a, [[-285, 20, 421], [-235, 42, 428], [-180, 66, 432], [-125, 72, 418], [-85, 58, 392], [-50, 32, 366], [-20, 10, 352]], b)];
+    this.ways = [run(b, ways[0], a), run(a, ways[1], b)];
+    if (deer) { this.team = makeSleigh(); this.santa = makeSanta(); this.santa.position.set(0, 0.35, 0.25); this.team.add(this.santa); this.team.traverse(q => { q.raycast = () => {}; }); this.group.add(this.team); const sea = new THREE.Mesh(new THREE.PlaneGeometry(1700, 1900).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#46508f' })); sea.position.set(-150, -3.5, 300); this.group.add(sea); cloudSea(this.group, -130, 150, 160, 215, 16, () => true, { n: 90, color: '#cfd4f2' }); }
     this.glow = this.ways.map(w => { const n = 260, make = (low, wide, high) => { const P = [], U = [], I = []; for (let i = 0; i <= n; i++) { const d = w.d0 + 6 + (w.d1 - w.d0 - 44) * i / n, p = w.c.getPointAt(d / w.L), t = w.c.getTangentAt(d / w.L), s = V(t.z, 0, -t.x).normalize(); for (const e of [0, 1]) { P.push(p.x + s.x * (e - 0.5) * wide, p.y + low + e * high, p.z + s.z * (e - 0.5) * wide); U.push(i / n, e); } if (i < n) { const q = i * 2; I.push(q, q + 1, q + 2, q + 1, q + 3, q + 2); } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); return g; };
       const mat = road => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { t: { value: 0 }, at: { value: 0 }, dim: { value: 0 } }, vertexShader: 'varying vec2 u; void main(){ u=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: `varying vec2 u; uniform float t,at,dim; vec3 hue(float h){ return .55+.45*cos(6.283*(h+vec3(0.,.33,.67))); } void main(){ float ends=smoothstep(0.,.05,u.x)*smoothstep(1.,.95,u.x);
-        ${road ? 'vec3 c=hue(u.y*.8+.55)*(.8+.35*sin(u.x*220.-t*5.)); float a=smoothstep(0.,.12,u.y)*smoothstep(1.,.88,u.y)*.85;' : 'float f=.5+.5*sin(u.x*70.+sin(u.x*31.+t*.8)*3.+t); vec3 c=mix(vec3(.2,1.,.65),vec3(.65,.35,1.),1.-u.y); float a=pow(clamp(u.y,0.,1.),1.6)*(.25+.75*f)*.55;'}
+        ${road ? 'vec3 c=' + (deer ? 'mix(vec3(1.,.72,.25),vec3(1.,.95,.8),.5+.5*sin(u.y*19.))' : 'hue(u.y*.8+.55)') + '*(.8+.35*sin(u.x*220.-t*5.)); float a=smoothstep(0.,.12,u.y)*smoothstep(1.,.88,u.y)*.85;' : 'float f=.5+.5*sin(u.x*70.+sin(u.x*31.+t*.8)*3.+t); vec3 c=mix(vec3(.2,1.,.65),vec3(.65,.35,1.),1.-u.y); float a=pow(clamp(u.y,0.,1.),1.6)*(.25+.75*f)*.55;'}
         gl_FragColor=vec4(c*a*ends*dim*(.45+.8*smoothstep(.25,0.,abs(u.x-at))),1.); }` });
       const road = new THREE.Mesh(make(-0.1, 4.4, 0), mat(true)), veil = new THREE.Mesh(make(-15, 0.4, 14.8), mat(false)); for (const m of [road, veil]) { m.userData.noAO = true; m.frustumCulled = false; m.raycast = () => {}; m.renderOrder = 3; this.group.add(m); } return [road, veil]; });
     const self = this; this.route = { t: 0, d: 0, update() {}, at(d, out) { const w = self.way; return w.c.getPointAt(Math.max(0, Math.min(1, d / w.L)), out); }, up(d, out) { const w = self.way, a = w.c.getTangentAt(Math.max(0, Math.min(1, (d - 5) / w.L))), b = w.c.getTangentAt(Math.max(0, Math.min(1, (d + 5) / w.L))); return out.set((b.x - a.x) * 1.2, 1, (b.z - a.z) * 1.2).normalize(); } };
     this.at = V(); this.head = V();
   }
+  /** Just ahead of the engine, noses along the way. */
+  drive(t) { const w = this.way, at = d => Math.max(0, Math.min(1, d / w.L)), p = this.team.position; w.c.getPointAt(at(this.route.d + 6.5), p); w.c.getTangentAt(at(this.route.d + 6.5), this.nose ??= V()); this.team.rotation.set(-Math.asin(this.nose.y), Math.atan2(this.nose.x, this.nose.z), 0, 'YXZ'); this.team.userData.deer.forEach((d, i) => { d.position.y = Math.abs(Math.sin(t * 7 + i * 1.3)) * 0.35; d.rotation.x = Math.sin(t * 7 + i * 1.3) * 0.12; }); animateSanta(this.santa, t, 0.5 + 0.5 * Math.sin(t * 0.9)); }
   set(end) { this.k = end; this.under = false; this.group.visible = false; }
   get carry() { return this.k ? this.shift : null; }
   sail(s, dir, train) {
     if (!this.under) { this.route.t = 0; this.route.landed = false; this.route.shut = 0; } const q = Math.min(1, s / this.seconds), w = (this.way = this.ways[dir]), k = ease(q), e = k; this.dir = dir; this.under = q < 1; this.k = dir; this.group.visible = this.under; this.dim = smooth(0, 0.08, q) * smooth(1, 0.94, q); this.along = e;
     const d = w.d0 + (w.d1 - w.d0) * e, r = this.route; train.travel += Math.abs(d - (this.last ?? d)); this.last = d; r.d = d; r.t = s; r.landed = q > 0.93; train.route = this.under ? r : null; if (!this.under) { train.speed = 0; this.last = undefined; } this.q = q; w.c.getPointAt(Math.min(1, d / w.L), this.at); w.c.getTangentAt(Math.min(1, d / w.L), this.head); return q;
   }
-  camera(eye, aim, s, tall) { const yaw = Math.atan2(this.head.x, this.head.z), a = yaw + Math.PI + 0.75 + Math.sin(s * 0.16) * 0.95 * smooth(0.95, 0.6, this.q ?? 0), d = 27 * Math.min(1.5, tall); aim.copy(this.at).addScaledVector(this.head, -7); aim.y += 1.5; eye.set(this.at.x + Math.sin(a) * d, this.at.y + 8 + 5 * Math.sin(s * 0.21), this.at.z + Math.cos(a) * d); return 2.2; }
+  camera(eye, aim, s, tall) { const yaw = Math.atan2(this.head.x, this.head.z), a = yaw + Math.PI + 0.75 + Math.sin(s * 0.16) * 0.95 * smooth(0.95, 0.6, this.q ?? 0), d = (this.deer ? 23 : 27) * Math.min(1.5, tall); aim.copy(this.at).addScaledVector(this.head, this.deer ? 5 : -7); aim.y += 1.5; eye.set(this.at.x + Math.sin(a) * d, this.at.y + 8 + 5 * Math.sin(s * 0.21), this.at.z + Math.cos(a) * d); return 2.2; }
   near() { return false; }
   play() { this.star = 1; }
-  update(t, dt, near, spark) { if (!this.under) { this.group.visible = false; return; } this.glow.forEach((g, i) => g.forEach(m => { m.visible = i === this.dir; const u = m.material.uniforms; u.t.value = t; u.at.value = this.along; u.dim.value = this.dim; })); if (Math.random() < dt * 24) spark(V(this.at.x + rand(-14, 14), this.at.y + rand(-4, 9), this.at.z + rand(-14, 14)), 1, ['#ffffff', '#9fffd8', '#d0b0ff', '#ffe9a8'], 0.5, 2.2, 0.2); if (this.star) { this.star = 0; spark(this.at.clone().addScaledVector(this.head, 6).setY(this.at.y + 5), 60, ['#ffffff', '#9fffd8', '#ffd34d', '#ff9df0'], 6, 1.6, 1); } }
+  update(t, dt, near, spark) { if (!this.under) { this.group.visible = false; return; } if (this.team) this.drive(t); this.glow.forEach((g, i) => g.forEach(m => { m.visible = i === this.dir; const u = m.material.uniforms; u.t.value = t; u.at.value = this.along; u.dim.value = this.dim; })); if (Math.random() < dt * 24) spark(V(this.at.x + rand(-14, 14), this.at.y + rand(-4, 9), this.at.z + rand(-14, 14)), 1, ['#ffffff', '#9fffd8', '#d0b0ff', '#ffe9a8'], 0.5, 2.2, 0.2); if (this.star) { this.star = 0; spark(this.at.clone().addScaledVector(this.head, 6).setY(this.at.y + 5), 60, ['#ffffff', '#9fffd8', '#ffd34d', '#ff9df0'], 6, 1.6, 1); } }
 }

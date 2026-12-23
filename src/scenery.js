@@ -4,10 +4,15 @@ import { Kit, box, ball, cyl, cone, torus, prism, glow, glowMat, solidMat, airyM
 export const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), slab = (w, h, d) => new THREE.BoxGeometry(w, h, d);
 
 /** A piece of ground coloured by a function of place, height and steepness. */
-export function paintedGround(x0, x1, z0, z1, step, height, colorAt, rough = 0.92) {
+/** Long work in small slices: `if (late()) yield;` gives the picture a turn. */
+export const slices = (ms = 4) => { let t = performance.now(); return () => { const n = performance.now(); if (n - t < ms) return false; t = n; return true; }; };
+/** Do sliced work in one go. */
+export const atOnce = it => { for (;;) { const r = it.next(); if (r.done) return r.value; } };
+export const paintedGround = (...a) => atOnce(paintGround(...a));
+export function* paintGround(x0, x1, z0, z1, step, height, colorAt, rough = 0.92) {
   const nx = Math.round((x1 - x0) / step), nz = Math.round((z1 - z0) / step), g = new THREE.PlaneGeometry(x1 - x0, z1 - z0, nx, nz); g.rotateX(-Math.PI / 2); g.translate((x0 + x1) / 2, 0, (z0 + z1) / 2);
-  const p = g.attributes.position, C = new Float32Array(p.count * 3), c = new THREE.Color(); for (let i = 0; i < p.count; i++) p.setY(i, height(p.getX(i), p.getZ(i))); g.computeVertexNormals(); const n = g.attributes.normal;
-  for (let i = 0; i < p.count; i++) { colorAt(p.getX(i), p.getZ(i), p.getY(i), n.getY(i), c); C.set([c.r, c.g, c.b], i * 3); }
+  const p = g.attributes.position, C = new Float32Array(p.count * 3), c = new THREE.Color(); const late = slices(); for (let i = 0; i < p.count; i++) { p.setY(i, height(p.getX(i), p.getZ(i))); if (i % 32 === 0 && late()) yield; } g.computeVertexNormals(); yield; const n = g.attributes.normal;
+  for (let i = 0; i < p.count; i++) { colorAt(p.getX(i), p.getZ(i), p.getY(i), n.getY(i), c); C.set([c.r, c.g, c.b], i * 3); if (i % 32 === 0 && late()) yield; }
   g.setAttribute('color', new THREE.BufferAttribute(C, 3)); withPbr(g, rough, 0, 0.05); const m = new THREE.Mesh(g, solidMat); m.receiveShadow = true; return m;
 }
 /** Many copies of one shape; list items are [x, y, z, scale, turn, colour]. Split into tiles so unseen ones are skipped. */
@@ -73,7 +78,7 @@ export function water(w, d, { deep = '#1f8fb8', shallow = '#5fd6cf', glint = '#f
         #include <colorspace_fragment>
         #include <fog_fragment>
       }` });
-  const g = new THREE.PlaneGeometry(w, d, 60, 60); g.rotateX(-Math.PI / 2); const o = new THREE.Mesh(g, m); o.userData.noAO = true; o.shore = depth => { const p = g.attributes.position, S = new Float32Array(p.count); o.updateMatrixWorld(); for (let i = 0; i < p.count; i++) S[i] = smooth(3.2, 0.1, depth(p.getX(i) + o.position.x, p.getZ(i) + o.position.z)); g.setAttribute('shore', new THREE.BufferAttribute(S, 1)); return o; }; return o;
+  const g = new THREE.PlaneGeometry(w, d, 60, 60); g.rotateX(-Math.PI / 2); const o = new THREE.Mesh(g, m); o.userData.noAO = true; o.shoreline = function* (depth) { const p = g.attributes.position, S = new Float32Array(p.count), late = slices(); o.updateMatrixWorld(); for (let i = 0; i < p.count; i++) { S[i] = smooth(3.2, 0.1, depth(p.getX(i) + o.position.x, p.getZ(i) + o.position.z)); if (i % 32 === 0 && late()) yield; } g.setAttribute('shore', new THREE.BufferAttribute(S, 1)); return o; }; o.shore = depth => atOnce(o.shoreline(depth)); return o;
 }
 /** Golden light that marks something to look at. */
 export function fact(group, pos) { const l = glow('#ffd34d', 5, 0.5); l.position.copy(pos); group.add(l); return l; }

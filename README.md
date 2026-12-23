@@ -9,7 +9,7 @@ Start the game from this folder, then open http://localhost:8765
 (`serve.py` sends two headers that let the speech models use several cores, which makes them about three times faster. On hosts that cannot send them, such as GitHub Pages, `sw.js` adds them.)
 
 Controls: lever or ↑/↓ for speed, picture cards or ←/→ for the track, space to whistle, C to change view, drag to look around.
-The eye button switches between following, on top, in the cabin and from the sky. The map and the round picture always point to the next stop.
+The eye button switches between following, on top, in the cabin and from the sky. The map and the round picture always point to the next stop. Tap the map (or say "map") to see the whole world: every country with its rails, the friends found there and where the train is now. Tap a country to look closer.
 Head control (face button): turn or nod to look, keep turning to look all the way round, tilt to choose a track, lean in or back for speed, raise eyebrows to whistle. With it on, a still palm stops the train and waving blows the whistle.
 Voice control (microphone button): "go", "stop", "faster", "slower", "back", "left", "right", "mountain", "whistle", "poof poof", "change the tune", "start over".
 Mountain line: go right at the pond, then right again. Stop at the summit for the bunny, and catch all 12 stars.
@@ -17,7 +17,7 @@ Bin button: erase the name, friends and everything else, after a question.
 
 An internet connection is needed. These load from CDNs and run on the device:
 - three.js 0.180.0 (MIT)
-- Kokoro-82M voices through kokoro-js 1.2.1 (Apache-2.0), about 92 MB once
+- Voices: recorded once with Kokoro-82M (Apache-2.0) and shipped in `voices/`, about 1 MB per country, so phones and tablets speak at once. On computers the model itself (kokoro-js 1.2.1, about 92 MB once) also puts her name into the sentences; phones and tablets leave the name out. After changing a sentence: run `tools/keep-voices.py <folder>`, open `tools/record.html`, then run `tools/pack-voices.py <folder>`
 - Whisper base through transformers.js 4.3.2 (Apache-2.0), about 77 MB, loaded behind the title screen when the name is not known yet, or when the microphone is used
 - MediaPipe Face and Hand Landmarkers (Apache-2.0), only when head control is on
 
@@ -46,6 +46,7 @@ See CONCEPT.md for the plan.
 
 - **Fly:** say "fly", press F or tap the wing button. The train flies for about a minute and glides back onto the track. Turn or tilt your head, use the arrow keys or drag to steer. Lean in or push the lever to fly faster, lean back to fly slower; it never stops in the air. Say "land" or tap again to come down early.
 - **Hills:** the train is faster downhill. Stopped on a climb it waits a moment, then rolls backwards until the track is level or the lever moves. Platforms hold it.
+- **Home to Christmas:** in Norway the way to the left climbs to the Reindeer Station. Santa's team pulls Fjell over the whole world to a second Reindeer Station south of Jingle's village, and back again.
 - **Views by voice:** "cabin", "roof", "above", "follow".
 - **Tracks:** the cards disappear just before the split, when the rails can no longer move.
 - **Power:** 60 pictures a second while something moves, 30 when parked, 12 when another window is in front. Nothing is drawn when the tab is hidden.

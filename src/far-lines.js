@@ -18,6 +18,8 @@ export const FAR_LINES = {
     back: 'Left goes to the harbor. Right goes under the sea again!', wallway: 'Left goes past the little farms. Right climbs up to the ice, and the troll! Which way{n}?',
     all: 'Everybody is on board! To Fjord Station! The sky has a surprise for us.', done: 'Look up{n}! The northern lights are dancing over the fjord! Takk! That means thank you!',
     bye: 'Bye bye{n}! Takk for the ride!', swap_ukraine: 'There is Sonia! Do you want to go back to the sunflowers? Tap the picture!', over_ukraine: 'Look down! I can see the sunflowers of Ukraine!',
+    sleigh: 'Left goes up to the reindeer! They know the way to Christmas! Right goes past the little farms!', swap_snow: 'Look, the reindeer are ready! Do you want to fly over the whole world, all the way to Christmas? Tap the picture!', over_snow: 'Look down! Snow and lights! That is the Christmas forest, where Jingle lives!',
+    reindeer: 'Hold tight! The reindeer are pulling us up, up, into the stars!', stars: 'Look at all the stars{n}! Santa finds his way with them. Can you find the brightest one?',
     first: 'Can you say hei? It means hello! And takk means thank you!', under: 'We are under the sea! Look at all the fish! Look up, there is a whale!',
     dive: 'See the little black and white birds? Those are puffins! They fly in the air, and they fly under water too!', fjord: 'This deep water between the mountains is called a fjord. Look at the waterfalls!',
     sun: 'Here in the north, the summer sun does not go to bed! It shines all night long. Can you imagine that?',

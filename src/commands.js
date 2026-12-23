@@ -1,6 +1,7 @@
 // Spoken train commands. Whisper runs on this device; recordings are dropped after each phrase.
 import { transcribe, prepareEar } from './name.js';
 import { WordFinder } from './word-finder.js';
+import { soundMode } from './audio.js';
 import { SelfEar } from './self-hearing.js';
 const WORDS = [
   ['fly', /\b(fly|flying|flight|flies|flyer|take ?off|wings)\b/], ['land', /\b(land|landing)\b/],
@@ -11,6 +12,7 @@ const WORDS = [
   ['back', /\b(reverse|back|backwards?|back up)\b/], ['mountain', /\b(mountains?|roller ?coaster|coaster|loop)\b/], ['left', /\bleft\b/], ['right', /\bright\b/],
   ['whistle', /\b(whistle|whistles|whistling|toot|tooth|choo|chu|horn|beep)\b/], ['puff', /\b(po+f|pu+f+s?|puffs|steam|smoke|chuff)\b|\b([pt]o\w{1,3}) \2\b/], // "poof poof" is often written down as "post post"
   ['change', /\b(change|changes|switch|swap|other train|another train)\b/], ['tunnel', /\b(tunnel|tunnels|station|thailand)\b/],
+  ['world', /\b(maps?|world)\b/],
   ['go', /\b(forward|forwards|go|ahead|drive|start)\b/],
 ];
 /** "Jingle, go faster please!" → 'faster'. Long sentences are chatter, not orders. */
@@ -27,7 +29,7 @@ export const echoes = (text, own) => { const t = plain(text); return !!own && t.
 /** loud(): the train whistle is blowing, so only a strong voice counts. line(): what the game is saying right now, so its own words are not taken for hers. */
 export function voiceCommands({ onCommand, onState, loud, line = () => '', level = () => 0, onVoice = () => {}, onMiss = () => {} }) {
   const me = { active: false }; let session = 0, stream, ctx, busy = false;
-  me.stop = (state = 'off') => { session++; me.active = busy = false; next = finder = null; onVoice(false); stream?.getTracks().forEach(t => t.stop()); stream = null; if (ctx) void ctx.close(); ctx = null; onState(state); };
+  me.stop = (state = 'off') => { session++; me.active = busy = false; next = finder = null; onVoice(false); stream?.getTracks().forEach(t => t.stop()); stream = null; soundMode(false); if (ctx) void ctx.close(); ctx = null; onState(state); };
   let next = null, finder = null;
   me.hear = async (pcm, own = '', self = [false, false]) => {
     if (busy) { next = [pcm, own, self]; return null; } // the newest order waits its turn instead of being lost
@@ -41,7 +43,7 @@ export function voiceCommands({ onCommand, onState, loud, line = () => '', level
   me.start = async () => {
     const id = ++session; me.active = true; onState('starting', 0);
     try {
-      const s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+      soundMode(true); const s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
       if (id !== session) return s.getTracks().forEach(t => t.stop()); stream = s; s.getAudioTracks()[0].onended = () => { if (id === session) me.stop('error'); };
       await new Promise((ok, no) => prepareEar(p => { if (p === null) no(new Error('model')); else if (p === 1) ok(); else if (id === session) onState('starting', p); })); if (id !== session) return;
       ctx = new (window.AudioContext || window.webkitAudioContext)(); const url = URL.createObjectURL(new Blob([TAP], { type: 'text/javascript' })); await ctx.audioWorklet.addModule(url); URL.revokeObjectURL(url); if (id !== session) return;

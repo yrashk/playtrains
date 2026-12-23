@@ -64,6 +64,7 @@ class Segment {
 
 // --- Map -------------------------------------------------------------------
 const N1 = v(34, 0, 37), d1 = v(0.97, 0, -0.25);
+const F1 = v(58, 0, 32), dF = v(0.94, 0, -0.34); // where the way to the reindeer leaves
 const N2 = v(42, 1, -24), d2 = v(-0.84, 0.04, -0.54);
 const N3 = v(-8, 2, -44), d3 = v(-1, 0, 0);
 const N4 = v(-48, 0, 16), d4 = v(0.6, 0, 0.8);
@@ -97,12 +98,15 @@ const P1 = v(-36, 0, 30), dp = v(0.775, 0, 0.632);
 // Thailand: J1 out of the mountain, S2 fields or sea, J2 both meet at the river, S1 round again or home through the mountain
 const J1 = v(-296, 0, -38), S2 = v(-314, 0.3, -41), J2 = v(-346, 0.3, 51), S1 = v(-296, 0, 47), west = v(-1, 0, 0), east = v(1, 0, 0), dS2 = v(-1, 0, -0.12), V3 = v(-353, 3.9, -57.6), dV3 = v(-26, 5.4, -14), V2 = v(-411, 1.2, 37), dV2 = v(0.62, 0, 0.78);
 /** Lands whose rails are laid. */
-const OPEN = new Set(['china', 'canada', 'california', 'ukraine', 'norway']);
+const OPEN = new Set(['china', 'canada', 'california', 'ukraine', 'norway', 'snow']);
 
 export const segs = {
   A: new Segment('A', [P1, v(-18, 0, 40), v(0, 0, 42), v(18, 0, 41.5), N1], dp, d1),
   B0: new Segment('B0', [N1, v(47, 0, 27), v(55, 0, 8), v(53, 0.5, -10), N2], d1, d2),
-  B1: new Segment('B1', [N1, v(54, 0, 34), v(72, 0, 24), v(80, 0, 6), Q], d1, dq),
+  B1: new Segment('B1', [N1, v(46, 0, 35.4), F1], d1, dF), B1b: new Segment('B1b', [F1, v(72, 0, 24), v(80, 0, 6), Q], dF, dq),
+  // The reindeer station: a loop south of the village, and beside it the rails where Fjell comes down from the stars
+  E: new Segment('E', [F1, v(70, 0, 30.6), v(82, 0, 35), v(91, 0, 45), v(95, 0, 59), v(93, 0, 74), v(85, 0, 85), v(76, 0, 89.6), v(70, 0, 90), v(34, 0, 90), v(28, 0, 89.8), v(20, 0, 87), v(14, 0, 79), v(12.5, 0, 69), v(13.5, 0, 58), v(18.5, 0, 48), v(26, 0, 40.5), N1], dF, d1),
+  EY: new Segment('EY', [v(28, 0, 81), v(40, 0, 81), v(66, 0, 81), v(78, 0, 81)], v(1, 0, 0), v(1, 0, 0)),
   B2: new Segment('B2', [Q, v(60, 0.6, -16), N2], dq, d2),
   C: new Segment('C', [N2, v(24, 2, -37), v(8, 2, -43), N3], d2, d3),
   D0: new Segment('D0', [N3, v(-28, 1.9, -39), v(-43, 1.2, -24), v(-52, 0.5, -4), N4], d3, d4),
@@ -131,20 +135,21 @@ export const segs = {
 export const switches = [
   { from: segs.A, options: [segs.B0, segs.B1], state: 0 },
   { from: segs.C, options: [segs.D0, segs.D1], state: 0 },
-  { from: segs.B1, options: [segs.B2, segs.M], state: 0 },
+  { from: segs.B1b, options: [segs.B2, segs.M], state: 0 },
   { from: segs.A0, options: [segs.A, segs.T], state: 0, cross: 'thai', out: 1, say: 'tunnel' },
   { from: segs.K0, options: [segs.K2, segs.K3a], state: 0, land: 'thai', say: 'sea' },
   { from: segs.K4, options: [segs.K5, segs.K1], state: 0, land: 'thai', cross: 'snow', out: 1 },
   { from: segs.K3a, options: [segs.K3, segs.K6], state: 0, land: 'thai', cross: 'china', out: 1, say: 'bridge' },
   { from: segs.K3, options: [segs.K3b, segs.K7], state: 0, land: 'thai', cross: 'canada', out: 1, say: 'ferry' },
+  { from: segs.B1, options: [segs.B1b, segs.E], state: 0, cross: 'norway', out: 1, say: 'pole' },
 ];
 { const k = segs.K7; k.gap = [k.nearest(-379.6, 90), k.nearest(-332.4, 90)]; } // here the rails belong to the ship
 const pick = sw => sw.options[sw.state];
-const { A, B0, B1, B2, C, D0, D1, D2, M, A0, T, K0, K1, K2, K3, K3a, K3b, K4, K5, K6, K7 } = segs;
+const { A, B0, B1, B1b, E, EY, B2, C, D0, D1, D2, M, A0, T, K0, K1, K2, K3, K3a, K3b, K4, K5, K6, K7 } = segs;
 // Where lines join, `came` remembers which one the train used, so backing up retraces it
-A.next = () => pick(switches[0]); C.next = () => pick(switches[1]); B1.next = () => pick(switches[2]);
+A.next = () => pick(switches[0]); C.next = () => pick(switches[1]); B1.next = () => pick(switches[8]); B1b.next = () => pick(switches[2]); E.next = () => pick(switches[0]); EY.next = EY.prev = () => EY;
 B0.next = B2.next = () => C; D0.next = D2.next = () => A0; A0.next = () => pick(switches[3]); D1.next = M.next = T.next = () => D2; K1.next = K5.next = K6.next = () => K0; K3a.next = () => pick(switches[6]); K3a.prev = () => K0; K6.prev = () => K3a; K0.next = () => pick(switches[4]); K2.next = K3b.next = () => K4; K3.next = () => pick(switches[7]); K7.next = () => K5; K4.next = () => pick(switches[5]);
-B0.prev = B1.prev = () => A; D0.prev = D1.prev = () => C; B2.prev = M.prev = () => B1; D2.prev = () => D2.came ?? (switches[2].state ? M : D1);
+B0.prev = () => B0.came ?? A; B1.prev = () => B1.came ?? A; B1b.prev = E.prev = () => B1; D0.prev = D1.prev = () => C; B2.prev = M.prev = () => B1b; D2.prev = () => D2.came ?? (switches[2].state ? M : D1);
 C.prev = () => C.came ?? (switches[0].state ? B2 : B0); A0.prev = () => A0.came ?? (switches[1].state ? D2 : D0); A.prev = T.prev = () => A0; K1.prev = () => K4; K5.prev = () => K5.came ?? K4; K0.prev = () => K0.came ?? (switches[5].state ? K1 : K5); K2.prev = () => K0; K3.prev = () => K3a; K3b.prev = K7.prev = () => K3; K4.prev = () => K4.came ?? (switches[4].state ? K3b : K2);
 
 for (const s of [A0, K0, K4, C]) s.short = true; // the next choice waits a little after these begin
@@ -201,10 +206,10 @@ ring('u', 'ukraine', { J1: [v(-49, 1, 406), v(0, 0, 1)], S2: [v(-47, 1, 430), v(
 // Norway: down through a glass tunnel under the sea, up into the fjord, past the harbour, the church, the glacier and the troll
 ring('n', 'norway', { J1: [v(-47, 1.6, 804), v(0.03, 0, 1)], S2: [v(-46, 1.4, 826), v(0.05, 0, 1)], J2: [v(130, 1, 838), v(0, 0, -1)], S1: [v(128, 1, 800), v(0, 0, -1)] }, {
   X: [[130, 1.6, 780], [133, 2.6, 752], [134, 3.4, 716], [133, 3.8, 682], [128, 4, 656], [116, 4, 636], [98, 4, 624.5], [78, 4, 621], [72, 4, 621], [18, 4, 621], [12, 4, 621], [-9, 3.7, 623], [-31, 1.7, 632.5], [-46, -2.8, 649], [-51, -8.2, 668], [-51, -13.6, 690], [-51, -15, 704], [-51, -13.6, 720], [-51, -8.4, 742], [-51, -2.6, 764], [-49.5, 1, 785]],
-  2: [[-41, 1.4, 843], [-28, 1.5, 855.5], [-7, 1.6, 862], [20, 1.6, 863], [45, 1.6, 861], [72, 1.5, 862], [98, 1.4, 862], [116, 1.2, 857], [126.5, 1.1, 848.5]],
+  2: [[-15, 1.6, 859], [-4, 1.6, 862], [20, 1.6, 863], [45, 1.6, 861], [72, 1.5, 862], [98, 1.4, 862], [116, 1.2, 857], [126.5, 1.1, 848.5]],
   3: [[-47, 2, 848], [-48, 4.4, 870], [-41, 7.6, 890], [-25, 9.6, 905], [-2, 10.4, 912], [25, 10, 914], [55, 8.8, 911], [82, 6.8, 905], [104, 5, 894], [120, 3, 877], [128, 1.7, 858]],
   5: [[124.5, 1.2, 784], [111, 1.4, 771], [86, 1.6, 764.5], [45, 1.8, 763], [2, 1.8, 764], [-24, 1.7, 770], [-40.5, 1.6, 784]], from: 'ukraine', back: 'back', say: 'wallway',
-});
+}, { 2: { name: 'nS', to: 'snow', out: 0, say: 'sleigh', end: 'S1', pre: [[-41, 1.4, 843]], at: [v(-28, 1.5, 853), v(0.9, 0, 0.42)], line: [[-15, 2, 854], [-5, 3, 849], [3, 4, 842], [12, 4.8, 837.4], [20, 5, 836], [26, 5, 836], [66, 5, 836], [72, 5, 836], [90, 4.4, 832.5], [106, 3.2, 825], [118.5, 1.9, 815], [126, 1.2, 807]] } });
 segs.uY = new Segment('uY', [v(8, 1.6, 349), v(20, 1.6, 349), v(56, 1.6, 349), v(66, 1.6, 349)], v(1, 0, 0), v(1, 0, 0)); segs.uY.next = segs.uY.prev = () => segs.uY; // where Cedar comes down from the sky
 
 /** The rails the train is standing on; grows ahead and behind as it moves. */
@@ -250,7 +255,7 @@ export function sweep(seg, profile, from = 0, to = seg.length) {
   return g;
 }
 
-const thin = s => s.pts.filter((_, i) => i % 3 === 0), SNOW = Object.values(segs).filter(s => ['A', 'B0', 'B1', 'B2', 'C', 'D0', 'D1', 'D2', 'A0', 'T'].includes(s.name)), THAI = [K0, K1, K2, K3a, K3, K3b, K7, K4, K5];
+const thin = s => s.pts.filter((_, i) => i % 3 === 0), SNOW = Object.values(segs).filter(s => ['A', 'B0', 'B1', 'B1b', 'E', 'EY', 'B2', 'C', 'D0', 'D1', 'D2', 'A0', 'T'].includes(s.name)), THAI = [K0, K1, K2, K3a, K3, K3b, K7, K4, K5];
 const samples = SNOW.flatMap(thin).filter(p => p.x > -116), warm = THAI.flatMap(thin).filter(p => p.x < -250 && p.y < 2.6 && p.x > -376 && p.z < 59), high = segs.M.pts.filter((_, i) => i % 3 === 0);
 /** The village line, which the snow follows. */
 export const nearThai = (x, z) => nearBase(x, z, warm);

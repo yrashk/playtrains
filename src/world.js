@@ -15,13 +15,13 @@ const houses = [
   [28, 26, -0.9, '#f2a65a'], [-20, 61, 2.9, '#a48fd6'], [3, 66, 3.1, '#f2c14e'], [24, 61, 3.5, '#e8745f'],
   [45, 8, 1.2, '#8fc49a'], [43, -6, 1.4, '#e8745f'],
 ];
-const pads = [{ ...TREE, r: 15 }, { ...POND, r: POND.r + 1.5 }, ...houses.map(([x, z]) => ({ x, z, r: 4 }))];
+const pads = [[78, 88, 13], [58, 88, 13], [38, 88, 13], [18, 84, 11], [0, 83, 11], [-20, 82, 11], [-40, 82, 11], [-60, 83, 11]].map(([x, z, r]) => ({ x, z, r })).concat([{ ...TREE, r: 15 }, { ...POND, r: POND.r + 1.5 }, ...houses.map(([x, z]) => ({ x, z, r: 4 }))]);
 
 export function ground(x, z) {
   const t = nearBase(x, z);
   let h = 1.2 + 1.5 * Math.sin(x * 0.07 + 1) * Math.cos(z * 0.06) + 0.7 * Math.sin(x * 0.13 + z * 0.11);
   const r = Math.hypot(x, z * 1.5);
-  h += smooth(98, 150, r) * (24 + 9 * Math.sin(x * 0.09) + 8 * Math.sin(z * 0.12 + x * 0.04));
+  h += smooth(98, 150, r) * (1 - smooth(46, 64, z) * (1 - smooth(112, 140, z))) * (24 + 9 * Math.sin(x * 0.09) + 8 * Math.sin(z * 0.12 + x * 0.04));
   for (const p of pads) h *= smooth(p.r, p.r + 9, Math.hypot(x - p.x, z - p.z));
   const w = smooth(3, 13, t.dist);
   return Math.min(t.y * (1 - w) + h * w - 0.2 * (1 - w), cutting(x, z));
@@ -103,7 +103,7 @@ function snowMat() {
 }
 
 function land(scene) {
-  const g = new THREE.PlaneGeometry(330, 250, 236, 178); g.rotateX(-Math.PI / 2);
+  const g = new THREE.PlaneGeometry(330, 290, 236, 206); g.rotateX(-Math.PI / 2); g.translate(0, 0, 20);
   const p = g.attributes.position;
   for (let i = 0; i < p.count; i++) p.setY(i, ground(p.getX(i), p.getZ(i)));
   g.computeVertexNormals(); { const ix = g.index.array, keep = []; for (let i = 0; i < ix.length; i += 3) { const x = (p.getX(ix[i]) + p.getX(ix[i + 1]) + p.getX(ix[i + 2])) / 3, z = (p.getZ(ix[i]) + p.getZ(ix[i + 1]) + p.getZ(ix[i + 2])) / 3; if (inside(x, z) < 7) keep.push(ix[i], ix[i + 1], ix[i + 2]); } g.setIndex(keep); } // hollow under the great mountain
@@ -159,6 +159,7 @@ function forest(scene, stops) {
     if (rand() > (wild < 36 ? 1 : 0.2)) continue;
     if (nearTrack(x, z).dist < 5.2 || inside(x, z) > -4 || Math.hypot(x - PEAK.x, z - PEAK.z) < PEAK.r + 1) continue;
     if (pads.some(p => Math.hypot(x - p.x, z - p.z) < p.r + 1) || stops.some(s => s.distanceTo(new THREE.Vector3(x, s.y, z)) < 6)) continue;
+    if (z > 72 && x > -75 && x < 34) continue; // the reindeer come in low here
     if (spots.some(s => Math.hypot(s[0] - x, s[1] - z) < 2.5)) continue;
     spots.push([x, z]);
   }
@@ -246,7 +247,7 @@ function bigTree(scene) {
   const sgl = glow('#ffdf7a', 16, 0); sgl.position.y = 17.2;
   for (let i = 0; i < 9; i++) { const a = i / 9 * 6.28 + 0.2, s = rand(0.9, 1.5), c = FAIRY[i % 5], x = Math.cos(a) * 5, z = Math.sin(a) * 5; k.add(box(s, s, s, 0.1), c, x, s / 2, z).add(box(s * 1.04, s * 1.04, s * 0.2, 0.03), '#ffffff', x, s / 2, z).add(box(s * 0.2, s * 1.04, s * 1.04, 0.03), '#ffffff', x, s / 2, z); }
   g.add(k.mesh(makeSolid({ side: THREE.DoubleSide })), star, sgl); g.position.set(TREE.x, 0, TREE.z); g.userData.tap = 'tree'; scene.add(g);
-  const light = new THREE.PointLight('#ffc46b', 60, 45, 1.6); light.position.set(TREE.x, 7, TREE.z + 8); scene.add(light);
+  const light = new THREE.PointLight('#ffc46b', 60, 45, 1.6); light.position.set(TREE.x, 7, TREE.z + 8); (scene.parent ?? scene).add(light); // never hidden with the snow: another number of lamps means preparing every surface again
   return { group: g, tiers, star, starGlow: sgl, light };
 }
 
@@ -388,13 +389,19 @@ export function buildWorld(root, scene, tappable) {
   land(scene);
   const tunnel = mountain(scene);
   // Platforms: one friend each, plus the village station
-  const S = segs, defs = [['fox', S.B0, 0.5], ['penguin', S.B1, S.B1.nearest(76, 10) / S.B1.length], ['bear', S.C, 0.13], ['owl', S.D0, 0.5], ['reindeer', S.D1, S.D1.nearest(-69, -30) / S.D1.length]];
+  const S = segs, defs = [['fox', S.B0, 0.5], ['penguin', S.B1b, S.B1b.nearest(76, 10) / S.B1b.length], ['bear', S.C, 0.13], ['owl', S.D0, 0.5], ['reindeer', S.D1, S.D1.nearest(-69, -30) / S.D1.length]];
   const stops = defs.map(([name, seg, k]) => {
     const s = seg.length * k, f = seg.frame(s), p = platform(f, 7, false); scene.add(p);
     return { name, seg, s, pos: f.pos.clone().addScaledVector(f.side, 3).setY(f.pos.y + 0.75), angle: f.angle - Math.PI / 2 };
   });
   const vs = S.A.nearest(0, 42), station = { seg: S.A, s: vs, pos: S.A.frame(vs).pos }; scene.add(platform(S.A.frame(vs), 14, true));
 
+  { // The reindeer station, where Fjell comes down from the stars
+    const k = new Kit(), w = new Kit(), z = 85.5, x = 57; k.add(box(34, 0.7, 5.4, 0.08), '#8c84a8', x, 0.35, z, { pbr: [0.95, 0, 0] }).add(box(34, 0.1, 5.4, 0.04), '#b07a4d', x, 0.72, z).add(box(33, 0.1, 1.9, 0.05), '#ffffff', x, 0.8, z); for (const s of [-1, 1]) k.add(box(34, 0.1, 0.22, 0.03), '#ffe9b0', x, 0.76, z + s * 2.62);
+    for (let i = 0; i < 6; i++) { const q = x - 14 + i * 5.6; for (let j = 0; j < 7; j++) k.add(cyl(0.12, 0.12, 0.42, 12), j % 2 ? '#ffffff' : '#e02f48', q, 1 + j * 0.42, z); k.add(torus(0.4, 0.1, 10, 22), '#e02f48', q + 0.4, 3.9, z); w.add(ball(0.26, 16), '#ffd98a', q + 0.8, 3.75, z); }
+    for (let i = 0; i < 5; i++) for (let j = 0; j <= 12; j++) { const t = j / 12; w.add(ball(0.09, 8), FAIRY[j % 5], x - 14 + (i + t) * 5.6, 4.15 - Math.sin(t * Math.PI) * 0.7, z); }
+    for (const [q, r] of [[x - 5, 0.5], [x - 2.6, -0.6], [x + 8, 2.8]]) { const d = ANIMALS.reindeer(false); d.position.set(q, 0.8, z); d.rotation.y = r; scene.add(d); } scene.add(k.mesh(), w.mesh(glowMat)); const b = sign('Reindeer Station', 4.4), c = sign('Reindeer Station', 4.4); b.position.set(x, 4.9, z + 0.08); c.position.set(x, 4.9, z - 0.08); c.rotation.y = Math.PI; scene.add(b, c);
+  }
   const trees = forest(scene, stops.map(s => s.pos)); tappable.push(trees);
   dressing(scene); const wild = mountainFun(scene);
   const smokers = [];

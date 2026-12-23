@@ -1,6 +1,6 @@
-// Spoken lines. Kokoro-82M (Apache-2.0) runs in a worker on this device, turns
-// each line into sound once, and the clips are kept in IndexedDB afterwards.
-import { playVoice } from './audio.js';
+// Spoken lines, recorded once with Kokoro-82M (Apache-2.0) and shipped in voices/ (see tools/record-voices.js).
+// On a computer the same model also runs in a worker, to put her name into the sentences; those clips stay in IndexedDB.
+import { playVoice, decodeVoice } from './audio.js';
 import { FAR_LINES, FAR_CAST, FAR_GROUPS } from './far-lines.js';
 
 const CAST = { ...FAR_CAST, // [Kokoro voice, speaking speed, playback pitch]
@@ -70,6 +70,10 @@ export const LINES = {
   bye: ['jingle', 'Have fun{n}! I will wait right here with a cup of cocoa.'],
   greet: ['jingle', 'You came back{n}! I missed you. Where shall we go now?'],
   passby: ['jingle', 'Look up! That is Mali, flying over the mountain!'],
+  world: ['jingle', 'This is our whole world{n}! Look, there is our train!'],
+  pole: ['jingle', 'Left goes around the frozen pond. Right goes to the reindeer station!'],
+  swap_norway: ['jingle', 'That red train is Fjell, from Norway! Do you want to fly there with the reindeer? Tap the picture!'],
+  over_norway: ['jingle', 'Look down there! That is Norway, with tall mountains and waterfalls!'],
   over_thai: ['jingle', 'Look down there! That is Thailand! It is warm and sunny.'],
   homeward: ['jingle', 'Time to fly home. I know the way!'],
   // Mali's land. The part before _ is the train that speaks these.
@@ -121,6 +125,11 @@ export const LINES = {
 const clips = new Map(), keys = new Map(); let db, worker, idle, report = () => {}, name = '', current, queue = Promise.resolve(), token = 0;
 const text = id => LINES[id][1].replace('{n}', name && ', ' + name).replace('{N}', name);
 const key = id => JSON.stringify([text(id), ...CAST[LINES[id][0]].slice(0, 2), 'q8']);
+// Every sentence is also shipped as a small sound file, named after its words and voice; without her name in it
+const hash = t => { let a = 0x811c9dc5, b = 0x1b873593; for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i); a = Math.imul(a ^ c, 0x01000193) >>> 0; b = Math.imul(b ^ c, 0x5bd1e995) >>> 0; b ^= b >>> 13; } return ((a >>> 0).toString(16).padStart(8, '0') + (b >>> 0).toString(16).padStart(8, '0')).slice(0, 12); };
+const plain = id => LINES[id][1].replace('{n}', ''), file = id => hash(JSON.stringify([plain(id), ...CAST[LINES[id][0]].slice(0, 2)]));
+/** What tools/record-voices.js has to record. */
+export const recipe = () => Object.keys(LINES).filter(id => id !== 'isit').map(id => ({ id, file: file(id), pack: group(id) ?? 'jingle', text: plain(id), voice: CAST[LINES[id][0]][0], speed: CAST[LINES[id][0]][1] }));
 const req = r => new Promise((ok, no) => { r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
 // Lines of a faraway land are made only when she is about to go there
 const GROUPS = { ...FAR_GROUPS, mali: ['elephant', 'gibbon', 'buffalo', 'hornbill', 'cat'] }, group = id => Object.keys(GROUPS).find(g => id.startsWith(g + '_') || GROUPS[g].includes(id)), wanted = new Set();
@@ -130,11 +139,11 @@ const DIALOG = new Set(['ask', 'tapmic', 'listening', 'think', 'lovely', 'isee',
 function engine() {
   if (worker) return worker;
   worker = new Worker(new URL('./voice-worker.js', import.meta.url), { type: 'module' });
-  const fail = e => { console.warn('Voices unavailable:', e); worker?.terminate(); worker = null; report('failed', 0); };
+  const fail = e => { console.warn('Voices unavailable:', e); worker?.terminate(); worker = null; };
   worker.onerror = e => fail(e.message);
   worker.onmessage = ({ data }) => {
     if (data.error) return fail(data.error);
-    if (data.progress !== undefined) return report('loading', data.progress * 0.7);
+    if (data.progress !== undefined) return;
     const clip = { pcm: data.pcm, rate: data.rate };
     if (db && data.id !== 'isit') try { db.transaction('clips', 'readwrite').objectStore('clips').put(clip, data.key); } catch {}
     if (data.key === key(data.id)) { clips.set(data.id, clip); keys.set(data.id, data.key); }
@@ -142,32 +151,47 @@ function engine() {
   };
   return worker;
 }
-function progress() {
-  const all = Object.keys(LINES).filter(usable), k = all.filter(id => keys.get(id) === key(id)).length / all.length;
-  report(k === 1 ? 'ready' : 'loading', 0.7 + 0.3 * k); clearTimeout(idle);
-  if (k === 1) idle = setTimeout(() => { worker?.terminate(); worker = null; }, 300000); // free the memory once everything is spoken
+function progress() { // the model's memory is given back once her name is in every sentence
+  clearTimeout(idle); if (worker && Object.keys(LINES).filter(named).every(id => keys.get(id) === key(id))) idle = setTimeout(() => { worker?.terminate(); worker = null; }, 120000);
 }
+// Computers also say her name. Phones and tablets are too small for the voice model, so there the sentences go without it.
+const ua = navigator.userAgent, strong = !/iPhone|iPad|iPod|Android|Mobile/i.test(ua) && !(/Mac/.test(ua) && navigator.maxTouchPoints > 1);
+const packed = new Map(), packs = new Map(); let index = {}, settled = false, listed; const list = new Promise(r => (listed = r)); // which recordings there are
+/** Fetch the recorded sentences of one land: one file for all of them. */
+function pack(p) {
+  if (!packs.has(p)) packs.set(p, (async () => {
+    await list;
+    const ids = Object.keys(LINES).filter(id => (group(id) ?? 'jingle') === p && index[file(id)]), at = index['pack:' + p]; if (!ids.length) return;
+    const r = await fetch(new URL(`../voices/${p}.bin?v=${at}`, import.meta.url)); if (!r.ok) throw new Error('voices ' + r.status); const all = await r.arrayBuffer();
+    for (const id of ids) { const [a, n] = index[file(id)], c = { bytes: all.slice(a, a + n) }; packed.set(id, c); if (!clips.has(id)) clips.set(id, c); }
+  })().catch(e => { packs.delete(p); throw e; }));
+  return packs.get(p);
+}
+const named = id => id !== 'isit' && usable(id) && !!name && LINES[id][1].includes('{n}'), missing = id => id !== 'isit' && usable(id) && !packed.has(id);
+/** Have the model speak what no recording can: her name, or a sentence that was never recorded. */
 async function prepare(ids, first) {
   const todo = [];
   for (const id of ids) {
-    const k = key(id); if (keys.get(id) === k) continue; clips.delete(id);
+    const k = key(id); if (keys.get(id) === k && clips.has(id)) continue; keys.delete(id); packed.has(id) ? clips.set(id, packed.get(id)) : clips.delete(id); if (!strong) continue;
     const c = db && await req(db.transaction('clips').objectStore('clips').get(k)).catch(() => null);
     if (c) { clips.set(id, c); keys.set(id, k); } else todo.push({ id, dialog: DIALOG.has(id), key: k, text: text(id), voice: CAST[LINES[id][0]][0], speed: CAST[LINES[id][0]][1] });
   }
   if (todo.length) { clearTimeout(idle); engine().postMessage({ lines: todo, first }); }
 }
+const fill = () => prepare(Object.keys(LINES).filter(id => named(id) || missing(id)));
 export async function loadVoices(who, onProgress) {
-  name = who; report = onProgress;
+  name = who; report = onProgress; report('loading', 0.2);
   try { const o = indexedDB.open('jingle-voices', 1); o.onupgradeneeded = () => o.result.createObjectStore('clips'); db = await req(o); } catch { db = null; }
-  await prepare(Object.keys(LINES).filter(usable)); progress();
+  try { index = await (await fetch(new URL('../voices/index.json', import.meta.url), { cache: 'no-cache' })).json(); listed(); report('loading', 0.5); await pack('jingle'); report('ready', 1); } catch (e) { console.warn('No recorded voices:', e); report('failed', 0); listed(); }
+  settled = true; await fill(); progress();
 }
 /** Get another land's voices ready. */
-export async function voicesFor(g) { if (!GROUPS[g] || wanted.has(g)) return; wanted.add(g); await prepare(Object.keys(LINES).filter(id => group(id) === g)); progress(); }
+export async function voicesFor(g) { if (!GROUPS[g] || wanted.has(g)) return; wanted.add(g); try { await pack(g); } catch { wanted.delete(g); return; } await prepare(Object.keys(LINES).filter(id => group(id) === g && (named(id) || missing(id)))); progress(); }
 /** Learn a name. Only the read-back is made until it is confirmed. */
-export async function setName(who, confirmed) { name = who; await prepare(confirmed ? Object.keys(LINES).filter(id => usable(id) && LINES[id][1].includes('{n}')) : ['isit'], true); progress(); }
+export async function setName(who, confirmed) { name = who; await prepare(confirmed ? Object.keys(LINES).filter(id => usable(id) && LINES[id][1].includes('{n}') && (name || keys.has(id))) : ['isit'], true); progress(); }
 /** Keep the voice model loaded and free for her name while the name screen is open. */
-export function nameTime(on) { if (on || worker) { clearTimeout(idle); engine().postMessage({ hold: on }); if (!on) progress(); } }
-export async function whenReady(id, ms = 45000) { const t = performance.now(); while (!clips.has(id) && performance.now() - t < ms && worker) await new Promise(r => setTimeout(r, 120)); return clips.has(id); }
+export function nameTime(on) { if (strong && (on || worker)) { clearTimeout(idle); engine().postMessage({ hold: on }); if (!on) progress(); } }
+export async function whenReady(id, ms = 45000) { const t = performance.now(); while (!clips.has(id) && performance.now() - t < ms && (worker || !settled)) await new Promise(r => setTimeout(r, 120)); return clips.has(id); }
 /** Drop every stored clip that speaks this name. */
 export const forget = async who => { if (!db || !who) return; const s = db.transaction('clips', 'readwrite').objectStore('clips'); for (const k of await req(s.getAllKeys())) if (String(k).includes(who)) await req(s.delete(k)); };
 export const hasLine = id => clips.has(id);
@@ -179,7 +203,8 @@ export function say(id, { now = false } = {}) {
   waiting.add(id); return (queue = queue.then(async () => {
     waiting.delete(id);
     const c = clips.get(id); if (!c || mine !== token || say.muted || !say.fits(id, (performance.now() - asked) / 1000)) return false;
-    current = playVoice(c.pcm, c.rate, CAST[LINES[id][0]][2]); say.speaker = LINES[id][0]; say.line = LINES[id][1];
+    const { pcm, rate } = c.bytes ? await decodeVoice(c.bytes) : c; if (mine !== token) return false;
+    current = playVoice(pcm, rate, CAST[LINES[id][0]][2]); say.speaker = LINES[id][0]; say.line = LINES[id][1];
     await current.done; current = null; say.speaker = null; say.line = ''; return true;
   }));
 }

@@ -38,8 +38,8 @@ export function closeEar() { loaded = false; worker?.terminate(); worker = null;
 /** Record until she has spoken and gone quiet. Resolves null when nothing was said. */
 export async function listen(onLevel, signal, pause = 700) {
   const ear = new SelfEar(0.04); let steps = 0;
-  const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
-  const ctx = new (window.AudioContext || window.webkitAudioContext)(), stop = () => { stream.getTracks().forEach(t => t.stop()); void ctx.close(); };
+  soundMode(true); const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+  const ctx = new (window.AudioContext || window.webkitAudioContext)(), stop = () => { stream.getTracks().forEach(t => t.stop()); soundMode(false); void ctx.close(); };
   try {
     if (signal.aborted) return null;
     const an = ctx.createAnalyser(); an.fftSize = 1024; ctx.createMediaStreamSource(stream).connect(an);
