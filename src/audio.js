@@ -5,7 +5,9 @@ let meter; const wave = new Float32Array(1024);
 export function loudness() { if (!meter) return 0; meter.getFloatTimeDomainData(wave); let s = 0; for (const v of wave) s += v * v; return Math.sqrt(s / 1024); }
 let wet, place = 'snow';
 // Which part of the band each friend plays
-const PART = { hornbill: 'owl', elephant: 'bear', gibbon: 'fox', buffalo: 'penguin', cat: 'reindeer' }, plays_ = p => layers.has(p) || [...layers].some(n => PART[n] === p);
+const PART = { hornbill: 'owl', elephant: 'bear', gibbon: 'fox', buffalo: 'penguin', cat: 'reindeer', panda: 'bear', monkey: 'fox', crane: 'owl', tiger: 'penguin', dragon: 'reindeer',
+  otter: 'reindeer', blackbear: 'bear', orca: 'owl', raccoon: 'fox', eagle: 'penguin', sealion: 'penguin', pelican: 'owl', roadrunner: 'reindeer', grizzly: 'bear', hummingbird: 'fox',
+  stork: 'owl', hedgehog: 'reindeer', foxcub: 'fox', squirrel: 'bear', bee: 'penguin', puffin: 'penguin', moose: 'bear', lynx: 'reindeer', seal: 'owl', troll: 'fox' }, plays_ = p => layers.has(p) || [...layers].some(n => PART[n] === p);
 let ctx, master, music, fx, voice, rev, noiseBuf;
 export const layers = new Set();
 const F = m => 440 * 2 ** ((m - 69) / 12);
@@ -69,11 +71,20 @@ function schedule() {
     next += e;
   }
 }
+/** The leading instrument of each land. */
+const LEAD = {
+  china: (m, t, len, e) => { const n = len > e * 2.6 ? Math.round(len / e) : 1; for (let q = 0; q < n; q++) { const at = t + q * e, v = q ? 0.1 : 0.24; tone(music, 'triangle', F(m + 12) * (q ? 1 : 0.985), at, 0.75, v, { slide: F(m + 12), lp: 3800 }); tone(music, 'sine', F(m + 24), at, 0.35, v * 0.4); noise(music, at, 0.02, v * 0.25, 'bandpass', 3400, 1.5); } }, // plucked strings
+  canada: (m, t, len) => { tone(music, 'sawtooth', F(m + 12), t, len * 0.95 + 0.06, 0.09, { a: 0.045, lp: 2400, vib: 0.006 }); tone(music, 'sine', F(m + 12), t, len, 0.12, { a: 0.04, vib: 0.006 }); }, // a fiddle
+  california: (m, t, len) => { tone(music, 'triangle', F(m + 12), t, 0.5, 0.26, { lp: 2600 }); tone(music, 'triangle', F(m + 12) * 2.001, t + 0.012, 0.3, 0.09); if (len > 0.5) tone(music, 'triangle', F(m + 16), t + 0.02, 0.4, 0.06); }, // a ukulele
+  ukraine: (m, t, len, e) => { const n = len > e * 1.6 ? Math.round(len / e * 2) : 1; for (let q = 0; q < n; q++) tone(music, 'triangle', F(m + 12), t + q * e / 2, 0.55, q ? 0.09 : 0.24, { lp: 4200 }); tone(music, 'sine', F(m + 24), t, 0.7, 0.1); }, // the bandura
+  norway: (m, t, len) => { tone(music, 'sawtooth', F(m + 12), t, len * 0.95 + 0.05, 0.075, { a: 0.03, lp: 3000, vib: 0.005 }); tone(music, 'sawtooth', F(m + 7), t, len, 0.025, { a: 0.05, lp: 1700 }); tone(music, 'sine', F(m + 24), t, len, 0.05, { a: 0.05 }); }, // a hardanger fiddle with its humming strings
+};
 function play(i, t0, e) {
   const bar = song.beats * 2, beat = i % bar, ch = CHORDS[song.bars[Math.floor(i / bar)]].map(m => m + key), all = layers.size >= 5;
   for (const [m0, d, late] of song.at.get(i) ?? []) {
     const m = m0 + key, len = d * 2 * e, t = t0 + late * e;
     if (place === 'thai') { for (let q = 0; q < Math.max(1, Math.round(len / (e * 1.02))); q++) { tone(music, 'sine', F(m + 12), t + q * e, 0.34, q ? 0.12 : 0.24); tone(music, 'triangle', F(m + 12) * 2.76, t + q * e, 0.07, 0.06); tone(music, 'sine', F(m), t + q * e, 0.26, 0.08); } } // wooden bars, struck again while a note lasts
+    else if (LEAD[place]) LEAD[place](m, t, len, e);
     else { tone(music, 'sine', F(m + 24), t, 0.9, 0.2); tone(music, 'sine', F(m + 24) * 3.01, t, 0.25, 0.045); }
     if (plays_('owl')) { tone(music, 'triangle', F(m + 12), t, len * 0.95 + 0.08, 0.2, { a: 0.05, vib: 0.007 }); noise(music, t, 0.12, 0.02, 'bandpass', F(m + 12) * 2, 3); }
     if (all) tone(music, 'sawtooth', F(m + 12), t, len, 0.055, { a: 0.02, lp: 2200 });
@@ -119,6 +130,7 @@ export const sfx = {
   trumpet: () => { const t = now() + 0.25; tone(fx, 'sawtooth', 330, t, 0.35, 0.16, { lp: 1700, slide: 620, a: 0.05 }); tone(fx, 'sawtooth', 640, t + 0.32, 0.9, 0.2, { lp: 2100, slide: 420, vib: 0.05, a: 0.03 }); },
   elephant: () => sfx.trumpet(), gibbon: () => [0, 0.28, 0.5].forEach((d, i) => tone(fx, 'sine', 520 + i * 130, now() + d, 0.26, 0.25, { slide: 860 + i * 160, a: 0.04 })), buffalo: () => tone(fx, 'sawtooth', 150, now(), 0.8, 0.3, { lp: 520, slide: 105, a: 0.1, vib: 0.03 }),
   hornbill: () => [0, 0.22, 0.4].forEach(d => tone(fx, 'square', 460, now() + d, 0.14, 0.12, { lp: 1500, slide: 330 })), cat: () => tone(fx, 'triangle', 620, now(), 0.55, 0.3, { slide: 430, a: 0.08, vib: 0.03 }),
+  panda: () => { for (const d of [0, 0.18]) tone(fx, 'triangle', 240, now() + d, 0.16, 0.3, { slide: 330, a: 0.03 }); }, monkey: () => [0, 0.13, 0.26, 0.42].forEach((d, i) => tone(fx, 'sine', 760 + (i % 2) * 240, now() + d, 0.12, 0.22, { slide: 1150, a: 0.02 })), crane: () => [0, 0.3].forEach(d => tone(fx, 'square', 620, now() + d, 0.26, 0.1, { lp: 2100, slide: 520, vib: 0.05 })), tiger: () => tone(fx, 'sawtooth', 160, now(), 0.75, 0.3, { lp: 700, slide: 90, a: 0.09, vib: 0.07 }), dragon: () => { tone(fx, 'sine', 380, now(), 0.5, 0.25, { slide: 980, a: 0.04 }); sfx.ding(); },
   click: () => { tone(fx, 'square', 320, now(), 0.05, 0.1, { lp: 1500 }); tone(fx, 'triangle', 170, now() + 0.05, 0.08, 0.3); },
   hop: () => tone(fx, 'sine', 300, now(), 0.35, 0.3, { slide: 900 }),
   ding: () => [0, 4, 7, 12].forEach((k, i) => tone(fx, 'sine', F(84 + k), now() + i * 0.08, 0.7, 0.16)),

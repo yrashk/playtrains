@@ -1,8 +1,9 @@
 // Spoken lines. Kokoro-82M (Apache-2.0) runs in a worker on this device, turns
 // each line into sound once, and the clips are kept in IndexedDB afterwards.
 import { playVoice } from './audio.js';
+import { FAR_LINES, FAR_CAST, FAR_GROUPS } from './far-lines.js';
 
-const CAST = { // [Kokoro voice, speaking speed, playback pitch]
+const CAST = { ...FAR_CAST, // [Kokoro voice, speaking speed, playback pitch]
   jingle: ['af_heart', 0.95, 1.06], fox: ['bf_emma', 0.9, 1.14], penguin: ['am_puck', 0.85, 1.26], owl: ['bm_george', 0.95, 1.0],
   mali: ['af_bella', 0.95, 1.1], elephant: ['am_fenrir', 0.95, 0.95], gibbon: ['am_puck', 0.95, 1.2], buffalo: ['bm_george', 0.95, 0.86], hornbill: ['bf_emma', 0.95, 1.2], cat: ['af_sky', 0.9, 1.16],
   bunny: ['af_sky', 0.9, 1.24], bear: ['am_fenrir', 1.0, 0.88], reindeer: ['af_bella', 0.9, 1.12], santa: ['am_santa', 0.9, 0.98], yeti: ['am_fenrir', 1.05, 0.78],
@@ -92,7 +93,9 @@ export const LINES = {
   mali_village: ['mali', 'There is the river station! Slow down, and stop.'],
   mali_missing: ['mali', 'Some friends are still waiting. Follow the golden dots!'],
   mali_done: ['mali', 'Look{n}! Lanterns! People make a wish, and let them fly up into the sky. Make a wish too!'],
-  mali_arrive: ['mali', 'This is the mountain station. Stop here if you want to drive Jingle!'],
+  mali_arrive: ['mali', 'Here is a station where you can change trains! Stop at the platform, and tap the other train!'],
+  mali_swap_china: ['mali', 'We are above the clouds! That is Long, the fast train from China. Do you want to drive him? Tap the picture!'],
+  mali_over_china: ['mali', 'Look down! That is China! Can you see the Great Wall?'],
   mali_swap_snow: ['mali', 'Do you want to drive Jingle again? Tap the picture!'],
   mali_bye: ['mali', 'Kop koon kah! That means thank you! See you soon{n}!'],
   mali_passby: ['mali', 'Look up! There goes Jingle, flying home!'],
@@ -101,7 +104,10 @@ export const LINES = {
   mali_fly: ['mali', 'Up we go! Look where you want to fly!'],
   mali_soon: ['mali', 'We will fly as soon as we are out in the sunshine!'],
   mali_landed: ['mali', 'Back on the rails! That was so much fun{n}!'],
+  mali_star: ['mali', 'Look, a shooting star! Quick, make a wish!'],
+  mali_bridge: ['mali', 'Left is the sea. Right is a bridge, all the way up into the clouds! Shall we?'],
   mali_rolling: ['mali', 'Oh oh! We are rolling backwards! Push the lever up!'],
+  ...FAR_LINES,
   isit: ['jingle', '{N}!'],
   again: ['jingle', 'Oops, sorry! Tell me your name one more time.'],
   head: ['jingle', 'Now you can drive with your head! Lean in to go, and tilt to choose the track.'],
@@ -112,7 +118,7 @@ const text = id => LINES[id][1].replace('{n}', name && ', ' + name).replace('{N}
 const key = id => JSON.stringify([text(id), ...CAST[LINES[id][0]].slice(0, 2), 'q8']);
 const req = r => new Promise((ok, no) => { r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
 // Lines of a faraway land are made only when she is about to go there
-const GROUPS = { mali: ['elephant', 'gibbon', 'buffalo', 'hornbill', 'cat'] }, group = id => Object.keys(GROUPS).find(g => id.startsWith(g + '_') || GROUPS[g].includes(id)), wanted = new Set();
+const GROUPS = { ...FAR_GROUPS, mali: ['elephant', 'gibbon', 'buffalo', 'hornbill', 'cat'] }, group = id => Object.keys(GROUPS).find(g => id.startsWith(g + '_') || GROUPS[g].includes(id)), wanted = new Set();
 const usable = id => id !== 'isit' && (!group(id) || wanted.has(group(id))); // the read-back is made on the spot and never stored
 const DIALOG = new Set(['ask', 'tapmic', 'listening', 'think', 'lovely', 'isee', 'right', 'yesno', 'unheard', 'unclear', 'learning', 'typeit', 'isit', 'again', 'askface', 'askvoice']);
 
@@ -160,11 +166,13 @@ export async function whenReady(id, ms = 45000) { const t = performance.now(); w
 /** Drop every stored clip that speaks this name. */
 export const forget = async who => { if (!db || !who) return; const s = db.transaction('clips', 'readwrite').objectStore('clips'); for (const k of await req(s.getAllKeys())) if (String(k).includes(who)) await req(s.delete(k)); };
 export const hasLine = id => clips.has(id);
+const waiting = new Set(); // asked for but not spoken yet, so nothing is queued twice
 /** Say a line after whatever is being said; `now` interrupts instead. */
 export function say(id, { now = false } = {}) {
-  id = say.as(id); if (now) { token++; current?.stop(); }
+  id = say.as(id); if (!LINES[id] || (!now && waiting.has(id))) return Promise.resolve(false); if (now) { token++; current?.stop(); }
   const mine = token, asked = performance.now();
-  return (queue = queue.then(async () => {
+  waiting.add(id); return (queue = queue.then(async () => {
+    waiting.delete(id);
     const c = clips.get(id); if (!c || mine !== token || say.muted || !say.fits(id, (performance.now() - asked) / 1000)) return false;
     current = playVoice(c.pcm, c.rate, CAST[LINES[id][0]][2]); say.speaker = LINES[id][0]; say.line = LINES[id][1];
     await current.done; current = null; say.speaker = null; say.line = ''; return true;

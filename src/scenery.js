@@ -52,10 +52,13 @@ export function halt(f, len, { top = '#c9683f', top2 = '#dc8450', edge = '#ffd34
   roof?.(k, w, len); if (board) { board.position.set(-0.2, 3.1, 0); board.rotation.y = -Math.PI / 2; g.add(board); }
   g.add(k.mesh(), w.mesh(glowMat)); g.position.copy(f.pos).addScaledVector(f.side, 3.1); g.position.y -= 0.1; g.rotation.y = f.angle; return g;
 }
+const aimer = new THREE.Object3D();
+/** Turn for a part whose length runs along z, so that it points from a to b. */
+export function aimed(a, b) { aimer.position.copy(a); aimer.up.set(0, 1, 0); aimer.lookAt(b); return [aimer.rotation.x, aimer.rotation.y, aimer.rotation.z]; }
 /** Posts under a raised line, down to whatever is beneath. */
 export function posts(seg, from, to, floor, { color = '#a5683f', cap = '#8a5636', gap = 6, thick = 0.22, min = 0.9, arches = false } = {}) {
   const k = new Kit(); for (let s = from; s < to; s += gap) { const f = seg.frame(s), y = floor(f.pos.x, f.pos.z) - 1, h = f.pos.y - y; if (h < min + 1) continue; for (const o of [-0.95, 0.95]) k.add(cyl(thick, thick * 1.2, h, 8), color, f.pos.x + f.side.x * o, y + h / 2 - 0.3, f.pos.z + f.side.z * o); k.add(slab(2.8, 0.35, 0.5), cap, f.pos.x, f.pos.y - 0.35, f.pos.z, { r: [0, f.angle, 0] }); }
-  if (arches) for (let s = from; s < to - gap; s += gap) { const a = seg.frame(s), b = seg.frame(s + gap); k.add(slab(2.6, 0.3, a.pos.distanceTo(b.pos) + 0.3), cap, (a.pos.x + b.pos.x) / 2, (a.pos.y + b.pos.y) / 2 - 0.3, (a.pos.z + b.pos.z) / 2, { r: [-Math.asin((b.pos.y - a.pos.y) / a.pos.distanceTo(b.pos)), Math.atan2(b.pos.x - a.pos.x, b.pos.z - a.pos.z), 0], }); }
+  if (arches) for (let s = from; s < to - gap; s += gap) { const a = seg.frame(s), b = seg.frame(s + gap); k.add(slab(2.6, 0.3, a.pos.distanceTo(b.pos) + 0.3), cap, (a.pos.x + b.pos.x) / 2, (a.pos.y + b.pos.y) / 2 - 0.3, (a.pos.z + b.pos.z) / 2, { r: aimed(a.pos, b.pos) }); }
   return k;
 }
 /** Moving water, cheap enough for a whole sea. */

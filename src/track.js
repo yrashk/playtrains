@@ -95,7 +95,7 @@ function mountainLine() {
 // Just before the village the line splits: left to the big tree, right to the tunnel under the great mountain
 const P1 = v(-36, 0, 30), dp = v(0.775, 0, 0.632);
 // Thailand: J1 out of the mountain, S2 fields or sea, J2 both meet at the river, S1 round again or home through the mountain
-const J1 = v(-296, 0, -38), S2 = v(-314, 0.3, -41), J2 = v(-346, 0.3, 51), S1 = v(-296, 0, 47), west = v(-1, 0, 0), east = v(1, 0, 0), dS2 = v(-1, 0, -0.12);
+const J1 = v(-296, 0, -38), S2 = v(-314, 0.3, -41), J2 = v(-346, 0.3, 51), S1 = v(-296, 0, 47), west = v(-1, 0, 0), east = v(1, 0, 0), dS2 = v(-1, 0, -0.12), V3 = v(-353, 3.9, -57.6), dV3 = v(-26, 5.4, -14);
 
 export const segs = {
   A: new Segment('A', [P1, v(-18, 0, 40), v(0, 0, 42), v(18, 0, 41.5), N1], dp, d1),
@@ -115,26 +115,55 @@ export const segs = {
   K1: new Segment('K1', [S1, v(-278, 0, 46), v(-261, 0, 46), v(-240, 0, 49), v(-222, 0, 57), v(-207, 0, 56), v(-196, 0, 46), v(-193.5, 0, 32), v(-193.5, 0, 28), v(-193.5, 0, -22), v(-193.5, 0, -26), v(-197, 0, -38), v(-208, 0, -47), v(-225, 0, -49), v(-245, 0, -42), v(-261, 0, -37), v(-278, 0, -37), J1], east, west),
   K0: new Segment('K0', [J1, S2], west, dS2),
   K2: new Segment('K2', [S2, v(-335, 0.7, -36), v(-350, 1, -22), v(-355, 1, -8), v(-355, 1, 10), v(-355, 0.8, 24), v(-359, 0.5, 38), v(-356, 0.4, 48), J2], dS2, east),
-  K3: new Segment('K3', [S2, v(-340, 1.6, -50), v(-366, 7, -64), v(-392, 14, -69), v(-415, 19, -57), v(-427, 13, -34), v(-430, 4.5, -12), v(-428, 1.2, 8), v(-419, 1.2, 28), v(-403, 1.2, 45), v(-382, 1.1, 53), v(-364, 0.6, 53), J2], dS2, east),
+  K3a: new Segment('K3a', [S2, v(-340, 1.6, -50), V3], dS2, dV3),
+  // K6 climbs a high bridge to the station above the clouds, where China's train waits, and comes down again
+  K6: new Segment('K6', [V3, v(-368, 8.5, -70), v(-378, 15, -88), v(-380, 23, -108), v(-376, 32, -130), v(-372, 41, -152), v(-374, 50, -176), v(-372, 56, -198), v(-362, 59.5, -216), v(-345, 60, -225), v(-340, 60, -225), v(-300, 60, -225), v(-293, 60, -225), v(-275, 59, -218), v(-264, 55, -200), v(-262, 46, -175), v(-266, 36, -150), v(-270, 27, -125), v(-270, 18, -100), v(-272, 9, -75), v(-279, 2.5, -53), J1], dV3, west),
+  K3: new Segment('K3', [V3, v(-366, 7, -64), v(-392, 14, -69), v(-415, 19, -57), v(-427, 13, -34), v(-430, 4.5, -12), v(-428, 1.2, 8), v(-419, 1.2, 28), v(-403, 1.2, 45), v(-382, 1.1, 53), v(-364, 0.6, 53), J2], dV3, east),
   K4: new Segment('K4', [J2, v(-322, 0.2, 50), S1], east, east),
   K5: new Segment('K5', [S1, v(-279, 0, 36), v(-271, 0, 14), v(-271, 0, -8), v(-279, 0, -29), J1], east, west),
 };
-/** state 0 = inner route (left), 1 = outer route (right) */
+/** state 0 = left, 1 = right. `cross` names the land one of the ways leads to, `out` says which way that is, `say` what to call out. */
 export const switches = [
   { from: segs.A, options: [segs.B0, segs.B1], state: 0 },
   { from: segs.C, options: [segs.D0, segs.D1], state: 0 },
   { from: segs.B1, options: [segs.B2, segs.M], state: 0 },
-  { from: segs.A0, options: [segs.A, segs.T], state: 0 },
-  { from: segs.K0, options: [segs.K2, segs.K3], state: 0, land: 'thai' },
-  { from: segs.K4, options: [segs.K5, segs.K1], state: 0, land: 'thai' },
+  { from: segs.A0, options: [segs.A, segs.T], state: 0, cross: 'thai', out: 1, say: 'tunnel' },
+  { from: segs.K0, options: [segs.K2, segs.K3a], state: 0, land: 'thai', say: 'sea' },
+  { from: segs.K4, options: [segs.K5, segs.K1], state: 0, land: 'thai', cross: 'snow', out: 1 },
+  { from: segs.K3a, options: [segs.K3, segs.K6], state: 0, land: 'thai', cross: 'china', out: 1, say: 'bridge' },
 ];
 const pick = sw => sw.options[sw.state];
-const { A, B0, B1, B2, C, D0, D1, D2, M, A0, T, K0, K1, K2, K3, K4, K5 } = segs;
+const { A, B0, B1, B2, C, D0, D1, D2, M, A0, T, K0, K1, K2, K3, K3a, K4, K5, K6 } = segs;
 // Where lines join, `came` remembers which one the train used, so backing up retraces it
 A.next = () => pick(switches[0]); C.next = () => pick(switches[1]); B1.next = () => pick(switches[2]);
-B0.next = B2.next = () => C; D0.next = D2.next = () => A0; A0.next = () => pick(switches[3]); D1.next = M.next = T.next = () => D2; K1.next = K5.next = () => K0; K0.next = () => pick(switches[4]); K2.next = K3.next = () => K4; K4.next = () => pick(switches[5]);
+B0.next = B2.next = () => C; D0.next = D2.next = () => A0; A0.next = () => pick(switches[3]); D1.next = M.next = T.next = () => D2; K1.next = K5.next = K6.next = () => K0; K3a.next = () => pick(switches[6]); K3a.prev = () => K0; K6.prev = () => K3a; K0.next = () => pick(switches[4]); K2.next = K3.next = () => K4; K4.next = () => pick(switches[5]);
 B0.prev = B1.prev = () => A; D0.prev = D1.prev = () => C; B2.prev = M.prev = () => B1; D2.prev = () => D2.came ?? (switches[2].state ? M : D1);
-C.prev = () => C.came ?? (switches[0].state ? B2 : B0); A0.prev = () => A0.came ?? (switches[1].state ? D2 : D0); A.prev = T.prev = () => A0; K1.prev = K5.prev = () => K4; K0.prev = () => K0.came ?? (switches[5].state ? K1 : K5); K2.prev = K3.prev = () => K0; K4.prev = () => K4.came ?? (switches[4].state ? K3 : K2);
+C.prev = () => C.came ?? (switches[0].state ? B2 : B0); A0.prev = () => A0.came ?? (switches[1].state ? D2 : D0); A.prev = T.prev = () => A0; K1.prev = K5.prev = () => K4; K0.prev = () => K0.came ?? (switches[5].state ? K1 : K5); K2.prev = () => K0; K3.prev = () => K3a; K4.prev = () => K4.came ?? (switches[4].state ? K3 : K2);
+
+for (const s of [A0, K0, K4, C]) s.short = true; // the next choice waits a little after these begin
+/**
+ * A far land is a ring like Thailand's: X comes in from the neighbour past the shared platform, 0 and 4 are shared,
+ * 2 and 3 are the two ways round, 5 closes the ring. A lane may fork towards one more land.
+ */
+function ring(p, land, N, L, forks = {}) {
+  const S = (n, a, mid, b) => (segs[p + n] = new Segment(p + n, [a[0], ...mid.map(q => v(...q)), b[0]], a[1], b[1]));
+  const sw = o => { const q = { state: 0, land, ...o }; if (q.out === 0) q.state = 1; switches.push(q); return q; };
+  const x = S('X', N.S1, L.X, N.J1), c0 = S('0', N.J1, L[0] ?? [], N.S2), c4 = S('4', N.J2, L[4] ?? [], N.S1), c5 = S('5', N.S1, L[5], N.J1); c0.short = c4.short = true;
+  const lane = n => {
+    const f = forks[n]; if (!f) { const s = S(n, N.S2, L[n], N.J2); s.prev = () => c0; s.next = () => c4; return [s, s]; }
+    const a = S(n + 'a', N.S2, f.pre, f.at), s = S(n, f.at, L[n], N.J2), o = S(f.name, f.at, f.line, N.J1), q = sw({ from: a, options: f.out ? [s, o] : [o, s], cross: f.to, out: f.out, say: f.say });
+    a.prev = () => c0; a.next = () => pick(q); s.prev = o.prev = () => a; s.next = () => c4; o.next = () => c0; return [a, s];
+  };
+  const [a2, e2] = lane(2), [a3, e3] = lane(3), q0 = sw({ from: c0, options: L.mirror ? [a3, a2] : [a2, a3], say: L.say }), q4 = sw({ from: c4, options: L.out === 0 ? [x, c5] : [c5, x], cross: L.from, out: L.out ?? 1, say: L.back });
+  c0.next = () => pick(q0); c4.next = () => pick(q4); x.next = c5.next = () => c0; x.prev = c5.prev = () => c4; c0.prev = () => c0.came ?? c5; c4.prev = () => c4.came ?? e2; void e3;
+}
+// China: down from the clouds, round by the bamboo or along the Great Wall, past the lantern town and up again
+ring('c', 'china', { J1: [v(-262, 1, -388), v(-0.15, 0, -1)], S2: [v(-265, 1, -408), v(-0.1, 0, -1)], J2: [v(-408, 1, -430), v(0.05, 0, 1)], S1: [v(-400, 0.6, -385), v(0.05, 0, 1)] }, {
+  X: [[-402, 6, -362], [-412, 14, -340], [-428, 23, -318], [-434, 32, -294], [-426, 41, -270], [-408, 49, -252], [-385, 56, -240], [-362, 59.6, -235], [-346, 60, -234], [-340, 60, -234], [-300, 60, -234], [-293, 60, -234], [-270, 57.5, -241], [-252, 48, -262], [-243, 37, -292], [-244, 24, -325], [-251, 10, -358]],
+  2: [[-272, 1, -426], [-290, 1.2, -438], [-314, 1.5, -441], [-338, 1.2, -441], [-364, 1, -448], [-387, 1, -456], [-402, 1, -448]],
+  3: [[-262, 2, -428], [-252, 6, -450], [-250, 11, -475], [-262, 15, -500], [-288, 16.5, -518], [-318, 16.5, -524], [-350, 12, -520], [-380, 6, -508], [-402, 2.5, -488], [-410, 1, -462]],
+  5: [[-394, 0.6, -362], [-377, 1, -347], [-350, 1, -341], [-320, 1, -343], [-292, 1, -350], [-271, 1, -367]], from: 'thai', back: 'back', say: 'wallway',
+});
 
 /** The rails the train is standing on; grows ahead and behind as it moves. */
 export class Path {
@@ -179,7 +208,7 @@ export function sweep(seg, profile, from = 0, to = seg.length) {
   return g;
 }
 
-const thin = s => s.pts.filter((_, i) => i % 3 === 0), SNOW = Object.values(segs).filter(s => ![M, K0, K1, K2, K3, K4, K5].includes(s)), THAI = [K0, K1, K2, K3, K4, K5];
+const thin = s => s.pts.filter((_, i) => i % 3 === 0), SNOW = Object.values(segs).filter(s => ['A', 'B0', 'B1', 'B2', 'C', 'D0', 'D1', 'D2', 'A0', 'T'].includes(s.name)), THAI = [K0, K1, K2, K3a, K3, K4, K5];
 const samples = SNOW.flatMap(thin).filter(p => p.x > -116), warm = THAI.flatMap(thin).filter(p => p.x < -250 && p.y < 2.6 && p.x > -376), high = segs.M.pts.filter((_, i) => i % 3 === 0);
 /** The village line, which the snow follows. */
 export const nearThai = (x, z) => nearBase(x, z, warm);
@@ -196,7 +225,13 @@ export function nearTrack(x, z) { const t = nearBase(x, z); let d = t.dist ** 2;
 export function cutting(x, z) { let h = 1e9; for (const p of high) { const d = Math.hypot(p.x - x, p.z - z); if (d < 30) h = Math.min(h, p.y - 0.9 + Math.max(0, d - 3.2) * 1.3); } return h; }
 
 /** One continuous world: every rail is always there, whichever train she drives. Only the lever posts belong to a land. */
-export function buildTrack(scene, west, both, tappable) { lay(both, SNOW.concat(M).filter(s => s !== T)); lay(both, [T], true); lay(both, [K1], true, '#a79a92'); lay(both, THAI.filter(s => s !== K1), true, '#b8a081'); points(scene, tappable, switches.filter(s => !s.land)); points(west, tappable, switches.filter(s => s.land === 'thai')); }
+export function buildTrack(scene, west, both, tappable) { lay(both, SNOW.concat(M).filter(s => s !== T)); lay(both, [T], true); lay(both, [K1], true, '#a79a92'); lay(both, THAI.filter(s => s !== K1).concat(K6), true, '#b8a081'); points(scene, tappable, switches.filter(s => !s.land)); points(west, tappable, switches.filter(s => s.land === 'thai')); }
+/** Rails and lever posts of a land that is built later. */
+export function buildRails(root, group, tappable, p, land, gravel) { lay(root, Object.values(segs).filter(s => s.name[0] === p), true, gravel); points(group, tappable, switches.filter(s => s.land === land)); }
+/** Lowest ground beside a raised line, so hills are cut back around it. */
+export function cutBy(list, top = 1e9) { const pts = list.flatMap(thin).filter(p => p.y < top); return (x, z) => { let h = 1e9; for (const p of pts) { const d = Math.hypot(p.x - x, p.z - z); if (d < 30) h = Math.min(h, p.y - 0.9 + Math.max(0, d - 3.4) * 1.3); } return h; }; }
+/** Samples of some rails, for nearBase. */
+export const along = (list, ok = () => true) => list.flatMap(thin).filter(ok);
 function lay(scene, list, plain, gravel = '#8d8aa6') {
   const bed = new Kit(), rails = new Kit(), at = [];
   for (const s of list) {

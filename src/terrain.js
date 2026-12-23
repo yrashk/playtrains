@@ -1,6 +1,10 @@
 // The shape of the great mountain between the two lands, and of Thailand's ground.
 import { smooth } from './kit.js';
-import { nearThai } from './track.js';
+import { nearThai, cutBy, segs } from './track.js';
+const bridgeCut = cutBy([segs.K6, segs.K3a], 40);
+/** Lands built further away: { x0, x1, z0, z1, floor(x, z) }, floor being the lowest height a flight may use. */
+export const REGIONS = [];
+export const regionAt = (x, z) => REGIONS.find(r => x > r.x0 && x < r.x1 && z > r.z0 && z < r.z1);
 
 const BOX = { x: -183, z: 5, hx: 77, hz: 150, r: 30 };
 /** How far inside the mountain's foot a point lies; negative outside. */
@@ -23,7 +27,7 @@ export function thaiGround(x, z) {
   const t = nearThai(x, z); let h = 1.3 + 0.7 * Math.sin(x * 0.09) * Math.cos(z * 0.08 + 1) + 0.35 * Math.sin(x * 0.21 + z * 0.17);
   h += smooth(62, 112, -z) * (17 + 7 * Math.sin(x * 0.07 + 1) + 5 * Math.sin(z * 0.09 + x * 0.05));
   for (const p of Object.values(PADS)) h *= smooth(p.r, p.r + 7, Math.hypot(x - p.x, z - p.z));
-  h += (-2.6 - h) * sea(x, z); const w = smooth(3, 12, t.dist); return t.y * (1 - w) + h * w - 0.2 * (1 - w);
+  h += (-2.6 - h) * sea(x, z); const w = smooth(3, 12, t.dist); h = t.y * (1 - w) + h * w - 0.2 * (1 - w); return z < -44 ? Math.min(h, bridgeCut(x, z)) : h;
 }
 /** Temple, palms and rock towers a flying train must clear. */
 export const THAI = { x: -345, z: 2, towers: [], roofs(x, z) { let h = Math.hypot(x - PADS.temple.x, z - PADS.temple.z) < 13 ? 24 : 0; for (const t of this.towers) if (Math.hypot(x - t.x, z - t.z) < t.r + 5) h = Math.max(h, t.top + 5); return h; } };

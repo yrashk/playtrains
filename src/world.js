@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { Kit, box, ball, cyl, cone, torus, prism, glow, glowMat, glowTexture, solidMat, makeSolid, withPbr, fir, boughs, rand, smooth } from './kit.js';
 import { segs, nearTrack, nearBase, cutting, sweep } from './track.js';
 import { ANIMALS, makeYeti } from './animals.js';
-import { ridge, inside, thaiGround, THAI } from './terrain.js';
+import { regionAt, ridge, inside, thaiGround, THAI } from './terrain.js';
 
 export const POND = { x: 67, z: 9, r: 8.5 };
 const TREE = { x: 0, z: 25 };
@@ -30,14 +30,15 @@ export function ground(x, z) {
 /** The lowest a flying train may go: over hills, the peak, the tree and the clock tower. */
 export function skyFloor(x, z) {
   const peak = Math.hypot(x - PEAK.x, z - PEAK.z), tree = Math.hypot(x - TREE.x, z - TREE.z);
+  const far = regionAt(x, z); if (far) return far.floor(x, z); if (Math.abs(z) > 200) return 8;
   if (x < -100) return Math.max(x < -250 ? thaiGround(x, z) + 7 : 0, x > -120 ? ground(x, z) + 6 : 0, ridge(x, z) + 6, x < -250 ? 7 : 0, THAI.roofs(x, z));
   return Math.max(ground(x, z) + 6, peak < PEAK.r + 6 ? PEAK.h * (1.35 - peak / (PEAK.r + 2)) + 4 : 0, tree < 14 ? 21 : 0, Math.hypot(x, z - 39) < 13 ? 15 : 0);
 }
 export const SUN = new THREE.Vector3(-46, 33, 34).normalize();
 export const skyMat = new THREE.ShaderMaterial({
-  side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { sun: { value: SUN }, day: { value: 0 } },
+  side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { sun: { value: SUN }, day: { value: 0 }, d0: { value: new THREE.Vector3(1, 0.9, 0.72) }, d1: { value: new THREE.Vector3(0.66, 0.88, 0.93) }, d2: { value: new THREE.Vector3(0.3, 0.62, 0.93) }, d3: { value: new THREE.Vector3(0.16, 0.42, 0.84) }, lights: { value: 0 }, time: { value: 0 } },
   vertexShader: 'varying vec3 p; void main(){ p=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
-  fragmentShader: `varying vec3 p; uniform vec3 sun; uniform float day;
+  fragmentShader: `varying vec3 p; uniform vec3 sun, d0, d1, d2, d3; uniform float day, lights, time;
     float n(vec2 q){ return sin(q.x)*sin(q.y); }
     void main(){ vec3 d=normalize(p); float h=d.y;
       vec3 c=mix(vec3(1.,.66,.50),vec3(.80,.46,.66),smoothstep(-.02,.13,h)); c=mix(c,vec3(.36,.28,.62),smoothstep(.09,.3,h));
@@ -45,10 +46,13 @@ export const skyMat = new THREE.ShaderMaterial({
       float s=max(0.,dot(normalize(vec3(d.x,h*1.6,d.z)),normalize(vec3(sun.x,.12,sun.z)))); c+=vec3(1.,.52,.22)*(pow(s,5.)*.22+pow(s,40.)*.35);
       float a=atan(d.z,d.x); float cl=n(vec2(a*7.,h*46.))+.6*n(vec2(a*17.+2.,h*90.+1.))+.35*n(vec2(a*37.,h*150.));
       c=mix(c,vec3(1.,.72,.66),smoothstep(.35,1.1,cl)*smoothstep(.03,.1,h)*smoothstep(.34,.14,h)*.5);
-      if (day > 0.) { // a bright morning over Thailand
-        vec3 b=mix(vec3(1.,.90,.72),vec3(.66,.88,.93),smoothstep(-.02,.16,h)); b=mix(b,vec3(.30,.62,.93),smoothstep(.1,.45,h)); b=mix(b,vec3(.16,.42,.84),smoothstep(.45,1.,h)); b+=vec3(1.,.85,.5)*(pow(s,6.)*.12+pow(s,60.)*.35);
+      if (day > 0.) { // a bright morning, in the colours of the land below
+        vec3 b=mix(d0,d1,smoothstep(-.02,.16,h)); b=mix(b,d2,smoothstep(.1,.45,h)); b=mix(b,d3,smoothstep(.45,1.,h)); b+=vec3(1.,.85,.5)*(pow(s,6.)*.12+pow(s,60.)*.35);
         float w=n(vec2(a*5.+1.,h*17.))+.55*n(vec2(a*13.,h*37.+2.))+.3*n(vec2(a*29.,h*80.)); b=mix(b,vec3(1.,.99,.96),smoothstep(.25,1.05,w)*smoothstep(.03,.12,h)*smoothstep(.75,.25,h)*.85);
         c=mix(c,b,day); }
+      if (lights > 0.) { // northern lights: hanging curtains that wander
+        float g=0.; for (int i=0;i<3;i++){ float f=float(i), q=a*(2.2+f*.9)+time*(.05+.03*f)+f*2.1, base=.2+.1*f+.07*sin(q*1.7)+.04*sin(q*4.1+time*.3); float up=(h-base)/(.34-.05*f); if(up>0.) g+=exp(-up*3.2)*smoothstep(0.,.05,up)*(.55+.45*sin(q*9.+sin(q*23.)*.8))*(.7+.3*sin(time*.7+f)); }
+        c+=mix(vec3(.12,1.,.55),vec3(.6,.3,1.),clamp((h-.25)*2.2,0.,1.))*g*lights*.75; }
       gl_FragColor=vec4(pow(c,vec3(2.2)),1.);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>

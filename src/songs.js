@@ -49,4 +49,14 @@ export const TUNES = {
     song('Elephant Walk', 4, 0.9, 'C G C G Am C G C', `
       C.5 C.5 E1 G1 E1 | D.5 D.5 g1 D2 | C.5 C.5 E1 G1 A1 | G2 D2 | A.5 G.5 E1 A.5 G.5 E1 | C.5 D.5 E1 G2 | A1 G.5 E.5 D1 a1 | C3 R1`),
   ],
+  china: [
+    song('Jasmine Flower', 4, 0.68, 'Am Am C G Am Am C G C F Am C C G Am G', `
+      E1 E.5 G.5 A.5 C'.5 C'.5 A.5 | G1 G.5 A.5 G2 | E1 E.5 G.5 A.5 C'.5 C'.5 A.5 | G1 G.5 A.5 G2 | G1 G1 G1 E.5 G.5 | A1 A1 G2 | E1 D.5 E.5 G1 E.5 D.5 | C1 C.5 D.5 C2 |
+      E.5 D.5 C.5 E.5 D1.5 E.5 | G1 A.5 C'.5 G2 | D1 E.5 G.5 D.5 E.5 C.5 a.5 | g2 a1 C1 | D1.5 E.5 C.5 D.5 C.5 a.5 | g2 g2 | a1 C1 D1 E1 | g4`),
+    song("Long's Ride", 4, 0.98, 'C C Am G C F G C Am Am C G Am F G C', `
+      C'.5 A.5 G1 E.5 G.5 A1 | C'1 D'1 C'2 | A.5 C'.5 A.5 G.5 E1 G1 | D3 E1 | G.5 A.5 G.5 E.5 G1 C'1 | A1 C'.5 A.5 G2 | E.5 G.5 E.5 D.5 C1 D1 | C4 |
+      a.5 C.5 D.5 E.5 G1 E1 | A1 G.5 A.5 E2 | G.5 A.5 C'1 A1 G1 | D2 G2 | E.5 G.5 A1 C'1 A1 | G1 A.5 G.5 E2 | D1 E.5 D.5 a1 D1 | C4`),
+    song('Above the Clouds', 3, 0.6, 'C Am F G C Am G C', `
+      G2 A1 | E3 | C1 D1 E1 | D3 | G1 A1 C'1 | A2 G1 | E1 D1 a1 | C3`),
+  ],
 };

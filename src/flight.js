@@ -7,9 +7,9 @@ import { smooth } from './kit.js';
 const UP = new THREE.Vector3(0, 1, 0), v = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 export const FREE = 50; // seconds before the glide home; take-off and landing make it about 60
 // Where each land's flights may land (no tunnels, bridges or loops), and the middle of the land
-export const HOMES = { snow: { x: 0, z: 0, on: ['A', 'B0', 'B1', 'D0', 'D1', 'D2'] }, thai: { x: -340, z: 0, on: ['K2', 'K4', 'K5', 'K0'] } };
+export const HOMES = { snow: { x: 0, z: 0, on: ['A', 'B0', 'B1', 'D0', 'D1', 'D2'] }, thai: { x: -340, z: 0, on: ['K2', 'K4', 'K5', 'K0'] }, china: { x: -330, z: -430, on: ['c2', 'c5', 'c4', 'c0'] } };
 /** The nearest point of the airway: straight lines joining the lands. Flights are turned back gently when they stray from it. */
-export const AIRWAYS = [['snow', 'thai']];
+export const AIRWAYS = [['snow', 'thai'], ['thai', 'china']];
 function airway(p) { let best = null; for (const [a, b] of AIRWAYS) { const A = HOMES[a], B = HOMES[b], dx = B.x - A.x, dz = B.z - A.z, k = clamp(((p.x - A.x) * dx + (p.z - A.z) * dz) / (dx * dx + dz * dz), 0, 1), x = A.x + dx * k, z = A.z + dz * k, d = Math.hypot(p.x - x, p.z - z); if (!best || d < best.d) best = { x, z, d }; } return best; }
 
 export class Flight {
@@ -39,7 +39,7 @@ export class Flight {
       } else if (flat > 88) { const dx = mid.x - this.pos.x, dz = mid.z - this.pos.z, cross = this.dir.z * dx - this.dir.x * dz, ahead = (this.dir.x * dx + this.dir.z * dz) / flat, k = clamp((flat - 88) / 25, 0, 1); if (ahead < 0.75) x = x * (1 - k) + (cross > 0 ? -1 : 1) * k; }
       x *= 1 - rising * 0.8; this.rate += (x * 0.85 - this.rate) * Math.min(1, dt * 2.4);
       let want = y * 0.62 + rising * 0.5, floor = 0; for (const a of [0, 8, 18, 30]) floor = Math.max(floor, skyFloor(this.pos.x + this.dir.x * a, this.pos.z + this.dir.z * a) - a * 0.35);
-      const room = this.pos.y - floor; if (room < 9) want = Math.max(want, 0.62 * (1 - room / 9)); if (this.pos.y > 62) want = Math.min(want, -(this.pos.y - 62) / 25);
+      const room = this.pos.y - floor; if (room < 9) want = Math.max(want, 0.62 * (1 - room / 9)); const top = Math.max(62, floor + 14); if (this.pos.y > top) want = Math.min(want, -(this.pos.y - top) / 25);
       this.pitch += (clamp(want, -0.55, 0.65) - this.pitch) * Math.min(1, dt * 2);
       const yaw = Math.atan2(this.dir.x, this.dir.z) - this.rate * dt; this.dir.set(Math.sin(yaw) * Math.cos(this.pitch), Math.sin(this.pitch), Math.cos(yaw) * Math.cos(this.pitch));
       this.pos.addScaledVector(this.dir, ds); const hard = skyFloor(this.pos.x, this.pos.z) - 2; if (this.t > 3 && this.pos.y < hard) this.pos.y += Math.min(hard - this.pos.y, 14 * dt);

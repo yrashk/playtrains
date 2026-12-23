@@ -7,7 +7,7 @@ import { sign } from './world.js';
 import { V, slab, paintedGround, planted, scatter, palm, broadTree, tower, halt, posts, water, leafMat } from './scenery.js';
 
 const GOLD = '#ffd34e', gold = { pbr: [0.24, 0.9, 0.1] };
-const { K0, K2, K3, K4, K5 } = segs, HI = K3.pts.filter((_, i) => i % 4 === 0);
+const { K0, K2, K3, K3a, K4, K5, K6 } = segs, HI = [...K3.pts, ...K3a.pts, ...K6.pts].filter((p, i) => i % 4 === 0 && p.z > -150);
 const lineDist = (x, z) => { let d = nearThai(x, z).dist; for (const p of HI) d = Math.min(d, Math.hypot(p.x - x, p.z - z)); return d; };
 
 /** Steep stacked roofs with golden edges, for temple, houses and station. */
@@ -15,7 +15,7 @@ export function tieredRoof(k, x, y, z, w, d, n, cols, turn = 0) {
   const q = new Kit(); for (let i = 0; i < n; i++) { const W = w * (1 - i * 0.23), D = d * (1 - i * 0.2), h = W * 0.36, Y = i * w * 0.16; q.add(prism(W, h, D), cols[i % cols.length], 0, Y, 0, { pbr: [0.35, 0.1, 0.1] }).add(slab(W + 0.2, 0.1, D + 0.15), GOLD, 0, Y, 0, gold); for (const e of [-1, 1]) { const zz = e * (D / 2 + 0.05); for (const s of [-1, 1]) q.add(slab(0.14, Math.hypot(W / 2, h) + 0.1, 0.14), GOLD, s * W / 4, Y + h / 2, zz, { r: [0, 0, s * Math.atan2(W / 2, h)], ...gold }).add(cone(0.09, 0.7, 7), GOLD, s * (W / 2 + 0.1), Y + 0.28, zz, { r: [0, 0, -s * 0.7], ...gold }); q.add(cone(0.1, 1.1, 7), GOLD, 0, Y + h + 0.35, zz, { r: [e * 0.4, 0, 0], ...gold }); } }
   k.raw(q.geometry().rotateY(turn).translate(x, y, z));
 }
-function person(k, x, y, z, shirt, r = 0) { const q = new Kit().add(cyl(0.2, 0.3, 0.7, 12), shirt, 0, 0.35).add(ball(0.24, 14), '#d9a06b', 0, 0.92).add(cone(0.42, 0.26, 18), '#e6c98a', 0, 1.16).pair(ball(0.03, 6), '#1d1426', 0.09, 0.93, 0.22).pair(cyl(0.06, 0.06, 0.45, 8), shirt, 0.28, 0.5, 0.06, { r: [0, 0, 0.5] }); k.raw(q.geometry().rotateY(r).translate(x, y, z)); }
+export function person(k, x, y, z, shirt, r = 0) { const q = new Kit().add(cyl(0.2, 0.3, 0.7, 12), shirt, 0, 0.35).add(ball(0.24, 14), '#d9a06b', 0, 0.92).add(cone(0.42, 0.26, 18), '#e6c98a', 0, 1.16).pair(ball(0.03, 6), '#1d1426', 0.09, 0.93, 0.22).pair(cyl(0.06, 0.06, 0.45, 8), shirt, 0.28, 0.5, 0.06, { r: [0, 0, 0.5] }); k.raw(q.geometry().rotateY(r).translate(x, y, z)); }
 
 function bigElephant(scale) {
   const g = new THREE.Group(), k = new Kit(), SKIN = '#8b94ad', o = { pbr: [0.9, 0, 0.1] };
@@ -43,7 +43,7 @@ export function buildThai(scene, tappable) {
     const f = K3.frame(s0), y = -2; k.raw(tower(9, f.pos.y - 0.9, { wob: 1.2 }).translate(f.pos.x, y, f.pos.z)); THAI.towers.push({ x: f.pos.x, z: f.pos.z, r: 9, top: f.pos.y + 13 }); void P;
     for (let i = 0; i < 26; i++) { const s = s0 - 9 + (i % 13) * 1.45, q = K3.frame(s), t = 0.7 + (i % 5) * 0.42, p = q.pos.clone().addScaledVector(q.side, Math.cos(t) * 7.4).setY(q.pos.y - 1.5 + Math.sin(t) * 12.4); k.add(ball(rand(1, 1.9), 9), i % 2 ? '#3f8f45' : '#2f7347', p.x, p.y, p.z, { s: [1.2, 0.6, 1.2], pbr: [0.95, 0, 0.1] }); }
   }
-  scene.add(posts(K3, 6, K3.length - 6, (x, z) => Math.max(-3, ground(x, z)), { color: '#b9a68c', cap: '#d9c9ae', gap: 5 }).mesh());
+  scene.add(posts(K3, 0, K3.length - 6, (x, z) => Math.max(-3, ground(x, z)), { color: '#b9a68c', cap: '#d9c9ae', gap: 5 }).mesh());
   { // low white rails along the water, so the train seems to float
     const a = K3.nearest(-429, 0), b = K3.nearest(-378, 53); for (let s = a; s < b; s += 2.6) { const f = K3.frame(s); for (const o of [-1.7, 1.7]) k.add(slab(0.14, 0.7, 0.14), '#fff6e3', f.pos.x + f.side.x * o, f.pos.y + 0.2, f.pos.z + f.side.z * o); w.add(ball(0.1, 6), '#ffd76a', f.pos.x + f.side.x * 1.7, f.pos.y + 0.65, f.pos.z + f.side.z * 1.7); k.add(slab(3.6, 0.16, 2.6), '#d9c9ae', f.pos.x, f.pos.y - 0.22, f.pos.z, { r: [0, f.angle, 0] }); }
   }
@@ -79,7 +79,7 @@ export function buildThai(scene, tappable) {
   { const f = K2.frame(from - 5), b = sign('Market', 3.4); b.position.copy(f.pos).addScaledVector(f.side, 4.4).setY(f.pos.y + 3); b.rotation.y = f.angle + Math.PI; scene.add(b); const p = b.position; k.add(cyl(0.09, 0.11, 3.2, 8), '#6b4029', p.x, p.y - 1.8, p.z); }
 
   // --- Platforms, one friend each, and the river station
-  const board = t => { const b = sign(t, 2.4); return b; }, defs = [['elephant', K2, K2.nearest(-343, -30)], ['cat', K2, K2.nearest(-358, 36)], ['gibbon', K3, K3.nearest(-346, -53)], ['hornbill', K3, K3.nearest(-422, 22)], ['buffalo', K5, K5.nearest(-271, 2)]];
+  const board = t => { const b = sign(t, 2.4); return b; }, defs = [['elephant', K2, K2.nearest(-343, -30)], ['cat', K2, K2.nearest(-358, 36)], ['gibbon', K3a, K3a.nearest(-339, -49.5)], ['hornbill', K3, K3.nearest(-422, 22)], ['buffalo', K5, K5.nearest(-271, 2)]];
   const stops = defs.map(([name, seg, s]) => { const f = seg.frame(s); scene.add(halt(f, 7)); return { name, seg, s, pos: f.pos.clone().addScaledVector(f.side, 3).setY(f.pos.y + 0.62), angle: f.angle - Math.PI / 2 }; }); void board;
   const ss = K4.nearest(-314, 49), sf = K4.frame(ss), station = { seg: K4, s: ss, pos: sf.pos.clone() };
   scene.add(halt(sf, 15, { sign: null, roof: (a, b, len) => { for (const z of [-6, -2, 2, 6]) for (const x of [-0.6, 1]) a.add(cyl(0.1, 0.13, 3, 10), '#a3402c', x, 2.1, z).add(cyl(0.17, 0.12, 0.25, 10), GOLD, x, 3.55, z, gold); tieredRoof(a, 0.2, 3.65, 0, 4.4, len, 3, ['#d8552e', '#2f8f5b', '#d8552e']); for (let i = 0; i <= 30; i++) b.add(ball(0.09, 6), ['#ffb648', '#ff7a4a', '#ffd76a'][i % 3], -1.25, 3.45 - Math.abs(Math.sin(i / 30 * 12.566)) * 0.35, -len / 2 + i * len / 30); } }));

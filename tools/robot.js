@@ -2,7 +2,7 @@
 import { segs, switches } from '../src/track.js';
 export { segs, switches };
 const home = () => { if (location.hostname !== 'localhost') throw new Error('not the game'); };
-export function start(save, date = '2026-07-02') { home(); localStorage.jingle = JSON.stringify({ asked: true, name: '', ways: { face: false, voice: false }, riders: [], ...save }); location.href = '/?date=' + date; }
+export function start(save, date = '2026-07-02') { home(); window.game?.wipe(); localStorage.jingle = JSON.stringify({ asked: true, name: '', ways: { face: false, voice: false }, riders: [], ...save }); location.href = '/?date=' + date; }
 export async function play() { home(); document.querySelector('#play').click(); await new Promise(r => setTimeout(r, 300)); document.querySelector('#voices').style.display = 'none'; }
 export const run = (sec, dt = 1 / 30) => { for (let i = 0; i < sec / dt; i++) game.step(dt); };
 export const hud = v => document.querySelectorAll('.hud').forEach(e => (e.style.display = v ? '' : 'none'));
