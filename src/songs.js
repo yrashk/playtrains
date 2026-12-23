@@ -1,0 +1,34 @@
+// Traditional carols, all long out of copyright, arranged here from scratch.
+// Notes: g a b = below middle C, C..B = middle octave, C' = octave above, R = rest; the number is beats.
+const STEP = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+const notes = s => s.trim().split(/[\s|]+/).map(x => {
+  const [, n, sharp, up, d] = x.match(/^([A-Ga-gR])(#?)('?)([\d.]+)$/); if (n === 'R') return [null, +d];
+  return [(n === n.toUpperCase() ? 60 : 48) + STEP[n.toUpperCase()] + (sharp ? 1 : 0) + (up ? 12 : 0), +d];
+});
+const song = (name, beats, pace, chords, tune) => {
+  const at = new Map(); let t = 0;
+  for (const [m, d] of notes(tune)) { if (m !== null) { const k = Math.floor(t * 2 + 1e-6); at.set(k, [...(at.get(k) ?? []), [m, d, t * 2 - k]]); } t += d; }
+  const bars = chords.trim().split(/\s+/); return { name, beats, pace, bars, at, length: t, steps: bars.length * beats * 2 };
+};
+const deck = 'G1.5 F.5 E1 D1 | C1 D1 E1 C1 |', tree = 'C.75 C.25 C1 D1 | E.75 E.25 E1.5 E.5 | D.5 E.5 F1 b1 |', king = 'C1 C1 C1 D1 | C1 C1 g2 | a1 g1 a1 b1 | C2 C2 |';
+export const SONGS = [
+  song('Jingle Bells', 4, 1, 'C C C C F C D G C C C C F C G C C C C F F G G C C C C F F G G C', `
+    E1 E1 E2 | E1 E1 E2 | E1 G1 C1.5 D.5 | E4 | F1 F1 F1.5 F.5 | F1 E1 E1 E.5 E.5 | E1 D1 D1 E1 | D2 G2 |
+    E1 E1 E2 | E1 E1 E2 | E1 G1 C1.5 D.5 | E4 | F1 F1 F1.5 F.5 | F1 E1 E1 E.5 E.5 | G1 G1 F1 D1 | C4 |
+    g1 E1 D1 C1 | g3 g.5 g.5 | g1 E1 D1 C1 | a4 | a1 F1 E1 D1 | b4 | G1 G1 F1 D1 | E4 |
+    g1 E1 D1 C1 | g4 | g1 E1 D1 C1 | a3 a1 | a1 F1 E1 D1 | G1 G1 G1 G1 | A1 G1 F1 D1 | C2 G2`),
+  song('Deck the Halls', 4, 1.02, 'C C G C C C G C G C G G C C F C', `
+    ${deck} D.5 E.5 F.5 D.5 E1.5 D.5 | C1 b1 C2 | ${deck} D.5 E.5 F.5 D.5 E1.5 D.5 | C1 b1 C2 |
+    D1.5 E.5 F1 D1 | E1.5 F.5 G1 D1 | E.5 F#.5 G1 A.5 B.5 C'1 | B1 A1 G2 | ${deck} A.5 A.5 A.5 A.5 G1.5 F.5 | E1 D1 C2`),
+  song('We Wish You a Merry Christmas', 3, 0.95, 'C C F D G E Am Dm C C G Am G C G Dm C', `
+    R2 g1 | C1 C.5 D.5 C.5 b.5 | a1 a1 a1 | D1 D.5 E.5 D.5 C.5 | b1 g1 g1 | E1 E.5 F.5 E.5 D.5 | C1 a1 g.5 g.5 | a1 D1 b1 | C2 g1 |
+    C1 C1 C1 | b2 b1 | C1 b1 a1 | g2 D1 | E1 D1 C1 | G1 g1 g.5 g.5 | a1 D1 b1 | C2 R1`),
+  song('O Christmas Tree', 3, 0.62, 'C C C G C C C G C C G G C C C G C', `
+    R2 g1 | ${tree} D1 C1 g1 | ${tree} D1 C1 R.5 G.5 | G.5 E.5 A1.5 G.5 | G.5 F.5 F1.5 F.5 | F.5 D.5 G1.5 F.5 | F.5 E.5 E1 g1 | ${tree} D1 C2`),
+  song('Good King Wenceslas', 4, 0.88, 'C C F C C C F C C C F C G G C F C', `
+    ${king} ${king} G1 F1 E1 D1 | E1 D1 C2 | a1 g1 a1 b1 | C2 C2 | g1 g1 a1 b1 | C1 C1 D2 | G1 F1 E1 D1 | C2 F2 | C4`),
+  song('Joy to the World', 2, 0.6, 'C C G C F G C C C C C C C G G C C G C C', `
+    C'1 B.75 A.25 | G1.5 F.5 | E1 D1 | C1.5 G.5 | A1.5 A.5 | B1.5 B.5 | C'1.5 C'.5 | C'.5 B.5 A.5 G.5 | G.75 F.25 E.5 C'.5 | C'.5 B.5 A.5 G.5 | G.75 F.25 E.5 E.5 |
+    E.5 E.5 E.5 E.25 F.25 | G1.5 F.25 E.25 | D.5 D.5 D.5 D.25 E.25 | F1.5 E.25 D.25 | C.5 C'1 A.5 | G.75 F.25 E.5 F.5 | E1 D1 | C2 | R2`),
+];
+export const CHORDS = { C: [48, 52, 55], F: [53, 57, 60], G: [43, 47, 50], D: [50, 54, 57], Dm: [50, 53, 57], E: [52, 56, 59], Am: [45, 48, 52] };

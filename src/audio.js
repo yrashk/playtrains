@@ -1,0 +1,125 @@
+// All music and sound effects are synthesised here; there are no audio files.
+import { SONGS, CHORDS } from './songs.js';
+let ctx, master, music, fx, voice, rev, noiseBuf;
+export const layers = new Set();
+const F = m => 440 * 2 ** ((m - 69) / 12);
+
+export function initAudio() {
+  if (ctx) { ctx.resume(); return; }
+  ctx = new (window.AudioContext || window.webkitAudioContext)();
+  const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -10; lim.ratio.value = 6; lim.connect(ctx.destination);
+  master = ctx.createGain(); master.connect(lim);
+  rev = ctx.createConvolver(); const n = ctx.sampleRate * 1.8, ib = ctx.createBuffer(2, n, ctx.sampleRate);
+  for (let c = 0; c < 2; c++) { const d = ib.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 3; }
+  rev.buffer = ib; const rg = ctx.createGain(); rg.gain.value = 0.22; rev.connect(rg).connect(master);
+  const bus = (v, wet) => { const g = ctx.createGain(); g.gain.value = v; g.connect(master); if (wet) g.connect(rev); return g; };
+  music = bus(0.5, true); fx = bus(0.8, true); voice = bus(1.5, false);
+  noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  next = ctx.currentTime + 0.3; setInterval(schedule, 60);
+}
+export const setMuted = m => master && master.gain.setTargetAtTime(m ? 0 : 1, ctx.currentTime, 0.05);
+export const suspend = s => ctx && (s ? ctx.suspend() : ctx.resume());
+
+function tone(out, type, f, t, dur, vol, { a = 0.005, slide, lp, vib } = {}) {
+  const o = ctx.createOscillator(), g = ctx.createGain(); o.type = type; o.frequency.setValueAtTime(f, t);
+  if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + dur);
+  if (vib) { const l = ctx.createOscillator(), lg = ctx.createGain(); l.frequency.value = 5.5; lg.gain.value = f * vib; l.connect(lg).connect(o.frequency); l.start(t); l.stop(t + dur + 0.1); }
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + a); g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+  let n = o; if (lp) { const q = ctx.createBiquadFilter(); q.frequency.value = lp; o.connect(q); n = q; }
+  n.connect(g).connect(out); o.start(t); o.stop(t + dur + 0.05);
+}
+function noise(out, t, dur, vol, type, freq, q = 1, a = 0.002) {
+  const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = noiseBuf; s.loop = true;
+  f.type = type; f.frequency.value = freq; f.Q.value = q;
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + a); g.gain.exponentialRampToValueAtTime(0.0005, t + dur);
+  s.connect(f).connect(g).connect(out); s.start(t, Math.random() * 0.8); s.stop(t + dur + 0.02);
+}
+
+// --- The band --------------------------------------------------------------
+let song = SONGS[0], bag = [], step = 0, next = 0, tempo = 168, key = 0, plays = 1, rest = 0;
+export const nowPlaying = () => song.name;
+export const setTempo = k => { tempo = 150 + 34 * k; };
+export function restartMusic() { song = SONGS[0]; key = 0; plays = 1; step = rest = 0; next = ctx.currentTime + 0.15; }
+/** Shuffle through every carol before any comes back, each time in a fresh key. */
+export function nextSong() {
+  if (!bag.length) bag = SONGS.filter(s => s !== song).map(s => [Math.random(), s]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
+  song = bag.pop(); key = [0, 2, -2, 3][Math.floor(Math.random() * 4)]; plays = Math.max(1, Math.round(80 / (song.steps / 2))); step = 0; rest = 8;
+}
+function schedule() {
+  if (ctx.state !== 'running') return;
+  if (next < ctx.currentTime - 0.3) next = ctx.currentTime + 0.05;
+  while (next < ctx.currentTime + 0.2) {
+    const e = 30 / (tempo * song.pace);
+    if (rest > 0) { if (rest-- % 2 === 0) sleigh(next, 0.09); } else { play(step, next, e); if (++step >= song.steps) { step = 0; if (--plays <= 0) nextSong(); } }
+    next += e;
+  }
+}
+function play(i, t0, e) {
+  const bar = song.beats * 2, beat = i % bar, ch = CHORDS[song.bars[Math.floor(i / bar)]].map(m => m + key), all = layers.size >= 5;
+  for (const [m0, d, late] of song.at.get(i) ?? []) {
+    const m = m0 + key, len = d * 2 * e, t = t0 + late * e;
+    tone(music, 'sine', F(m + 24), t, 0.9, 0.2); tone(music, 'sine', F(m + 24) * 3.01, t, 0.25, 0.045);
+    if (layers.has('owl')) { tone(music, 'triangle', F(m + 12), t, len * 0.95 + 0.08, 0.2, { a: 0.05, vib: 0.007 }); noise(music, t, 0.12, 0.02, 'bandpass', F(m + 12) * 2, 3); }
+    if (all) tone(music, 'sawtooth', F(m + 12), t, len, 0.055, { a: 0.02, lp: 2200 });
+  }
+  const t = t0, low = beat === 0 || (bar === 8 && beat === 4), up = bar === 6 ? beat === 2 || beat === 4 : beat === 2 || beat === 6;
+  if (i % 2 === 0) sleigh(t, layers.has('reindeer') ? 0.13 : 0.035); else if (layers.has('reindeer')) sleigh(t, 0.06);
+  if (layers.has('penguin') && low) { const f = F(ch[beat ? 2 : 0]); tone(music, 'sawtooth', f * 0.88, t, 0.3, 0.32, { a: 0.015, lp: 560, slide: f }); tone(music, 'square', f * 2, t, 0.13, 0.05, { lp: 900 }); }
+  if (layers.has('fox') && up) ch.forEach((m, k) => tone(music, 'triangle', F(m + 12), t + k * 0.012, 0.24, 0.13));
+  if (layers.has('bear')) {
+    if (low) tone(music, 'sine', 130, t, 0.22, 0.55, { slide: 45 });
+    if (up) noise(music, t, 0.13, bar === 6 ? 0.12 : 0.2, 'bandpass', 1900, 0.7);
+    if (bar === 8 && i % 32 > 27) noise(music, t + e / 2, 0.07, 0.12, 'bandpass', 1900, 0.7);
+  }
+}
+function sleigh(t, v) { noise(music, t, 0.09, v, 'highpass', 7500); for (const f of [5230, 6110, 7340]) tone(music, 'sine', f, t, 0.13, v * 0.18); }
+
+// --- Effects ---------------------------------------------------------------
+let whistleNode, level = 0.5;
+/** Quiet the band while Jingle is listening. */
+let band = false, soft = 1;
+/** Quieter music while she can give orders by voice (0.6), and much quieter while she speaks (0.2). */
+export function soften(k) { if (k === soft) return; soft = k; level = band ? 0.5 * soft : 0; music?.gain.setTargetAtTime(level, ctx.currentTime, 0.06); }
+export function setBand(on) { band = on; level = on ? 0.5 * soft : 0; music?.gain.setTargetAtTime(level, ctx.currentTime, 0.1); }
+export function whistle(on) {
+  if (!ctx) return; const t = ctx.currentTime;
+  if (on && !whistleNode) {
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.16, t + 0.07); g.connect(fx);
+    const src = [523, 659, 784, 1047].map(f => { const o = ctx.createOscillator(), k = ctx.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(f * 0.9, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.12); k.gain.value = 0.5; o.connect(k).connect(g); o.start(); return o; });
+    const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), k = ctx.createGain(); s.buffer = noiseBuf; s.loop = true; f.type = 'bandpass'; f.frequency.value = 2600; k.gain.value = 0.4; s.connect(f).connect(k).connect(g); s.start();
+    whistleNode = { g, src: [...src, s] };
+  } else if (!on && whistleNode) {
+    const { g, src } = whistleNode; whistleNode = null; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t + 0.12, 0.07);
+    src.forEach(o => o.stop(t + 0.7));
+  }
+}
+const now = () => ctx.currentTime;
+export const sfx = {
+  chuff: v => { noise(fx, now(), 0.16, 0.05 + 0.09 * v, 'bandpass', 620 + v * 350, 0.8, 0.01); },
+  click: () => { tone(fx, 'square', 320, now(), 0.05, 0.1, { lp: 1500 }); tone(fx, 'triangle', 170, now() + 0.05, 0.08, 0.3); },
+  hop: () => tone(fx, 'sine', 300, now(), 0.35, 0.3, { slide: 900 }),
+  ding: () => [0, 4, 7, 12].forEach((k, i) => tone(fx, 'sine', F(84 + k), now() + i * 0.08, 0.7, 0.16)),
+  boing: () => tone(fx, 'sine', 420, now(), 0.4, 0.3, { slide: 160, vib: 0.12 }),
+  snow: () => noise(fx, now(), 0.3, 0.18, 'lowpass', 1500, 0.6, 0.02),
+  bell: () => { for (const [f, v] of [[830, 0.2], [1660, 0.12], [2510, 0.06]]) tone(fx, 'sine', f, now(), 1.4, v); },
+  golden: () => { for (const [f, v, d] of [[988, 0.2, 2], [1976, 0.12, 1.5], [2960, 0.09, 1], [4180, 0.05, 0.7]]) { tone(fx, 'sine', f, now(), d, v); tone(fx, 'sine', f * 1.003, now() + 0.32, d, v * 0.8); } },
+  star: () => { for (let i = 0; i < 14; i++) tone(fx, 'sine', F(96 - i), now() + i * 0.05, 0.5, 0.07); },
+  boom: () => { const t = now(), v = 0.5 + Math.random() * 0.5; noise(fx, t, 0.7, 0.22 * v, 'lowpass', 420, 0.5); for (let i = 0; i < 6; i++) noise(fx, t + 0.15 + Math.random() * 0.4, 0.05, 0.05, 'highpass', 4000); },
+  beep: () => tone(fx, 'square', 880, now(), 0.16, 0.05, { lp: 2500 }),
+  owl: () => { tone(fx, 'sine', 420, now(), 0.25, 0.3, { a: 0.05 }); tone(fx, 'sine', 400, now() + 0.35, 0.55, 0.3, { a: 0.06, slide: 350 }); },
+  penguin: () => { for (const d of [0, 0.2]) tone(fx, 'sawtooth', 340, now() + d, 0.16, 0.2, { lp: 1200, slide: 250 }); },
+  fox: () => { for (const d of [0, 0.15]) tone(fx, 'triangle', 700, now() + d, 0.1, 0.3, { slide: 1050 }); },
+  bear: () => tone(fx, 'sawtooth', 120, now(), 0.6, 0.35, { lp: 480, slide: 75, a: 0.08, vib: 0.05 }),
+  reindeer: () => { for (let i = 0; i < 5; i++) sleigh(now() + i * 0.09, 0.2); },
+};
+
+/** Play a spoken clip; music dips underneath so words stay clear. */
+export function playVoice(pcm, rate, pitch) {
+  if (!ctx) return { stop() {}, done: Promise.resolve() };
+  let i = 0, j = pcm.length - 1; while (i < j && Math.abs(pcm[i]) < 0.01) i++; while (j > i && Math.abs(pcm[j]) < 0.008) j--; // no silence around the words
+  i = Math.max(0, i - rate * 0.04); j = Math.min(pcm.length, j + rate * 0.12);
+  const b = ctx.createBuffer(1, pcm.length, rate); b.copyToChannel(pcm, 0);
+  const s = ctx.createBufferSource(); s.buffer = b; s.playbackRate.value = pitch; s.connect(voice);
+  music.gain.setTargetAtTime(Math.min(level, 0.14), now(), 0.08); s.start(0, i / rate, (j - i) / rate);
+  return { stop: () => { try { s.stop(); } catch {} }, done: new Promise(r => { s.onended = () => { music.gain.setTargetAtTime(level, now(), 0.25); r(); }; }) };
+}

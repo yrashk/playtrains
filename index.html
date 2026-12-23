@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#1b1d45">
+<title>Jingle the Christmas Train</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚂</text></svg>">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
+} }</script>
+</head>
+<body class="title">
+<canvas id="view" aria-label="Jingle's snowy world"></canvas>
+
+<div id="friends" class="hud" aria-label="Friends on board"></div>
+
+<div id="tools" class="hud">
+  <button id="cam" aria-label="Change view"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+  <button id="paint" aria-label="Paint Jingle" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M15 3l6 6-9 9H6v-6z"/><path d="M3 21h9"/></svg></button>
+  <button id="head" aria-label="Drive with your head (uses the camera)" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M9 10h.01M15 10h.01M9 14.5c1.7 1.6 4.3 1.6 6 0"/></svg><i></i></button>
+  <button id="center" aria-label="Look straight ahead, then press to re-center" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
+  <button id="talk" aria-label="Talk to Jingle (uses the microphone)" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0013 0M12 18v3"/></svg><i></i></button>
+  <button id="sound" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="on" d="M16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11"/><path class="off" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button>
+  <button id="reset" aria-label="Erase everything and start over"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/></svg></button>
+  <button id="again" aria-label="Start a new adventure" hidden><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 108-8H7"/><path d="M10 1L7 4l3 3"/></svg></button>
+</div>
+<div id="paints" class="hud" hidden></div>
+
+<button id="map" class="hud" aria-label="Map. Tap to make it bigger"></button>
+<button id="fly" class="hud" aria-label="Fly for one minute"><svg viewBox="0 0 24 24"><path d="M12 13C9 8 5 5 1.500 5c0 3 1 4.500 2.500 5.500-.8 0-1.300-.1-1.800-.3C3 13 5 14.500 7.500 14.500c-.8.500-1.700.7-2.500.7 2 2 5 2 7-.2 2 2.200 5 2.200 7 .2-.8 0-1.700-.2-2.500-.7 2.500 0 4.500-1.500 5.300-4.300-.5.2-1 .3-1.800.3C21.500 9.500 22.500 8 22.500 5 19 5 15 8 12 13z"/></svg></button>
+<div id="stars" class="hud" role="status" aria-label="Golden stars"></div>
+<div id="said" aria-live="polite"></div>
+<div id="guide" class="hud" role="status"><b></b><span class="pic"></span><em></em></div>
+<div id="switch" class="hud" aria-label="Choose the track"></div>
+
+<button id="whistle" class="hud" aria-label="Whistle"><svg viewBox="0 0 64 64"><path d="M8 24h30a14 14 0 11-13 20L8 36z" fill="#ffd34d" stroke="#7a4a12" stroke-width="3" stroke-linejoin="round"/><circle cx="38" cy="38" r="5" fill="#7a4a12"/><path d="M42 16l3-8M51 19l6-6M56 28l7-2" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg></button>
+
+<div id="lever" class="hud" role="slider" tabindex="0" aria-label="Speed lever" aria-orientation="vertical" aria-valuemin="-1" aria-valuemax="3" aria-valuenow="0" aria-valuetext="Stop">
+  <ol aria-hidden="true"><li>🚀</li><li>🐇</li><li>🐢</li><li class="stop">✋</li><li>↩️</li></ol>
+  <div class="slot"><b></b></div>
+</div>
+
+<main id="title">
+  <h1>Jingle</h1>
+  <p>the Christmas train</p>
+ <button id="who" hidden aria-label="Change name"><span></span> <svg viewBox="0 0 24 24"><path d="M15 3l6 6-9 9H6v-6z"/></svg></button>
+  <button id="play" aria-label="Play" disabled><svg viewBox="0 0 24 24"><path d="M8 5l12 7-12 7z"/></svg></button>
+</main>
+<section id="name" role="dialog" aria-labelledby="askname" hidden>
+  <h2 id="askname">What’s your name?</h2>
+  <button id="mic" aria-label="Say your name"><svg viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3.5"/></svg></button>
+  <p id="heard" role="status">Tap the microphone and say it</p>
+  <form><input id="typed" type="text" maxlength="24" autocomplete="off" autocapitalize="words" spellcheck="false" aria-label="Name" placeholder="or type it here">
+    <button type="button" id="hear" aria-label="Hear Jingle say it" disabled><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11"/></svg></button>
+    <button id="yes" aria-label="Yes, that is my name" disabled><svg viewBox="0 0 24 24"><path d="M4 13l5 5L20 6"/></svg></button></form>
+  <button id="later">Skip</button>
+</section>
+<section id="ways" role="dialog" aria-labelledby="wayask" hidden><div id="wayicon"></div><h2 id="wayask"></h2><p id="wayheard" role="status"></p><div class="row"><button id="wayno">No</button><button id="wayyes">Yes!</button></div></section>
+<dialog id="erase" aria-labelledby="erasetitle"><h2 id="erasetitle">Start all over?</h2><p>This erases your name, your friends and your golden bell.</p><div><button id="keep" autofocus>No, keep it</button><button id="sure">Yes, erase</button></div></dialog>
+<div id="voices" role="status" hidden><i></i><span></span></div>
+<script>
+// Hosted without the speed headers? Let sw.js add them, reload once, then start.
+(async () => {
+  const start = () => { const s = document.createElement('script'); s.type = 'module'; s.src = 'src/main.js'; document.body.append(s); };
+  if (window.crossOriginIsolated || !navigator.serviceWorker || !isSecureContext || sessionStorage.isolated) return start();
+  sessionStorage.isolated = 1;
+  try { await navigator.serviceWorker.register('sw.js'); await Promise.race([navigator.serviceWorker.ready, new Promise((_, no) => setTimeout(no, 5000))]); location.reload(); } catch { start(); }
+})();
+</script>
+<noscript>Jingle needs JavaScript to run.</noscript>
+</body>
+</html>
