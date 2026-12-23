@@ -3,12 +3,18 @@
 import * as THREE from 'three';
 import { Path, segs } from './track.js';
 import { skyFloor } from './world.js';
+import { smooth } from './kit.js';
 const UP = new THREE.Vector3(0, 1, 0), v = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 export const FREE = 50; // seconds before the glide home; take-off and landing make it about 60
-const LANDS = ['A', 'B0', 'B1', 'D0', 'D1', 'D2']; // not the tunnel, nor the mountain line
+// Where each land's flights may land (no tunnels, bridges or loops), and the middle of the land
+export const HOMES = { snow: { x: 0, z: 0, on: ['A', 'B0', 'B1', 'D0', 'D1', 'D2'] }, thai: { x: -340, z: 0, on: ['K2', 'K4', 'K5', 'K0'] } };
+/** The nearest point of the airway: straight lines joining the lands. Flights are turned back gently when they stray from it. */
+export const AIRWAYS = [['snow', 'thai']];
+function airway(p) { let best = null; for (const [a, b] of AIRWAYS) { const A = HOMES[a], B = HOMES[b], dx = B.x - A.x, dz = B.z - A.z, k = clamp(((p.x - A.x) * dx + (p.z - A.z) * dz) / (dx * dx + dz * dz), 0, 1), x = A.x + dx * k, z = A.z + dz * k, d = Math.hypot(p.x - x, p.z - z); if (!best || d < best.d) best = { x, z, d }; } return best; }
 
 export class Flight {
-  constructor(path, length, speed) {
+  constructor(path, length, speed, home = 'snow') {
+    this.home = HOMES[home];
     this.length = length; this.trail = []; this.d = 0; this.t = 0; this.phase = 'free'; this.speed = Math.max(3, speed); this.rate = 0; this.pitch = 0; this.bank = 0;
     for (let b = length + 8; b >= 0; b -= 0.5) { const p = v(), u = v(); path.at(path.d - b, p); path.up(path.d - b, u); this.trail.push({ s: -b, p, u }); }
     this.pos = path.at(path.d, v(), (this.dir = v())); this.dir.normalize(); this.pitch = Math.asin(clamp(this.dir.y, -0.9, 0.9)); this.base = this.pos.y;
@@ -24,11 +30,13 @@ export class Flight {
 
   /** steer.x: right +, steer.y: up +, both -1..1; cruise in units a second. Returns the Path to go on with once every wagon is down. */
   step(dt, steer, cruise) {
-    this.t += dt; this.speed += clamp(cruise - this.speed, -5 * dt, 5 * dt); const ds = this.speed * dt;
+    this.t += dt; if (this.homing) cruise = 27; this.speed += clamp(cruise - this.speed, -5 * dt, 7 * dt); const ds = this.speed * dt;
     if (this.phase === 'free') {
-      const flat = Math.hypot(this.pos.x, this.pos.z), rising = 1 - clamp(this.t / 3.5, 0, 1); let x = steer.x, y = steer.y;
+      const mid = airway(this.pos), flat = mid.d, rising = 1 - clamp(this.t / 3.5, 0, 1); let x = steer.x, y = steer.y;
       if (!x && !y) { x = 0.16 * Math.sin(this.t * 0.35 + 0.6); y = 0.12 * Math.sin(this.t * 0.8); } // a gentle wander when nobody steers
-      if (flat > 88) { const cross = this.dir.z * -this.pos.x - this.dir.x * -this.pos.z, ahead = -(this.dir.x * this.pos.x + this.dir.z * this.pos.z) / flat, k = clamp((flat - 88) / 25, 0, 1); if (ahead < 0.75) x = x * (1 - k) + (cross > 0 ? -1 : 1) * k; }
+      if (this.homing) { // the minute is up and home is far: the train knows the way
+        const dx = this.home.x - this.pos.x, dz = this.home.z - this.pos.z, l = Math.hypot(dx, dz), a = (this.dir.z * dx - this.dir.x * dz) / l, on = (this.dir.x * dx + this.dir.z * dz) / l; x = clamp((on < 0 ? Math.sign(a) || 1 : a) * -1.6, -1, 1); y = clamp((46 - this.pos.y) / 20, -0.6, 0.8); if (l < 84) { this.homing = false; this.glide(); return null; }
+      } else if (flat > 88) { const dx = mid.x - this.pos.x, dz = mid.z - this.pos.z, cross = this.dir.z * dx - this.dir.x * dz, ahead = (this.dir.x * dx + this.dir.z * dz) / flat, k = clamp((flat - 88) / 25, 0, 1); if (ahead < 0.75) x = x * (1 - k) + (cross > 0 ? -1 : 1) * k; }
       x *= 1 - rising * 0.8; this.rate += (x * 0.85 - this.rate) * Math.min(1, dt * 2.4);
       let want = y * 0.62 + rising * 0.5, floor = 0; for (const a of [0, 8, 18, 30]) floor = Math.max(floor, skyFloor(this.pos.x + this.dir.x * a, this.pos.z + this.dir.z * a) - a * 0.35);
       const room = this.pos.y - floor; if (room < 9) want = Math.max(want, 0.62 * (1 - room / 9)); if (this.pos.y > 62) want = Math.min(want, -(this.pos.y - 62) / 25);
@@ -36,7 +44,7 @@ export class Flight {
       const yaw = Math.atan2(this.dir.x, this.dir.z) - this.rate * dt; this.dir.set(Math.sin(yaw) * Math.cos(this.pitch), Math.sin(this.pitch), Math.cos(yaw) * Math.cos(this.pitch));
       this.pos.addScaledVector(this.dir, ds); const hard = skyFloor(this.pos.x, this.pos.z) - 2; if (this.t > 3 && this.pos.y < hard) this.pos.y += Math.min(hard - this.pos.y, 14 * dt);
       this.bank += (this.rate * 0.75 - this.bank) * Math.min(1, dt * 3); this.push(this.pos, this.lean());
-      if (this.t > FREE) this.glide();
+      if (this.t > FREE && !this.homing) this.glide();
       return null;
     }
     // Along the glide path, then on along the rails until the last wagon is down
@@ -51,8 +59,9 @@ export class Flight {
 
   /** Choose a stretch of track that lies ahead and points our way, and draw a smooth curve down to it. */
   glide() {
+    if (Math.hypot(this.pos.x - this.home.x, this.pos.z - this.home.z) > 100) { this.homing = true; return; }
     let best = null; const flat = this.dir.clone().setY(0).normalize();
-    for (const n of LANDS) { const seg = segs[n]; for (let s = 6; s < seg.length - 6; s += 5) {
+    for (const n of this.home.on) { const seg = segs[n]; for (let s = 6; s < seg.length - 6; s += 5) {
       const f = seg.frame(s), to = f.pos.clone().sub(this.pos).setY(0), l = to.length(); if (l < 45) continue; to.divideScalar(l);
       const drop = Math.max(0, this.pos.y - f.pos.y), cost = Math.abs(l - 75) * 0.5 + 45 * (1 - flat.dot(to)) + 60 * (1 - to.dot(f.tan)) + Math.max(0, drop * 1.6 - l) * 2;
       if (!best || cost < best.cost) best = { cost, seg, s, f, l };

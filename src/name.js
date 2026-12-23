@@ -1,3 +1,5 @@
+import { loudness } from './audio.js';
+import { SelfEar } from './self-hearing.js';
 // "What's your name?" The recording is transcribed on this device and dropped.
 /** Pick the name out of "Hi Jingle, my name is Mia!" */
 export function findName(text) {
@@ -35,6 +37,7 @@ export function closeEar() { loaded = false; worker?.terminate(); worker = null;
 
 /** Record until she has spoken and gone quiet. Resolves null when nothing was said. */
 export async function listen(onLevel, signal, pause = 700) {
+  const ear = new SelfEar(0.04); let steps = 0;
   const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
   const ctx = new (window.AudioContext || window.webkitAudioContext)(), stop = () => { stream.getTracks().forEach(t => t.stop()); void ctx.close(); };
   try {
@@ -43,12 +46,12 @@ export async function listen(onLevel, signal, pause = 700) {
     const rec = new MediaRecorder(stream), chunks = []; rec.ondataavailable = e => chunks.push(e.data); const ended = new Promise(r => (rec.onstop = r)); rec.start();
     const buf = new Float32Array(1024), t0 = performance.now(); let floor = 0.02, spoke = 0, lastLoud = 0;
     await new Promise(done => { const id = setInterval(() => {
-      an.getFloatTimeDomainData(buf); let s = 0; for (const v of buf) s += v * v; const rms = Math.sqrt(s / buf.length), t = performance.now() - t0;
+      an.getFloatTimeDomainData(buf); let s = 0; for (const v of buf) s += v * v; const rms = Math.sqrt(s / buf.length), t = performance.now() - t0; ear.push(rms, loudness()); steps++;
       if (t < 250) floor = Math.max(0.008, Math.min(0.03, rms * 2)); onLevel(Math.min(1, rms * 9));
       if (rms > floor * 1.5) { spoke++; lastLoud = t; }
       if (signal.aborted || t > 7000 || (spoke > 3 && t - lastLoud > pause)) { clearInterval(id); done(); }
     }, 40); });
-    rec.stop(); await ended; if (signal.aborted || spoke <= 3) return null;
+    rec.stop(); await ended; if (signal.aborted || spoke <= 3 || ear.judge(steps).like > 0.85) return null; // nothing said, or only the game itself
     const off = new OfflineAudioContext(1, 1, 16000), audio = await off.decodeAudioData(await new Blob(chunks, { type: rec.mimeType }).arrayBuffer());
     return audio.getChannelData(0).slice();
   } finally { stop(); }

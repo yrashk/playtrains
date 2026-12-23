@@ -17,6 +17,7 @@
 
 <div id="friends" class="hud" aria-label="Friends on board"></div>
 
+<button id="more" class="hud" aria-label="More buttons" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2.4"/><circle cx="12" cy="12" r="2.4"/><circle cx="19" cy="12" r="2.4"/></svg></button>
 <div id="tools" class="hud">
   <button id="cam" aria-label="Change view"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
   <button id="paint" aria-label="Paint Jingle" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M15 3l6 6-9 9H6v-6z"/><path d="M3 21h9"/></svg></button>
@@ -32,8 +33,10 @@
 <button id="map" class="hud" aria-label="Map. Tap to make it bigger"></button>
 <button id="fly" class="hud" aria-label="Fly for one minute"><svg viewBox="0 0 24 24"><path d="M12 13C9 8 5 5 1.500 5c0 3 1 4.500 2.500 5.500-.8 0-1.300-.1-1.800-.3C3 13 5 14.500 7.500 14.500c-.8.500-1.700.7-2.500.7 2 2 5 2 7-.2 2 2.200 5 2.200 7 .2-.8 0-1.700-.2-2.500-.7 2.500 0 4.500-1.500 5.300-4.300-.5.2-1 .3-1.800.3C21.500 9.500 22.500 8 22.500 5 19 5 15 8 12 13z"/></svg></button>
 <div id="stars" class="hud" role="status" aria-label="Golden stars"></div>
+<div id="dot"></div>
 <div id="said" aria-live="polite"></div>
 <div id="guide" class="hud" role="status"><b></b><span class="pic"></span><em></em></div>
+<button id="swap" class="hud" aria-label="Change trains"></button>
 <div id="switch" class="hud" aria-label="Choose the track"></div>
 
 <button id="whistle" class="hud" aria-label="Whistle"><svg viewBox="0 0 64 64"><path d="M8 24h30a14 14 0 11-13 20L8 36z" fill="#ffd34d" stroke="#7a4a12" stroke-width="3" stroke-linejoin="round"/><circle cx="38" cy="38" r="5" fill="#7a4a12"/><path d="M42 16l3-8M51 19l6-6M56 28l7-2" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg></button>
@@ -64,7 +67,7 @@
 <script>
 // Hosted without the speed headers? Let sw.js add them, reload once, then start.
 (async () => {
-  const start = () => { const s = document.createElement('script'); s.type = 'module'; s.src = 'src/main.js'; document.body.append(s); };
+  const start = () => { const s = document.createElement('script'); s.type = 'module'; s.src = 'src/main.js'; s.onload = () => delete sessionStorage.retry; s.onerror = () => { const n = +(sessionStorage.retry ?? 0); if (n < 3) { sessionStorage.retry = n + 1; setTimeout(() => location.reload(), 800); } }; document.body.append(s); }; // a lost connection: try again
   if (window.crossOriginIsolated || !navigator.serviceWorker || !isSecureContext || sessionStorage.isolated) return start();
   sessionStorage.isolated = 1;
   try { await navigator.serviceWorker.register('sw.js'); await Promise.race([navigator.serviceWorker.ready, new Promise((_, no) => setTimeout(no, 5000))]); location.reload(); } catch { start(); }

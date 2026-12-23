@@ -31,4 +31,22 @@ export const SONGS = [
     C'1 B.75 A.25 | G1.5 F.5 | E1 D1 | C1.5 G.5 | A1.5 A.5 | B1.5 B.5 | C'1.5 C'.5 | C'.5 B.5 A.5 G.5 | G.75 F.25 E.5 C'.5 | C'.5 B.5 A.5 G.5 | G.75 F.25 E.5 E.5 |
     E.5 E.5 E.5 E.25 F.25 | G1.5 F.25 E.25 | D.5 D.5 D.5 D.25 E.25 | F1.5 E.25 D.25 | C.5 C'1 A.5 | G.75 F.25 E.5 F.5 | E1 D1 | C2 | R2`),
 ];
-export const CHORDS = { C: [48, 52, 55], F: [53, 57, 60], G: [43, 47, 50], D: [50, 54, 57], Dm: [50, 53, 57], E: [52, 56, 59], Am: [45, 48, 52] };
+export const CHORDS = { C: [48, 52, 55], F: [53, 57, 60], G: [43, 47, 50], D: [50, 54, 57], Dm: [50, 53, 57], E: [52, 56, 59], Em: [52, 55, 59], Am: [45, 48, 52] };
+
+// Other lands: tunes written for this game, in the five-note scales people there love.
+export const TUNES = {
+  box: [
+    song("Santa's Music Box", 3, 0.7, 'C G Am Em F C G G C G Am Em F G C C', `
+      E1 G1 C'1 | B2 G1 | A1 C'1 A1 | G3 | F1 A1 F1 | E2 C1 | D1 E1 F1 | D2 G1 |
+      E1 G1 C'1 | B2 G1 | A1 C'1 A1 | G2 E1 | F1 E1 D1 | g1 a1 b1 | C3 | C2 R1`),
+  ],
+  thai: [
+    song("Mali's Morning", 4, 0.82, 'C C Am G C Am G C F C Am G C Am G C', `
+      E1 G1 A1.5 G.5 | E1 D1 C2 | a1 C1 D1.5 E.5 | D3 g1 | E1 G1 A1 C'1 | A1 G1 E2 | D1 E1 D1 a1 | C4 |
+      A1.5 G.5 A1 C'1 | G2 E2 | A1 G1 E1 D1 | D3 E1 | G1 A1 G1 E1 | C1 D1 E2 | D1 E.5 D.5 a1 g1 | C4`),
+    song('River Lights', 4, 0.62, 'C Am F G C Am G C', `
+      G2 E1 D1 | C2 a2 | C1 D1 E1.5 D.5 | D4 | G2 A1 G1 | E1.5 D.5 C2 | a1 C1 D1 E.5 D.5 | C4`),
+    song('Elephant Walk', 4, 0.9, 'C G C G Am C G C', `
+      C.5 C.5 E1 G1 E1 | D.5 D.5 g1 D2 | C.5 C.5 E1 G1 A1 | G2 D2 | A.5 G.5 E1 A.5 G.5 E1 | C.5 D.5 E1 G2 | A1 G.5 E.5 D1 a1 | C3 R1`),
+  ],
+};

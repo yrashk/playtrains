@@ -8,11 +8,24 @@ import { makeBell } from './santa.js';
 export const PAINTS = ['#e33b4e', '#2f7ae5', '#2fa36b', '#8f55d9', '#ff7eb6', '#ffb52e'];
 export const LEN = { loco: 5.6, wagon: 4.1 };
 
-function wheel(r, spokes) {
+export function wheel(r, spokes, hub = '#e33b4e') {
   const k = new Kit().add(cyl(r, r, 0.2, 40), '#ffd98a', 0, 0, 0, { r: RZ }).add(cyl(r * 0.8, r * 0.8, 0.22, 40), '#3b3560', 0, 0, 0, { r: RZ });
   for (let i = 0; i < spokes; i++) k.add(box(0.26, r * 1.6, 0.11, 0.03), '#ffd98a', 0, 0, 0, { r: [i * Math.PI / spokes, 0, 0] });
-  return k.add(cyl(r * 0.24, r * 0.24, 0.32, 12), '#e33b4e', 0, 0, 0, { r: RZ }).mesh();
+  return k.add(cyl(r * 0.24, r * 0.24, 0.32, 12), hub, 0, 0, 0, { r: RZ }).mesh();
 }
+
+/** The little gingerbread engineer. There is only one, and they change trains with her. */
+export function engineer() {
+  const driver = new THREE.Group();
+  driver.add(new Kit().add(ball(0.4), '#c17a43', 0, 0.75).add(ball(0.32), '#c17a43', 0, 0.25).pair(ball(0.05, 8), '#1d1a2b', 0.14, 0.82, 0.36).add(torus(0.13, 0.025, 6, 14), '#ffffff', 0, 0.68, 0.36)
+    .add(ball(0.06, 6), '#e33b4e', 0, 0.35, 0.31).add(cyl(0.34, 0.36, 0.2), '#2f7ae5', 0, 1.08).add(box(0.5, 0.06, 0.3, 0.03), '#1f56a8', 0, 1.0, 0.3).mesh());
+  return driver;
+}
+export function feathers(body) {
+  return [1, -1].map(s => { const g = new THREE.Group(), w = new Kit(); for (let row = 0; row < 3; row++) for (let i = 0; i < 8 - row; i++) w.add(ball(0.3, 14), ['#ffffff', '#ffe9b8', '#ffd98a'][row], s * (0.5 + i * 0.42), 0.1 + row * 0.1 + i * 0.05, 0.1 - row * 0.3 - i * 0.07, { s: [0.75, 0.16, 2.4 - row * 0.55 - i * 0.12], r: [0, s * (0.1 + i * 0.09), 0], pbr: [0.7, 0, 0.35] }); w.add(ball(0.22, 14), '#ffd34e', s * 0.3, 0.12, 0.2); g.add(w.mesh()); g.position.set(s * 0.85, 2.25, 0.35); g.visible = false; body.add(g); return g; });
+}
+// One headlight, carried by whichever train she drives
+const spot = new THREE.SpotLight('#ffe6b0', 130, 34, 0.5, 0.7, 1.4); spot.position.set(0, 2.9, 2.8); spot.target.position.set(0, 0, 16);
 
 function loco() {
   const g = new THREE.Group(), k = new Kit(), w = new Kit(), p = new Kit();
@@ -44,12 +57,9 @@ function loco() {
   for (let i = 0; i < 9; i++) for (const s of [-1, 1]) k.add(cone(0.035, 0.14 + (i * 7 % 5) * 0.05, 6), '#d6edff', s * 1.12, 3.34, -2.4 + i * 0.24, { r: [Math.PI, 0, 0], pbr: [0.08, 0, 0.7] });
   const body = new THREE.Group(); body.add(shell, p.mesh(paint), k.mesh(), w.mesh(glowMat)); g.add(body);
   const hl = glow('#ffe9a8', 3.5, 0.75); hl.position.set(0, 2.92, 2.8); body.add(hl);
-  const spot = new THREE.SpotLight('#ffe6b0', 130, 34, 0.5, 0.7, 1.4); spot.position.set(0, 2.9, 2.8); spot.target.position.set(0, 0, 16); g.add(spot, spot.target);
 
   // A little gingerbread driver waves from the cab
-  const driver = new THREE.Group();
-  driver.add(new Kit().add(ball(0.4), '#c17a43', 0, 0.75).add(ball(0.32), '#c17a43', 0, 0.25).pair(ball(0.05, 8), '#1d1a2b', 0.14, 0.82, 0.36).add(torus(0.13, 0.025, 6, 14), '#ffffff', 0, 0.68, 0.36)
-    .add(ball(0.06, 6), '#e33b4e', 0, 0.35, 0.31).add(cyl(0.34, 0.36, 0.2), '#2f7ae5', 0, 1.08).add(box(0.5, 0.06, 0.3, 0.03), '#1f56a8', 0, 1.0, 0.3).mesh());
+  const driver = engineer();
   driver.position.set(0, 2.1, -1.4); body.add(driver);
 
   // Inside of the cab, only drawn when she sits in it. +x is her left, and she looks towards +z.
@@ -111,7 +121,7 @@ function loco() {
   const room = c.mesh(undefined, false); room.receiveShadow = true; cabin.add(room, cg.mesh(glowMat), handle, cord); cabin.visible = false; body.add(cabin);
 
   // Wings for flying: three rows of soft feathers each side
-  const wings = [1, -1].map(s => { const g = new THREE.Group(), w = new Kit(); for (let row = 0; row < 3; row++) for (let i = 0; i < 8 - row; i++) w.add(ball(0.3, 14), ['#ffffff', '#ffe9b8', '#ffd98a'][row], s * (0.5 + i * 0.42), 0.1 + row * 0.1 + i * 0.05, 0.1 - row * 0.3 - i * 0.07, { s: [0.75, 0.16, 2.4 - row * 0.55 - i * 0.12], r: [0, s * (0.1 + i * 0.09), 0], pbr: [0.7, 0, 0.35] }); w.add(ball(0.22, 14), '#ffd34e', s * 0.3, 0.12, 0.2); g.add(w.mesh()); g.position.set(s * 0.85, 2.25, 0.35); g.visible = false; body.add(g); return g; });
+  const wings = feathers(body);
 
   // Santa's golden bell hangs here once she has it
   const bell = makeBell(), bellStand = new THREE.Group(); bellStand.add(new Kit().pair(cyl(0.035, 0.045, 0.85, 10), '#ffe3a3', 0.42, 3.05, 0).add(cyl(0.035, 0.035, 0.9, 10), '#ffe3a3', 0, 3.47, 0, { r: RZ }).mesh(), bell); bell.position.y = 3.42; bellStand.position.z = 1.08; bellStand.visible = false; body.add(bellStand);
@@ -141,12 +151,15 @@ function wagon(i) {
 }
 
 export class Train {
-  constructor(scene, path, color) {
-    this.path = path; this.loco = loco(); this.wagons = WAGON.map((_, i) => wagon(i)); this.cars = [this.loco, ...this.wagons];
+  constructor(scene, path, color, engine = loco, car = wagon) {
+    this.path = path; this.loco = engine(); this.wagons = WAGON.map((_, i) => car(i)); this.cars = [this.loco, ...this.wagons];
     this.length = LEN.loco + LEN.wagon * 5; this.speed = 0; this.travel = 0; this.setPaint(color);
     for (const c of this.cars) scene.add(c.group);
     this.place(0);
   }
+  /** Hers to drive: the engineer climbs in and the headlight comes on. */
+  mine(on) { this.loco.driver.visible = on; if (on) this.loco.group.add(spot, spot.target); }
+  show(on) { if (this.shown === on) return; this.shown = on; for (const c of this.cars) c.group.visible = on; }
   setPaint(c) { this.loco.paint.color.set(c); }
   /** Sit in the cab: the driver shuffles over to make room. */
   setInside(on) {
@@ -161,14 +174,14 @@ export class Train {
     this.cars.forEach((c, i) => {
       if (i) d -= i === 1 ? 4.75 : LEN.wagon;
       way.at(d - c.bogie, b); if (this.route && !i) way.at(d, a).multiplyScalar(2).sub(b); else way.at(d + c.bogie, a); // nothing lies ahead of a flying engine
-      c.group.position.lerpVectors(a, b, 0.5); way.up(d, c.group.up); c.group.lookAt(a);
+      if (this.shift) { a.add(this.shift); b.add(this.shift); } c.group.position.lerpVectors(a, b, 0.5); way.up(d, c.group.up); c.group.lookAt(a);
       c.body.position.y = Math.sin(this.travel * 2.4 + i * 1.7) * 0.025 * Math.min(1, v / 3);
       c.body.rotation.z = Math.sin(this.travel * 0.9 + i) * 0.014 * Math.min(1, v / 3);
       for (const w of c.wheels) w.rotation.x = this.travel / w.userData.r;
     });
     const ph = this.travel / 0.62;
     for (const r of this.loco.rods) { r.position.y = 0.96 - Math.sin(ph) * 0.3; r.position.z = Math.cos(ph) * 0.3 - 0.05; }
-    const l = this.loco; l.driver.rotation.y = this.inside ? 1.9 + Math.sin(t * 0.6) * 0.7 : Math.sin(t * 0.8) * 0.5;
+    const l = this.loco; l.fanBlades?.forEach(f => (f.rotation.z = t * 14)); l.driver.rotation.y = this.inside ? 1.9 + Math.sin(t * 0.6) * 0.7 : Math.sin(t * 0.8) * 0.5;
     l.speedo.rotation.z = 2.2 - Math.min(1, v / 11) * 4 + Math.sin(t * 23) * 0.03 * Math.min(1, v); l.steam.rotation.z = Math.sin(t * 0.7) * 0.35 - 0.3 + (this.whistling ? 0.9 : 0);
     this.ring = Math.max(0, (this.ring ?? 0) - 0.012); if (this.whistling) this.ring = 1; l.bell.rotation.x = Math.sin(t * 11) * 0.75 * this.ring + Math.sin(this.travel * 1.2) * 0.05 * Math.min(1, v);
     l.water.rotation.z = 0.5 + Math.sin(t * 0.4) * 0.25; l.lamp.rotation.z = Math.sin(t * 2.3) * 0.05 * (0.4 + v / 5); l.lamp.rotation.x = Math.sin(t * 1.7) * 0.05 * (0.4 + v / 5);

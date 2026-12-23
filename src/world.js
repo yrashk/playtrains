@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { Kit, box, ball, cyl, cone, torus, prism, glow, glowMat, glowTexture, solidMat, makeSolid, withPbr, fir, boughs, rand, smooth } from './kit.js';
 import { segs, nearTrack, nearBase, cutting, sweep } from './track.js';
 import { ANIMALS, makeYeti } from './animals.js';
+import { ridge, inside, thaiGround, THAI } from './terrain.js';
 
 export const POND = { x: 67, z: 9, r: 8.5 };
 const TREE = { x: 0, z: 25 };
@@ -29,13 +30,14 @@ export function ground(x, z) {
 /** The lowest a flying train may go: over hills, the peak, the tree and the clock tower. */
 export function skyFloor(x, z) {
   const peak = Math.hypot(x - PEAK.x, z - PEAK.z), tree = Math.hypot(x - TREE.x, z - TREE.z);
+  if (x < -100) return Math.max(x < -250 ? thaiGround(x, z) + 7 : 0, x > -120 ? ground(x, z) + 6 : 0, ridge(x, z) + 6, x < -250 ? 7 : 0, THAI.roofs(x, z));
   return Math.max(ground(x, z) + 6, peak < PEAK.r + 6 ? PEAK.h * (1.35 - peak / (PEAK.r + 2)) + 4 : 0, tree < 14 ? 21 : 0, Math.hypot(x, z - 39) < 13 ? 15 : 0);
 }
 export const SUN = new THREE.Vector3(-46, 33, 34).normalize();
 export const skyMat = new THREE.ShaderMaterial({
-  side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { sun: { value: SUN } },
+  side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { sun: { value: SUN }, day: { value: 0 } },
   vertexShader: 'varying vec3 p; void main(){ p=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
-  fragmentShader: `varying vec3 p; uniform vec3 sun;
+  fragmentShader: `varying vec3 p; uniform vec3 sun; uniform float day;
     float n(vec2 q){ return sin(q.x)*sin(q.y); }
     void main(){ vec3 d=normalize(p); float h=d.y;
       vec3 c=mix(vec3(1.,.66,.50),vec3(.80,.46,.66),smoothstep(-.02,.13,h)); c=mix(c,vec3(.36,.28,.62),smoothstep(.09,.3,h));
@@ -43,13 +45,18 @@ export const skyMat = new THREE.ShaderMaterial({
       float s=max(0.,dot(normalize(vec3(d.x,h*1.6,d.z)),normalize(vec3(sun.x,.12,sun.z)))); c+=vec3(1.,.52,.22)*(pow(s,5.)*.22+pow(s,40.)*.35);
       float a=atan(d.z,d.x); float cl=n(vec2(a*7.,h*46.))+.6*n(vec2(a*17.+2.,h*90.+1.))+.35*n(vec2(a*37.,h*150.));
       c=mix(c,vec3(1.,.72,.66),smoothstep(.35,1.1,cl)*smoothstep(.03,.1,h)*smoothstep(.34,.14,h)*.5);
+      if (day > 0.) { // a bright morning over Thailand
+        vec3 b=mix(vec3(1.,.90,.72),vec3(.66,.88,.93),smoothstep(-.02,.16,h)); b=mix(b,vec3(.30,.62,.93),smoothstep(.1,.45,h)); b=mix(b,vec3(.16,.42,.84),smoothstep(.45,1.,h)); b+=vec3(1.,.85,.5)*(pow(s,6.)*.12+pow(s,60.)*.35);
+        float w=n(vec2(a*5.+1.,h*17.))+.55*n(vec2(a*13.,h*37.+2.))+.3*n(vec2(a*29.,h*80.)); b=mix(b,vec3(1.,.99,.96),smoothstep(.25,1.05,w)*smoothstep(.03,.12,h)*smoothstep(.75,.25,h)*.85);
+        c=mix(c,b,day); }
       gl_FragColor=vec4(pow(c,vec3(2.2)),1.);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
     }`,
 });
 
-function sky(scene) {
+function sky(root) {
+  const scene = new THREE.Group(); root.add(scene); // travels with the camera
   const dome = new THREE.Mesh(new THREE.SphereGeometry(420, 48, 32), skyMat); dome.userData.noAO = true;
   scene.add(dome);
   const n = 700, P = [];
@@ -57,20 +64,21 @@ function sky(scene) {
   const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
   const stars = new THREE.Points(sg, new THREE.PointsMaterial({ map: glowTexture(), color: '#fff6dd', size: 5, transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending }));
   scene.add(stars);
-  const moon = new THREE.Mesh(ball(17, 32), new THREE.MeshBasicMaterial({ color: '#fff3d0', fog: false })); moon.position.set(-150, 165, -300); scene.add(moon);
+  const moon = new THREE.Mesh(ball(17, 32), new THREE.MeshBasicMaterial({ color: '#fff3d0', fog: false, transparent: true })); moon.position.set(-150, 165, -300); scene.add(moon);
   const mg = glow('#ffe6b0', 130, 0.45); mg.material.fog = false; mg.position.copy(moon.position); scene.add(mg);
   const aur = new THREE.ShaderMaterial({
-    side: THREE.DoubleSide, transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending, uniforms: { t: { value: 0 } },
+    side: THREE.DoubleSide, transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending, uniforms: { t: { value: 0 }, dim: { value: 1 } },
     vertexShader: 'uniform float t; varying vec2 u; void main(){ u=uv; vec3 q=position; q.xz*=1.+.06*sin(uv.x*26.+t*.25); q.y+=9.*sin(uv.x*14.+t*.2); gl_Position=projectionMatrix*modelViewMatrix*vec4(q,1.); }',
-    fragmentShader: `uniform float t; varying vec2 u; void main(){
+    fragmentShader: `uniform float t, dim; varying vec2 u; void main(){
       float r=.55+.25*sin(u.x*90.+t*.6)+.2*sin(u.x*190.-t*.9);
       float a=smoothstep(0.,.12,u.y)*pow(clamp(1.-u.y,0.,1.),1.7)*r*smoothstep(0.,.2,u.x)*smoothstep(1.,.8,u.x);
-      gl_FragColor=vec4(mix(vec3(.08,1.,.45),vec3(.45,.15,1.),u.y*1.3)*1.2,a*.42); }`,
+      gl_FragColor=vec4(mix(vec3(.08,1.,.45),vec3(.45,.15,1.),u.y*1.3)*1.2,a*.42*dim); }`,
   });
   for (const [r, y, s] of [[330, 110, 2.1], [300, 135, 2.6]]) {
     const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 85, 120, 1, true, s, 2.1), aur); m.position.y = y; m.frustumCulled = false; m.userData.noAO = true; scene.add(m);
   }
-  return { aur, stars, dome };
+  const auroras = scene.children.filter(o => o.material === aur);
+  return { at(cam, t, day) { scene.position.set(cam.position.x, 0, cam.position.z); skyMat.uniforms.day.value = day; aur.uniforms.t.value = t; aur.uniforms.dim.value = 1 - day; const night = day < 0.98; for (const o of [stars, moon, mg, ...auroras]) o.visible = night; stars.material.opacity = (0.85 + 0.15 * Math.sin(t * 2)) * (1 - day); moon.material.opacity = 1 - day; mg.material.opacity = 0.45 * (1 - day); } };
 }
 
 function snowMat() {
@@ -94,7 +102,7 @@ function land(scene) {
   const g = new THREE.PlaneGeometry(330, 250, 236, 178); g.rotateX(-Math.PI / 2);
   const p = g.attributes.position;
   for (let i = 0; i < p.count; i++) p.setY(i, ground(p.getX(i), p.getZ(i)));
-  g.computeVertexNormals();
+  g.computeVertexNormals(); { const ix = g.index.array, keep = []; for (let i = 0; i < ix.length; i += 3) { const x = (p.getX(ix[i]) + p.getX(ix[i + 1]) + p.getX(ix[i + 2])) / 3, z = (p.getZ(ix[i]) + p.getZ(ix[i + 1]) + p.getZ(ix[i + 2])) / 3; if (inside(x, z) < 7) keep.push(ix[i], ix[i + 1], ix[i + 2]); } g.setIndex(keep); } // hollow under the great mountain
   const m = new THREE.Mesh(g, snowMat()); m.receiveShadow = true; m.name = 'land'; scene.add(m);
 
   const ice = new THREE.Mesh(new THREE.CircleGeometry(POND.r, 48), new THREE.MeshStandardMaterial({ color: '#a9def4', roughness: 0.1, metalness: 0.1, envMapIntensity: 1.8 }));
@@ -145,7 +153,7 @@ function forest(scene, stops) {
   for (let i = 0; i < 9000 && spots.length < 430; i++) {
     const x = rand(-125, 125), z = rand(-85, 85), wild = Math.hypot(x + 62, z + 22);
     if (rand() > (wild < 36 ? 1 : 0.2)) continue;
-    if (nearTrack(x, z).dist < 5.2 || Math.hypot(x - PEAK.x, z - PEAK.z) < PEAK.r + 1) continue;
+    if (nearTrack(x, z).dist < 5.2 || inside(x, z) > -4 || Math.hypot(x - PEAK.x, z - PEAK.z) < PEAK.r + 1) continue;
     if (pads.some(p => Math.hypot(x - p.x, z - p.z) < p.r + 1) || stops.some(s => s.distanceTo(new THREE.Vector3(x, s.y, z)) < 6)) continue;
     if (spots.some(s => Math.hypot(s[0] - x, s[1] - z) < 2.5)) continue;
     spots.push([x, z]);
@@ -238,18 +246,18 @@ function bigTree(scene) {
   return { group: g, tiers, star, starGlow: sgl, light };
 }
 
-function sign(text, wide) {
+export function sign(text, wide) {
   const c = document.createElement('canvas'); c.width = 512; c.height = 112; const x = c.getContext('2d'); x.fillStyle = '#24584a'; x.fillRect(0, 0, 512, 112); x.strokeStyle = '#ffd98a'; x.lineWidth = 7; x.strokeRect(9, 9, 494, 94);
   x.fillStyle = '#fff6e3'; x.font = '900 58px ui-rounded, "Arial Rounded MT Bold", system-ui'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, 256, 60); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
   return new THREE.Mesh(new THREE.PlaneGeometry(wide, wide * 112 / 512), new THREE.MeshStandardMaterial({ map: t, roughness: 0.6, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0.25 }));
 }
-function lampPost(k, w, g, x, y, z) {
+export function lampPost(k, w, g, x, y, z) {
   k.add(cyl(0.16, 0.2, 0.25, 12), '#2d294d', x, y + 0.12, z).add(cyl(0.05, 0.075, 2.9, 12), '#2d294d', x, y + 1.6, z).add(ball(0.09, 12), '#ffd34e', x, y + 0.95, z).add(cyl(0.16, 0.08, 0.1, 6), '#2d294d', x, y + 3.08, z).add(cone(0.26, 0.24, 6), '#2d294d', x, y + 3.62, z).add(cone(0.21, 0.13, 6), '#ffffff', x, y + 3.72, z).add(ball(0.05, 8), '#ffd34e', x, y + 3.8, z);
   for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283; k.add(cyl(0.012, 0.012, 0.4, 6), '#2d294d', x + Math.cos(a) * 0.16, y + 3.3, z + Math.sin(a) * 0.16); }
   k.add(torus(0.17, 0.05, 8, 20), '#22724a', x, y + 2.45, z + 0.09).add(ball(0.05, 8), '#e33b4e', x, y + 2.29, z + 0.15); w.add(ball(0.11, 14), '#ffb95a', x, y + 3.3, z, { s: [1, 1.4, 1] });
   const l = glow('#ffb35a', 3, 0.3); l.position.set(x, y + 3.3, z); g.add(l);
 }
-function bench(k, x, y, z, r) {
+export function bench(k, x, y, z, r) {
   const o = new THREE.Object3D(); o.position.set(x, y, z); o.rotation.y = r; o.updateMatrix();
   const p = (geo, c, a, b, d, o2) => { const q = new THREE.Vector3(a, b, d).applyMatrix4(o.matrix); k.add(geo, c, q.x, q.y, q.z, { r: [0, r, 0], ...o2 }); };
   for (let i = 0; i < 3; i++) { p(box(1.5, 0.05, 0.13, 0.02), '#a5683f', 0, 0.45, -0.15 + i * 0.16); p(box(1.5, 0.11, 0.05, 0.02), '#a5683f', 0, 0.62 + i * 0.15, -0.26); }
@@ -358,7 +366,7 @@ function dressing(scene) {
   scene.add(k.mesh(), w.mesh(glowMat), g);
   // telegraph poles and wires along the line
   const poles = [], wire = [];
-  for (const s of Object.values(segs)) { if (s === segs.M) continue; let last = null; for (let d = 11; d < s.length - 11; d += 13) { const f = s.frame(d), p = f.pos.clone().addScaledVector(f.side, -4.1); if (nearTrack(p.x, p.z).dist < 3.6 || Math.hypot(p.x - PEAK.x, p.z - PEAK.z) < PEAK.r + 4) { last = null; continue; } p.y = gy(p.x, p.z) - 0.1; poles.push([p, f.angle]); if (last) for (const o of [-0.62, 0, 0.62]) { const a = last[0].clone().addScaledVector(last[1], o).setY(last[0].y + 5.2), b = p.clone().addScaledVector(f.side, o).setY(p.y + 5.2); for (let i = 0; i < 10; i++) for (const t of [i / 10, (i + 1) / 10]) { const q = a.clone().lerp(b, t); wire.push(q.x, q.y - Math.sin(t * Math.PI) * 0.5, q.z); } } last = [p, f.side]; } }
+  for (const s of Object.values(segs)) { if (s === segs.M || s === segs.T || s.name[0] === 'K') continue; let last = null; for (let d = 11; d < s.length - 11; d += 13) { const f = s.frame(d), p = f.pos.clone().addScaledVector(f.side, -4.1); if (nearTrack(p.x, p.z).dist < 3.6 || Math.hypot(p.x - PEAK.x, p.z - PEAK.z) < PEAK.r + 4) { last = null; continue; } p.y = gy(p.x, p.z) - 0.1; poles.push([p, f.angle]); if (last) for (const o of [-0.62, 0, 0.62]) { const a = last[0].clone().addScaledVector(last[1], o).setY(last[0].y + 5.2), b = p.clone().addScaledVector(f.side, o).setY(p.y + 5.2); for (let i = 0; i < 10; i++) for (const t of [i / 10, (i + 1) / 10]) { const q = a.clone().lerp(b, t); wire.push(q.x, q.y - Math.sin(t * Math.PI) * 0.5, q.z); } } last = [p, f.side]; } }
   const pk = new Kit().add(cyl(0.08, 0.12, 5.4, 10), '#6b4029', 0, 2.6).add(box(1.6, 0.11, 0.11, 0.02), '#6b4029', 0, 4.95).add(box(1.5, 0.06, 0.16, 0.03), '#ffffff', 0, 5.03).add(ball(0.13, 10), '#ffffff', 0, 5.3, 0, { s: [1, 0.6, 1] }).add(ball(0.4, 12), '#ffffff', 0, 0, 0, { s: [1.3, 0.5, 1.3] }); for (const x of [-0.62, 0, 0.62]) pk.add(cyl(0.045, 0.06, 0.16, 10), '#9fe0ef', x, 5.13, 0, { pbr: [0.1, 0, 0.4] });
   const pm = new THREE.InstancedMesh(pk.geometry(), solidMat, poles.length), o = new THREE.Object3D(); poles.forEach(([p, a], i) => { o.position.copy(p); o.rotation.set(0, a, 0); o.scale.setScalar(1); o.updateMatrix(); pm.setMatrixAt(i, o.matrix); }); pm.castShadow = true; pm.receiveShadow = true;
   const wg = new THREE.BufferGeometry(); wg.setAttribute('position', new THREE.Float32BufferAttribute(wire, 3)); scene.add(pm, new THREE.LineSegments(wg, new THREE.LineBasicMaterial({ color: '#3b3560', transparent: true, opacity: 0.55 })));
@@ -371,8 +379,8 @@ function dressing(scene) {
   for (const [geo, n, lo, hi] of kinds) { const m = new THREE.InstancedMesh(geo, solidMat, n); let i = 0; for (let tries = 0; i < n && tries < 4000; tries++) { const x = rand(-100, 100), z = rand(-66, 66); if (nearTrack(x, z).dist < 5.4 || Math.hypot(x - PEAK.x, z - PEAK.z) < PEAK.r + 1 || pads.some(p => Math.hypot(x - p.x, z - p.z) < p.r + 1.5)) continue; const s = rand(lo, hi); o.position.set(x, gy(x, z) - 0.08, z); o.rotation.set(0, rand(6.3), 0); o.scale.set(s, s * rand(0.8, 1.2), s); o.updateMatrix(); m.setMatrixAt(i++, o.matrix); } m.count = i; m.castShadow = m.receiveShadow = true; scene.add(m); }
 }
 
-export function buildWorld(scene, tappable) {
-  const { aur, stars, dome } = sky(scene);
+export function buildWorld(root, scene, tappable) {
+  const heavens = sky(root);
   land(scene);
   const tunnel = mountain(scene);
   // Platforms: one friend each, plus the village station
@@ -390,7 +398,7 @@ export function buildWorld(scene, tappable) {
     const h = house(c); h.position.set(x, ground(x, z), z); h.rotation.y = r; scene.add(h); tappable.push(h);
     smokers.push(new THREE.Vector3(1.3, 6.3, 0).applyAxisAngle(new THREE.Vector3(0, 1, 0), r).add(h.position));
   }
-  for (const [x, z, r] of [[-19, 32.5, 0.5], [12, 33, -0.4], [59, 18, 0.8], [-36, -14, 1.2], [-30, 44, 2.6], [36, -10, 1]]) {
+  for (const [x, z, r] of [[-19, 32.5, 0.5], [12, 33, -0.4], [59, 18, 0.8], [-36, -14, 1.2], [-45, 41, 2.6], [36, -10, 1]]) {
     const m = snowman(); m.position.set(x, ground(x, z), z); m.rotation.y = r; scene.add(m); tappable.push(m);
   }
   const tree = bigTree(scene); tappable.push(tree.group);
@@ -399,8 +407,8 @@ export function buildWorld(scene, tappable) {
 
   return {
     tunnel, stops, wild, station, tree, smokers, yeti, darks: tunnel.darks, yetiT: 0, lit: 0, finale: false,
+    heavens,
     update(t, dt, cam) {
-      aur.uniforms.t.value = t; dome.position.copy(cam.position).setY(0); stars.material.opacity = 0.85 + 0.15 * Math.sin(t * 2);
       skaters.forEach((p, i) => { const a = t * 0.5 + i * 2.1, r = 4 + i * 1.3; p.position.set(POND.x + Math.cos(a) * r, 0.12 + (p.userData.hop ?? 0), POND.z + Math.sin(a) * r); p.rotation.set(0, -a, Math.sin(t * 3 + i) * 0.16); });
       tree.tiers.forEach((q, i) => {
         const on = i < this.lit, tw = this.finale ? 0.75 + 0.45 * Math.sin(t * 7 + i * 1.6) : 0.95 + 0.15 * Math.sin(t * 3 + i);

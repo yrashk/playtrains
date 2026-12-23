@@ -69,3 +69,17 @@ export function makeYeti() {
     .add(ball(0.2), '#7fb2ea', 0, 0.2, 0.38, { s: [1.5, 0.7, 0.8] }).pair(cone(0.04, 0.1, 6), '#ffffff', 0.12, 0.2, 0.56));
   y.scale.setScalar(3); return y;
 }
+
+// Friends from the other lands, on the same round body
+const eyes = h => h, snout = (c, w = 1) => h => h.add(ball(0.24), c, 0, 0.2, 0.4, { s: [1.05 * w, 0.75, 0.95] }), nose = (h, c = '#2a1b22', y = 0.29, z = 0.64) => h.add(ball(0.08, 10), c, 0, y, z, { s: [1.2, 0.8, 0.8], pbr: [0.15, 0, 0] });
+Object.assign(ANIMALS, {
+  // Thailand
+  elephant: furry => critter({ fur: '#8f9bb8', belly: '#b9c2d8', foot: '#7482a4', scarf: '#e07a2c', fluff: 0.02 }, null, h => {
+    h.pair(ball(0.4), '#8f9bb8', 0.62, 0.42, -0.05, { s: [0.95, 1.15, 0.22], r: [0, 0.35, 0] }).pair(ball(0.3), '#f2b8c4', 0.63, 0.42, 0.01, { s: [0.9, 1.1, 0.2], r: [0, 0.35, 0] });
+    for (let i = 0; i < 8; i++) h.add(ball(0.15 - i * 0.009, 12), '#8f9bb8', 0, 0.26 - i * 0.075 + Math.max(0, i - 4) ** 2 * 0.022, 0.48 + i * 0.045 + Math.max(0, i - 4) * 0.035); h.pair(cone(0.05, 0.24, 10), '#fff6e3', 0.17, 0.13, 0.5, { r: [2.2, 0, 0] }).add(torus(0.2, 0.05, 8, 20), '#ffd34e', 0, 0.86, 0.08, { r: [1.3, 0, 0] });
+  }, furry),
+  gibbon: furry => critter({ fur: '#d9a45c', belly: '#f0cf98', foot: '#3b2b2a', scarf: '#2fa36b' }, null, h => nose(h.add(ball(0.4), '#3b2b2a', 0, 0.33, 0.17, { s: [0.95, 0.85, 0.8] }).add(torus(0.4, 0.07, 8, 26), '#fff6e3', 0, 0.34, 0.3).pair(ball(0.13, 18), '#fff6e3', 0.17, 0.41, 0.42, { s: [1, 1, 0.7] }).pair(ball(0.14), '#d9a45c', 0.52, 0.4, 0), '#1d1426', 0.24, 0.52), furry),
+  buffalo: furry => critter({ fur: '#5d6478', belly: '#8a90a4', foot: '#33384a', scarf: '#ff7fae', fluff: 0.025 }, null, h => { nose(snout('#a7a2b4', 1.2)(h), '#2a2640', 0.26, 0.62); for (let i = 0; i < 7; i++) h.pair(ball(0.1 - i * 0.009, 10), '#e9dcc3', 0.36 + Math.sin(i * 0.35) * 0.42, 0.72 + i * 0.075, -0.06 - i * 0.02); h.pair(ball(0.14, 10), '#5d6478', 0.55, 0.5, 0, { s: [1.5, 0.6, 0.6] }); }, furry),
+  hornbill: furry => critter({ fur: '#23293f', belly: '#fff6e3', foot: '#ffb63d', scarf: '#ffd34d', fluff: 0.03 }, null, h => h.add(cone(0.17, 0.8, 14), '#ffc93d', 0, 0.2, 0.82, { r: [1.85, 0, 0] }).add(cyl(0.12, 0.09, 0.5, 12), '#ff9a2e', 0, 0.46, 0.66, { r: [1.35, 0, 0] }).pair(ball(0.17), '#fff6e3', 0.22, 0.4, 0.34, { s: [1, 1, 0.6] }), furry),
+  cat: furry => critter({ fur: '#f1dfc6', belly: '#fff6e8', foot: '#5b4038', scarf: '#3f7de0' }, b => b.add(ball(0.11), '#5b4038', 0.2, 0.75, -0.55, { s: [0.8, 3, 0.8], r: [0.5, 0, -0.3] }), h => nose(h.add(ball(0.36), '#6b4a40', 0, 0.3, 0.22, { s: [1, 0.85, 0.75] }).pair(cone(0.19, 0.4, 4), '#5b4038', 0.32, 0.84, 0, { r: [0, 0.5, -0.25] }).pair(ball(0.11, 18), '#5cb8ff', 0.19, 0.42, 0.44, { s: [1, 1.1, 0.6], pbr: [0.1, 0, 0.4] }).pair(ball(0.05, 10), '#1d1426', 0.19, 0.42, 0.52), '#2a1b22', 0.27, 0.5), furry),
+});

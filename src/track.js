@@ -92,8 +92,13 @@ function mountainLine() {
   return m;
 }
 
+// Just before the village the line splits: left to the big tree, right to the tunnel under the great mountain
+const P1 = v(-36, 0, 30), dp = v(0.775, 0, 0.632);
+// Thailand: J1 out of the mountain, S2 fields or sea, J2 both meet at the river, S1 round again or home through the mountain
+const J1 = v(-296, 0, -38), S2 = v(-314, 0.3, -41), J2 = v(-346, 0.3, 51), S1 = v(-296, 0, 47), west = v(-1, 0, 0), east = v(1, 0, 0), dS2 = v(-1, 0, -0.12);
+
 export const segs = {
-  A: new Segment('A', [N4, v(-36, 0, 30), v(-18, 0, 40), v(0, 0, 42), v(18, 0, 41.5), N1], d4, d1),
+  A: new Segment('A', [P1, v(-18, 0, 40), v(0, 0, 42), v(18, 0, 41.5), N1], dp, d1),
   B0: new Segment('B0', [N1, v(47, 0, 27), v(55, 0, 8), v(53, 0.5, -10), N2], d1, d2),
   B1: new Segment('B1', [N1, v(54, 0, 34), v(72, 0, 24), v(80, 0, 6), Q], d1, dq),
   B2: new Segment('B2', [Q, v(60, 0.6, -16), N2], dq, d2),
@@ -102,19 +107,34 @@ export const segs = {
   D1: new Segment('D1', [N3, v(-30, 2.4, -46), v(-54, 3, -45), v(-72, 3, -31), R], d3, dr),
   D2: new Segment('D2', [R, v(-67, 0.7, 5), N4], dr, d4),
   M: mountainLine(),
+  A0: new Segment('A0', [N4, P1], d4, dp),
+  // Snow land, tunnel, platform 1 inside the mountain, tunnel, and back to the forest
+  T: new Segment('T', [P1, v(-30.9, 0, 39.4), v(-34, 0, 49.7), v(-43.5, 0, 54.8), v(-62, 0, 52), v(-85, 0, 47), v(-108, 0, 46), v(-132, 0, 50), v(-156, 0, 57), v(-173, 0, 56), v(-184, 0, 46), v(-186.5, 0, 32), v(-186.5, 0, 28), v(-186.5, 0, -22), v(-186.5, 0, -26),
+    v(-183, 0, -38), v(-172, 0, -47), v(-155, 0, -49), v(-132, 0, -42), v(-108, 0, -36), v(-97, 0.4, -34), v(-89.5, 1.1, -27.5), R], dp, dr),
+  // Thailand: K1 through the mountain by platform 2, K0 and K4 shared, K2 fields and market, K3 the sea, K5 round the rice fields
+  K1: new Segment('K1', [S1, v(-278, 0, 46), v(-261, 0, 46), v(-240, 0, 49), v(-222, 0, 57), v(-207, 0, 56), v(-196, 0, 46), v(-193.5, 0, 32), v(-193.5, 0, 28), v(-193.5, 0, -22), v(-193.5, 0, -26), v(-197, 0, -38), v(-208, 0, -47), v(-225, 0, -49), v(-245, 0, -42), v(-261, 0, -37), v(-278, 0, -37), J1], east, west),
+  K0: new Segment('K0', [J1, S2], west, dS2),
+  K2: new Segment('K2', [S2, v(-335, 0.7, -36), v(-350, 1, -22), v(-355, 1, -8), v(-355, 1, 10), v(-355, 0.8, 24), v(-359, 0.5, 38), v(-356, 0.4, 48), J2], dS2, east),
+  K3: new Segment('K3', [S2, v(-340, 1.6, -50), v(-366, 7, -64), v(-392, 14, -69), v(-415, 19, -57), v(-427, 13, -34), v(-430, 4.5, -12), v(-428, 1.2, 8), v(-419, 1.2, 28), v(-403, 1.2, 45), v(-382, 1.1, 53), v(-364, 0.6, 53), J2], dS2, east),
+  K4: new Segment('K4', [J2, v(-322, 0.2, 50), S1], east, east),
+  K5: new Segment('K5', [S1, v(-279, 0, 36), v(-271, 0, 14), v(-271, 0, -8), v(-279, 0, -29), J1], east, west),
 };
 /** state 0 = inner route (left), 1 = outer route (right) */
 export const switches = [
   { from: segs.A, options: [segs.B0, segs.B1], state: 0 },
   { from: segs.C, options: [segs.D0, segs.D1], state: 0 },
   { from: segs.B1, options: [segs.B2, segs.M], state: 0 },
+  { from: segs.A0, options: [segs.A, segs.T], state: 0 },
+  { from: segs.K0, options: [segs.K2, segs.K3], state: 0, land: 'thai' },
+  { from: segs.K4, options: [segs.K5, segs.K1], state: 0, land: 'thai' },
 ];
 const pick = sw => sw.options[sw.state];
-const { A, B0, B1, B2, C, D0, D1, D2, M } = segs;
+const { A, B0, B1, B2, C, D0, D1, D2, M, A0, T, K0, K1, K2, K3, K4, K5 } = segs;
+// Where lines join, `came` remembers which one the train used, so backing up retraces it
 A.next = () => pick(switches[0]); C.next = () => pick(switches[1]); B1.next = () => pick(switches[2]);
-B0.next = B2.next = () => C; D0.next = D2.next = () => A; D1.next = M.next = () => D2;
-B0.prev = B1.prev = () => A; D0.prev = D1.prev = () => C; B2.prev = M.prev = () => B1; D2.prev = () => (switches[2].state ? M : D1);
-C.prev = () => (switches[0].state ? B2 : B0); A.prev = () => (switches[1].state ? D2 : D0);
+B0.next = B2.next = () => C; D0.next = D2.next = () => A0; A0.next = () => pick(switches[3]); D1.next = M.next = T.next = () => D2; K1.next = K5.next = () => K0; K0.next = () => pick(switches[4]); K2.next = K3.next = () => K4; K4.next = () => pick(switches[5]);
+B0.prev = B1.prev = () => A; D0.prev = D1.prev = () => C; B2.prev = M.prev = () => B1; D2.prev = () => D2.came ?? (switches[2].state ? M : D1);
+C.prev = () => C.came ?? (switches[0].state ? B2 : B0); A0.prev = () => A0.came ?? (switches[1].state ? D2 : D0); A.prev = T.prev = () => A0; K1.prev = K5.prev = () => K4; K0.prev = () => K0.came ?? (switches[5].state ? K1 : K5); K2.prev = K3.prev = () => K0; K4.prev = () => K4.came ?? (switches[4].state ? K3 : K2);
 
 /** The rails the train is standing on; grows ahead and behind as it moves. */
 export class Path {
@@ -123,7 +143,7 @@ export class Path {
     const l = this.list, lo = this.d - back, hi = this.d + front;
     while (l.length > 1 && l.at(-1).start > hi) l.pop();
     while (l.length > 1 && l[1].start < lo) l.shift();
-    while (l.at(-1).start + l.at(-1).seg.length < hi) l.push({ seg: l.at(-1).seg.next(), start: l.at(-1).start + l.at(-1).seg.length });
+    while (l.at(-1).start + l.at(-1).seg.length < hi) { const last = l.at(-1), seg = last.seg.next(); seg.came = last.seg; l.push({ seg, start: last.start + last.seg.length }); }
     while (l[0].start > lo) { const seg = l[0].seg.prev(); l.unshift({ seg, start: l[0].start - seg.length }); }
   }
   locate(d) { let e = this.list[0]; for (const k of this.list) if (k.start <= d) e = k; return e; }
@@ -159,11 +179,13 @@ export function sweep(seg, profile, from = 0, to = seg.length) {
   return g;
 }
 
-const samples = Object.values(segs).filter(s => s !== segs.M).flatMap(s => s.pts.filter((_, i) => i % 3 === 0)), high = segs.M.pts.filter((_, i) => i % 3 === 0);
+const thin = s => s.pts.filter((_, i) => i % 3 === 0), SNOW = Object.values(segs).filter(s => ![M, K0, K1, K2, K3, K4, K5].includes(s)), THAI = [K0, K1, K2, K3, K4, K5];
+const samples = SNOW.flatMap(thin).filter(p => p.x > -116), warm = THAI.flatMap(thin).filter(p => p.x < -250 && p.y < 2.6 && p.x > -376), high = segs.M.pts.filter((_, i) => i % 3 === 0);
 /** The village line, which the snow follows. */
-export function nearBase(x, z) {
+export const nearThai = (x, z) => nearBase(x, z, warm);
+export function nearBase(x, z, line = samples) {
   let d = 1e9, w = 0, y = 0;
-  for (const p of samples) {
+  for (const p of line) {
     const q = (p.x - x) ** 2 + (p.z - z) ** 2, k = 1 / (q * q + 0.01);
     if (q < d) d = q; w += k; y += p.y * k;
   }
@@ -173,27 +195,31 @@ export function nearTrack(x, z) { const t = nearBase(x, z); let d = t.dist ** 2;
 /** The mountain line stands on trestles; hills that would swallow it are cut back. */
 export function cutting(x, z) { let h = 1e9; for (const p of high) { const d = Math.hypot(p.x - x, p.z - z); if (d < 30) h = Math.min(h, p.y - 0.9 + Math.max(0, d - 3.2) * 1.3); } return h; }
 
-export function buildTrack(scene, tappable) {
+/** `west` holds Thailand's rails, which are only drawn when they can be seen. */
+export function buildTrack(scene, west, both, tappable) { lay(scene, SNOW.concat(M).filter(s => s !== T)); lay(both, [T], true); lay(west, THAI, true, '#b8a081'); points(scene, tappable, switches.filter(s => !s.land)); points(west, tappable, switches.filter(s => s.land === 'thai')); }
+function lay(scene, list, plain, gravel = '#8d8aa6') {
   const bed = new Kit(), rails = new Kit(), at = [];
-  for (const s of Object.values(segs)) {
+  for (const s of list) {
     if (s === segs.M) { // a candy-cane beam instead of gravel
       const n = Math.round(s.length / 1.3); for (let i = 0; i < n; i++) bed.add(sweep(s, [[-0.32, -0.1], [-0.32, 0.12], [0.32, 0.12], [0.32, -0.1], [0, -0.5], [-0.32, -0.1]], i * s.length / n, (i + 1) * s.length / n), i % 2 ? '#fffaf2' : '#e02f48', 0, 0, 0, { pbr: [0.25, 0, 0.1] });
-    } else bed.add(sweep(s, [[-1.5, -0.25], [-1.1, 0.1], [1.1, 0.1], [1.5, -0.25]]), '#8d8aa6');
+    } else bed.add(sweep(s, [[-1.5, -0.25], [-1.1, 0.1], [1.1, 0.1], [1.5, -0.25]]), gravel);
     for (const x of [-0.6, 0.6]) rails.add(sweep(s, [[x - 0.07, 0.15], [x - 0.07, 0.36], [x + 0.07, 0.36], [x + 0.07, 0.15]]), '#c9cede');
     const n = Math.round(s.length / 1.05);
     for (let i = 0; i < n; i++) at.push(s.frame((i + 0.5) * s.length / n));
   }
   const bm = bed.mesh(); bm.castShadow = false; scene.add(bm);
   const rm = rails.mesh(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.3, metalness: 0.5 })); rm.castShadow = false; scene.add(rm);
-  const ties = new THREE.InstancedMesh(box(2, 0.16, 0.42, 0.05), new THREE.MeshStandardMaterial({ color: '#7a4b33', roughness: 0.8 }), at.length);
+  const ties = new THREE.InstancedMesh(plain ? new THREE.BoxGeometry(2, 0.16, 0.42) : box(2, 0.16, 0.42, 0.05), new THREE.MeshStandardMaterial({ color: '#7a4b33', roughness: 0.8 }), at.length);
   const o = new THREE.Object3D();
   at.forEach((f, i) => { o.position.copy(f.pos).addScaledVector(f.up, 0.12); o.up.copy(f.up); o.lookAt(o.position.clone().add(f.tan)); o.updateMatrix(); ties.setMatrixAt(i, o.matrix); });
   ties.receiveShadow = true; scene.add(ties);
-
+}
+function points(scene, tappable, list) {
+  const o = new THREE.Object3D();
   // Golden arrows on the chosen route, and a lever post she can tap
   const shape = new THREE.Shape([[0, 0.55], [0.65, -0.15], [0.65, -0.5], [0, 0.15], [-0.65, -0.5], [-0.65, -0.15]].map(p => new THREE.Vector2(...p)));
   const chev = new THREE.ShapeGeometry(shape); chev.rotateX(-Math.PI / 2); chev.rotateY(Math.PI);
-  for (const sw of switches) {
+  for (const sw of list) {
     sw.arrows = sw.options.map(seg => {
       const m = new THREE.InstancedMesh(chev, new THREE.MeshBasicMaterial({ color: '#ffd34d' }), 9);
       for (let i = 0; i < 9; i++) { const f = seg.frame(2 + i * 2); o.position.copy(f.pos); o.position.y += 0.4; o.up.copy(UP); o.rotation.set(0, f.angle, 0); o.updateMatrix(); m.setMatrixAt(i, o.matrix); }

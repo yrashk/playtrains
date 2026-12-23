@@ -4,6 +4,7 @@ import { playVoice } from './audio.js';
 
 const CAST = { // [Kokoro voice, speaking speed, playback pitch]
   jingle: ['af_heart', 0.95, 1.06], fox: ['bf_emma', 0.9, 1.14], penguin: ['am_puck', 0.85, 1.26], owl: ['bm_george', 0.95, 1.0],
+  mali: ['af_bella', 0.95, 1.1], elephant: ['am_fenrir', 0.95, 0.95], gibbon: ['am_puck', 0.95, 1.2], buffalo: ['bm_george', 0.95, 0.86], hornbill: ['bf_emma', 0.95, 1.2], cat: ['af_sky', 0.9, 1.16],
   bunny: ['af_sky', 0.9, 1.24], bear: ['am_fenrir', 1.0, 0.88], reindeer: ['af_bella', 0.9, 1.12], santa: ['am_santa', 0.9, 0.98], yeti: ['am_fenrir', 1.05, 0.78],
 };
 // {n} becomes ", Name" once we know it. Ordered by when she is likely to hear them, so early lines are ready first.
@@ -39,6 +40,14 @@ export const LINES = {
   done: ['jingle', 'You did it{n}! Look at the tree! It is so beautiful!'],
   gift: ['santa', 'I brought you a present{n}. Tap it, and see what is inside!'],
   bell: ['jingle', 'A golden bell! Listen to it ring when you blow the whistle!'],
+  gift2: ['santa', 'Ho ho ho! You are back{n}! I have another surprise for you. Tap it!'],
+  g_teddy: ['jingle', 'A teddy bear! He can sit on my roof, and look out for us!'],
+  g_star: ['jingle', 'A star lantern! Now we shine everywhere we go!'],
+  g_box: ['jingle', 'A music box! Listen! It has its own little tune.'],
+  g_globe: ['jingle', 'A snow globe! There is a tiny snowy village inside!'],
+  g_birds: ['jingle', 'A birdhouse! Blow the whistle, and the little bird will sing with us!'],
+  g_balloons: ['jingle', 'Balloons! One, two, three, four, five! So many colors!'],
+  g_hat: ['jingle', 'A Santa hat, just for me! How do I look{n}?'],
   yeti: ['yeti', 'Hello, little train! You found me! Shh, I am a secret yeti.'],
   missing: ['jingle', 'Some friends are still waiting in the snow. Follow the golden dots, and we will find them!'],
   talk: ['jingle', 'I am listening! Tell me what to do!'],
@@ -53,6 +62,46 @@ export const LINES = {
   soon: ['jingle', 'Hold on! We will fly as soon as we are out of here!'],
   landed: ['jingle', 'Back on the track! What a beautiful flight{n}!'],
   star: ['owl', 'Hoo! A shooting star! Quick, make a wish!'],
+  tunnel: ['jingle', 'Look! A tunnel, right under the great mountain! Shall we go in? You choose!'],
+  inside: ['jingle', 'Ooh! Look at all the ice and the lights!'],
+  arrive: ['jingle', 'This is the big station inside the mountain. Stop here, and you can drive another train!'],
+  swap_thai: ['jingle', 'That is my friend Mali, the train from Thailand! Do you want to drive her? Tap her picture!'],
+  bye: ['jingle', 'Have fun{n}! I will wait right here with a cup of cocoa.'],
+  greet: ['jingle', 'You came back{n}! I missed you. Where shall we go now?'],
+  passby: ['jingle', 'Look up! That is Mali, flying over the mountain!'],
+  over_thai: ['jingle', 'Look down there! That is Thailand! It is warm and sunny.'],
+  homeward: ['jingle', 'Time to fly home. I know the way!'],
+  // Mali's land. The part before _ is the train that speaks these.
+  mali_greet: ['mali', "Sah-waht-dee kah{n}! That means hello! I am Mali. Pull the lever up, and let's ride into the sunshine!"],
+  mali_friends: ['mali', 'Five friends are waiting in Thailand. Each one will teach us something!'],
+  mali_choose: ['mali', 'The track splits! Left, or right? You choose!'],
+  mali_sea: ['mali', 'Left goes to the market. Right goes over the sea! Which way{n}?'],
+  mali_slow: ['mali', 'I see a friend! Slow down, and stop at the platform.'],
+  mali_missed: ['mali', "Oops, a little too far. Let's back up!"],
+  mali_market: ['mali', 'This market is right on the rails! Blow the horn, and watch it fold away!'],
+  mali_temple: ['mali', 'See the golden temple? People go there to be quiet, and kind.'],
+  mali_water: ['mali', 'Now we are riding on the sea! It feels like floating!'],
+  mali_wave: ['mali', 'Elephants! Blow the horn, and they will answer!'],
+  elephant: ['elephant', 'Hello! I am Elephant. In Thai my name is chahng! My trunk has no bones at all, but I can pick up one tiny peanut. I brought my big drum!'],
+  gibbon: ['gibbon', 'Hoo hoo hoo! I am Gibbon! I have no tail, and every morning I sing with my family. I play the wooden bars!'],
+  buffalo: ['buffalo', 'Hello, my friend. I am Water Buffalo. Rice is a grass, and it loves wet feet, just like me! Here is my gong.'],
+  hornbill: ['hornbill', 'Good day! I am Hornbill. I eat fruit, and drop the seeds, so I plant new trees all over the forest! I play the flute.'],
+  cat: ['cat', 'Meow! I am a Siamese cat. Siam is the old name of Thailand! My little cymbals go ching, ching!'],
+  mali_more: ['mali', 'Listen{n}! Our band is growing!'],
+  mali_all: ['mali', "Everyone is here! Now let's go to the river station. Something beautiful will happen!"],
+  mali_village: ['mali', 'There is the river station! Slow down, and stop.'],
+  mali_missing: ['mali', 'Some friends are still waiting. Follow the golden dots!'],
+  mali_done: ['mali', 'Look{n}! Lanterns! People make a wish, and let them fly up into the sky. Make a wish too!'],
+  mali_arrive: ['mali', 'This is the mountain station. Stop here if you want to drive Jingle!'],
+  mali_swap_snow: ['mali', 'Do you want to drive Jingle again? Tap the picture!'],
+  mali_bye: ['mali', 'Kop koon kah! That means thank you! See you soon{n}!'],
+  mali_passby: ['mali', 'Look up! There goes Jingle, flying home!'],
+  mali_over_snow: ['mali', 'Brr! Look at all that snow! That is where Jingle lives!'],
+  mali_homeward: ['mali', 'Time to fly home. Hold on!'],
+  mali_fly: ['mali', 'Up we go! Look where you want to fly!'],
+  mali_soon: ['mali', 'We will fly as soon as we are out in the sunshine!'],
+  mali_landed: ['mali', 'Back on the rails! That was so much fun{n}!'],
+  mali_rolling: ['mali', 'Oh oh! We are rolling backwards! Push the lever up!'],
   isit: ['jingle', '{N}!'],
   again: ['jingle', 'Oops, sorry! Tell me your name one more time.'],
   head: ['jingle', 'Now you can drive with your head! Lean in to go, and tilt to choose the track.'],
@@ -62,7 +111,9 @@ const clips = new Map(), keys = new Map(); let db, worker, idle, report = () => 
 const text = id => LINES[id][1].replace('{n}', name && ', ' + name).replace('{N}', name);
 const key = id => JSON.stringify([text(id), ...CAST[LINES[id][0]].slice(0, 2), 'q8']);
 const req = r => new Promise((ok, no) => { r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
-const usable = id => id !== 'isit'; // the read-back is made on the spot and never stored
+// Lines of a faraway land are made only when she is about to go there
+const GROUPS = { mali: ['elephant', 'gibbon', 'buffalo', 'hornbill', 'cat'] }, group = id => Object.keys(GROUPS).find(g => id.startsWith(g + '_') || GROUPS[g].includes(id)), wanted = new Set();
+const usable = id => id !== 'isit' && (!group(id) || wanted.has(group(id))); // the read-back is made on the spot and never stored
 const DIALOG = new Set(['ask', 'tapmic', 'listening', 'think', 'lovely', 'isee', 'right', 'yesno', 'unheard', 'unclear', 'learning', 'typeit', 'isit', 'again', 'askface', 'askvoice']);
 
 function engine() {
@@ -99,8 +150,10 @@ export async function loadVoices(who, onProgress) {
   try { const o = indexedDB.open('jingle-voices', 1); o.onupgradeneeded = () => o.result.createObjectStore('clips'); db = await req(o); } catch { db = null; }
   await prepare(Object.keys(LINES).filter(usable)); progress();
 }
+/** Get another land's voices ready. */
+export async function voicesFor(g) { if (!GROUPS[g] || wanted.has(g)) return; wanted.add(g); await prepare(Object.keys(LINES).filter(id => group(id) === g)); progress(); }
 /** Learn a name. Only the read-back is made until it is confirmed. */
-export async function setName(who, confirmed) { name = who; await prepare(confirmed ? Object.keys(LINES).filter(id => LINES[id][1].includes('{n}')) : ['isit'], true); progress(); }
+export async function setName(who, confirmed) { name = who; await prepare(confirmed ? Object.keys(LINES).filter(id => usable(id) && LINES[id][1].includes('{n}')) : ['isit'], true); progress(); }
 /** Keep the voice model loaded and free for her name while the name screen is open. */
 export function nameTime(on) { if (on || worker) { clearTimeout(idle); engine().postMessage({ hold: on }); if (!on) progress(); } }
 export async function whenReady(id, ms = 45000) { const t = performance.now(); while (!clips.has(id) && performance.now() - t < ms && worker) await new Promise(r => setTimeout(r, 120)); return clips.has(id); }
@@ -109,7 +162,7 @@ export const forget = async who => { if (!db || !who) return; const s = db.trans
 export const hasLine = id => clips.has(id);
 /** Say a line after whatever is being said; `now` interrupts instead. */
 export function say(id, { now = false } = {}) {
-  if (now) { token++; current?.stop(); }
+  id = say.as(id); if (now) { token++; current?.stop(); }
   const mine = token, asked = performance.now();
   return (queue = queue.then(async () => {
     const c = clips.get(id); if (!c || mine !== token || say.muted || !say.fits(id, (performance.now() - asked) / 1000)) return false;
@@ -119,4 +172,6 @@ export function say(id, { now = false } = {}) {
 }
 /** Asked right before a line is spoken: does it still fit the moment? */
 say.fits = () => true;
+/** The train she drives may have its own words for a line. */
+say.as = id => id;
 say.stop = () => { token++; current?.stop(); };

@@ -26,6 +26,15 @@ The carols in `src/songs.js` are traditional and arranged for this game.
 Camera and microphone data are never uploaded or stored. Her name, progress and voice clips stay in the browser.
 See CONCEPT.md for the plan.
 
+## Lands
+
+- **Changing trains:** drive into the tunnel (left at the first split after the forest), stop at the platform in the mountain station and tap the picture of the other train, or say "change". The engineer walks across the bridge.
+- **Where the game starts:** from 15 December to 7 January with Jingle in the snow; otherwise where she left off, and new players at the mountain station. Add `?date=2026-07-01` to the address to try another day.
+- **Mali's Thailand:** five animals who each teach something, a market that folds away when the train comes, a line across the sea, and a lantern evening.
+- **Santa's presents:** every visit after a good ride brings another surprise, without repeats until she has them all.
+- **Touch:** tap the left or right half of the screen to pick a track. In the air, hold a finger where the train should go.
+- **Testing:** `tools/robot.js` drives the train by itself from the browser console.
+
 ## Flying, hills and views
 
 - **Fly:** say "fly", press F or tap the wing button. The train flies for about a minute and glides back onto the track. Turn or tilt your head, use the arrow keys or drag to steer. Lean in or push the lever to fly faster, lean back to fly slower; it never stops in the air. Say "land" or tap again to come down early.
