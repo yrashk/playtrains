@@ -9,15 +9,32 @@ const everyday = (who, more) => {
   return Object.fromEntries(Object.entries(base).map(([k, t]) => [who + '_' + k, [who, t]]));
 };
 export const FAR_CAST = { // [voice, speed, pitch]
-  long: ['am_puck', 1.0, 1.08], sonia: ['af_bella', 0.96, 1.1], stork: ['bm_fable', 0.94, 1.04], hedgehog: ['am_puck', 0.98, 1.28], foxcub: ['af_sky', 1.0, 1.22], squirrel: ['bf_lily', 1.12, 1.22], bee: ['af_nicole', 1.05, 1.32], sunny: ['af_heart', 1.02, 1.04], sealion: ['am_michael', 0.95, 1.04], pelican: ['bm_lewis', 0.94, 1.0], roadrunner: ['am_puck', 1.12, 1.2], grizzly: ['am_onyx', 0.94, 0.96], hummingbird: ['af_nicole', 1.12, 1.26], cedar: ['bf_emma', 0.94, 1.02], blackbear: ['am_fenrir', 0.95, 0.9], otter: ['af_sky', 0.95, 1.2], orca: ['af_bella', 0.86, 0.96], raccoon: ['am_puck', 1.0, 1.24], eagle: ['bm_george', 0.92, 1.06], panda: ['am_fenrir', 0.9, 1.0], monkey: ['af_sky', 1.0, 1.22], crane: ['bf_emma', 0.88, 1.08], tiger: ['bm_george', 0.95, 0.88], dragon: ['am_puck', 0.92, 1.32],
+  long: ['am_puck', 1.0, 1.08], fjell: ['bm_george', 0.98, 1.0], puffin: ['bf_isabella', 1.05, 1.24], moose: ['am_onyx', 0.9, 0.9], lynx: ['bf_emma', 0.98, 1.14], seal: ['af_sky', 0.96, 1.16], troll: ['am_fenrir', 0.94, 1.1], sonia: ['af_bella', 0.96, 1.1], stork: ['bm_fable', 0.94, 1.04], hedgehog: ['am_puck', 0.98, 1.28], foxcub: ['af_sky', 1.0, 1.22], squirrel: ['bf_lily', 1.12, 1.22], bee: ['af_nicole', 1.05, 1.32], sunny: ['af_heart', 1.02, 1.04], sealion: ['am_michael', 0.95, 1.04], pelican: ['bm_lewis', 0.94, 1.0], roadrunner: ['am_puck', 1.12, 1.2], grizzly: ['am_onyx', 0.94, 0.96], hummingbird: ['af_nicole', 1.12, 1.26], cedar: ['bf_emma', 0.94, 1.02], blackbear: ['am_fenrir', 0.95, 0.9], otter: ['af_sky', 0.95, 1.2], orca: ['af_bella', 0.86, 0.96], raccoon: ['am_puck', 1.0, 1.24], eagle: ['bm_george', 0.92, 1.06], panda: ['am_fenrir', 0.9, 1.0], monkey: ['af_sky', 1.0, 1.22], crane: ['bf_emma', 0.88, 1.08], tiger: ['bm_george', 0.95, 0.88], dragon: ['am_puck', 0.92, 1.32],
 };
-export const FAR_GROUPS = { sonia: ['stork', 'hedgehog', 'foxcub', 'squirrel', 'bee'], sunny: ['sealion', 'pelican', 'roadrunner', 'grizzly', 'hummingbird'], cedar: ['blackbear', 'otter', 'orca', 'raccoon', 'eagle'], long: ['panda', 'monkey', 'crane', 'tiger', 'dragon'] };
+export const FAR_GROUPS = { fjell: ['puffin', 'moose', 'lynx', 'seal', 'troll'], sonia: ['stork', 'hedgehog', 'foxcub', 'squirrel', 'bee'], sunny: ['sealion', 'pelican', 'roadrunner', 'grizzly', 'hummingbird'], cedar: ['blackbear', 'otter', 'orca', 'raccoon', 'eagle'], long: ['panda', 'monkey', 'crane', 'tiger', 'dragon'] };
 export const FAR_LINES = {
+  ...everyday('fjell', {
+    greet: 'Hei hei{n}! I am Fjell, the mountain train, from Norway! Get ready. We are going under the sea!',
+    back: 'Left goes to the harbor. Right goes under the sea again!', wallway: 'Left goes past the little farms. Right climbs up to the ice, and the troll! Which way{n}?',
+    all: 'Everybody is on board! To Fjord Station! The sky has a surprise for us.', done: 'Look up{n}! The northern lights are dancing over the fjord! Takk! That means thank you!',
+    bye: 'Bye bye{n}! Takk for the ride!', swap_ukraine: 'There is Sonia! Do you want to go back to the sunflowers? Tap the picture!', over_ukraine: 'Look down! I can see the sunflowers of Ukraine!',
+    first: 'Can you say hei? It means hello! And takk means thank you!', under: 'We are under the sea! Look at all the fish! Look up, there is a whale!',
+    dive: 'See the little black and white birds? Those are puffins! They fly in the air, and they fly under water too!', fjord: 'This deep water between the mountains is called a fjord. Look at the waterfalls!',
+    sun: 'Here in the north, the summer sun does not go to bed! It shines all night long. Can you imagine that?',
+    ice: 'That is a glacier, a slow, slow river of ice! Long ago, giant ice like this pushed the rocks away, and made the fjords.',
+    night: 'Shh! It is getting dark. Look at that big rock. Is it a rock? Or is it a troll?',
+  }),
+  puffin: ['puffin', 'Hei! I am Puffin! I can carry ten little fish in my beak, all at once! I sing the high part!'],
+  moose: ['moose', 'Hello down there. I am Moose. I am taller than a door, and I can swim very well!'],
+  lynx: ['lynx', 'Hei. I am Lynx. My paws are big and furry, like snow shoes. So I walk on top of the snow!'],
+  seal: ['seal', 'Hello! I am Seal! I can hold my breath for a very long time. Can you hold yours? One, two, three!'],
+  troll: ['troll', 'Boo! Hee hee! I am a small troll. Do not be scared! I only like the dark, and pancakes. May I ride with you?'],
   ...everyday('sonia', {
     greet: 'Pryvit{n}! That means hello! I am Sonia, the sunflower train. Welcome to Ukraine!',
     back: 'Left goes to the fountains. Right goes to the big glass station!', wallway: 'Left goes to the sunflowers. Right goes to the old town, and the golden domes! Which way{n}?',
     all: 'Everybody is on board! To Sunflower Station! I have a surprise for you.', done: 'Look at the sunflowers{n}! They are glowing, just for you! Dyakuyu! That means thank you!',
     bye: 'Bye bye{n}! Come and see me again soon!', swap_canada: 'Cedar is waiting for you, beside the glass station! Do you want to ride the northern lights back to the forest? Tap the picture!', over_canada: 'Look down! There is the big green forest!',
+    north: 'Left goes home along the river. Right goes north, to the mountains of Norway!', swap_norway: 'That red train is Fjell, from Norway! Do you want to ride under the sea, in a glass tunnel? Tap the picture!', over_norway: 'Look down! That is Norway, with waterfalls and deep blue water!',
     first: 'Can you say pryvit? Pree vit! That is how we say hello in Ukraine!',
     kids: 'Do you see the little train by the fountain? Children drive it, all by themselves! In Kharkiv there is a real railway that kids help to run. They are engineers, just like you!',
     pysanka: 'What beautiful eggs! We call one egg a pysanka. You draw on it with wax, then you dip it in color, again and again!',
