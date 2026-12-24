@@ -14,7 +14,7 @@ const F = m => 440 * 2 ** ((m - 69) / 12);
 
 export function initAudio() {
   if (ctx) { ctx.resume(); return; }
-  soundMode(false);
+  soundMode();
   ctx = new (window.AudioContext || window.webkitAudioContext)();
   const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -10; lim.ratio.value = 6; lim.connect(ctx.destination);
   master = ctx.createGain(); master.connect(lim); meter = ctx.createAnalyser(); meter.fftSize = 1024; master.connect(meter);
@@ -156,7 +156,9 @@ export const sfx = {
 
 /** Play a spoken clip; music dips underneath so words stay clear. */
 /** iPhones and iPads: a game that plays sound, also when the little switch on the side says silent; other rules while the microphone listens. */
-export function soundMode(mic) { try { if (navigator.audioSession) navigator.audioSession.type = mic ? 'play-and-record' : 'playback'; } catch {} }
+let mics = 0; const soundMode = () => { try { if (navigator.audioSession) navigator.audioSession.type = mics ? 'play-and-record' : 'playback'; } catch {} };
+/** Call before opening the microphone; call what it returns when done. The last one to finish switches back. */
+export function useMic() { let on = true; mics++; soundMode(); return () => { if (!on) return; on = false; mics--; soundMode(); }; }
 /** A recorded sentence, unpacked right before it is spoken. */
 export async function decodeVoice(bytes) { const b = await new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, 24000).decodeAudioData(bytes.slice(0)); return { pcm: b.getChannelData(0), rate: b.sampleRate }; }
 export function playVoice(pcm, rate, pitch) {

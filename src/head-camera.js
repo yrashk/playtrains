@@ -1,6 +1,7 @@
 // Camera lifecycle, shared with another project of ours: one frame in
 // flight, worker first with an on-page fallback, a watchdog, and the camera is
 // released whenever the page is hidden or head control is turned off.
+import { helper } from './helper.js';
 import { HeadLook } from './head-pose.js';
 
 export function headCamera(onStatus) {
@@ -42,7 +43,7 @@ export function headCamera(onStatus) {
         } catch { if (local) fail(); else void onPage(); }
       }
       if (!window.OffscreenCanvas || !window.createImageBitmap) return void onPage();
-      const w = (worker = new Worker(new URL('./head-worker.js', import.meta.url)));
+      const w = (worker = helper('head-worker'));
       w.onerror = () => { if (worker === w) void onPage(); };
       w.onmessage = ({ data }) => {
         if (id !== session || worker !== w) return;

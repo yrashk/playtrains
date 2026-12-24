@@ -11,7 +11,7 @@ Start the game from this folder, then open http://localhost:8765
 Controls: lever or ↑/↓ for speed, picture cards or ←/→ for the track, space to whistle, C to change view, drag to look around.
 The eye button switches between following, on top, in the cabin and from the sky. The map and the round picture always point to the next stop. Tap the map (or say "map") to see the whole world: every country with its rails, the friends found there and where the train is now. Tap a country to look closer.
 Head control (face button): turn or nod to look, keep turning to look all the way round, tilt to choose a track, lean in or back for speed, raise eyebrows to whistle. With it on, a still palm stops the train and waving blows the whistle.
-Voice control (microphone button): "go", "stop", "faster", "slower", "back", "left", "right", "mountain", "whistle", "poof poof", "change the tune", "start over".
+Voice control (microphone button): "go", "stop", "faster", "slower", "back", "left", "right", "mountain", "tunnel", "reindeer", "map", "whistle", "poof poof", "change the tune", "start over".
 Mountain line: go right at the pond, then right again. Stop at the summit for the bunny, and catch all 12 stars.
 Bin button: erase the name, friends and everything else, after a question.
 

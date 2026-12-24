@@ -1,4 +1,5 @@
-import { loudness } from './audio.js';
+import { helper } from './helper.js';
+import { loudness, useMic } from './audio.js';
 import { SelfEar } from './self-hearing.js';
 // "What's your name?" The recording is transcribed on this device and dropped.
 /** Pick the name out of "Hi Jingle, my name is Mia!" */
@@ -24,7 +25,7 @@ export function findAnswer(text) {
 let loaded = false, worker, waiting, onLoad = () => {};
 function ear() {
   if (worker) return worker;
-  worker = new Worker(new URL('./ear-worker.js', import.meta.url), { type: 'module' });
+  worker = helper('ear-worker', { type: 'module' });
   const fail = e => { console.warn('Speech recognition unavailable:', e); worker?.terminate(); worker = null; loaded = false; onLoad(null); waiting?.reject(new Error(e)); waiting = null; };
   worker.onerror = e => fail(e.message);
   worker.onmessage = ({ data }) => { if (data.error) fail(data.error); else if (data.text !== undefined) { waiting?.resolve(data.text); waiting = null; } else { if (data.ready) loaded = true; onLoad(data.ready ? 1 : data.progress); } };
@@ -38,8 +39,8 @@ export function closeEar() { loaded = false; worker?.terminate(); worker = null;
 /** Record until she has spoken and gone quiet. Resolves null when nothing was said. */
 export async function listen(onLevel, signal, pause = 700) {
   const ear = new SelfEar(0.04); let steps = 0;
-  soundMode(true); const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
-  const ctx = new (window.AudioContext || window.webkitAudioContext)(), stop = () => { stream.getTracks().forEach(t => t.stop()); soundMode(false); void ctx.close(); };
+  const letGo = useMic(), stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }).catch(e => { letGo(); throw e; });
+  const ctx = new (window.AudioContext || window.webkitAudioContext)(), stop = () => { stream.getTracks().forEach(t => t.stop()); letGo(); void ctx.close(); };
   try {
     if (signal.aborted) return null;
     const an = ctx.createAnalyser(); an.fftSize = 1024; ctx.createMediaStreamSource(stream).connect(an);

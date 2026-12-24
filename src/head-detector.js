@@ -5,7 +5,7 @@ const MODEL = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/f
 
 export async function createDetector(canvas) {
   const { FaceLandmarker, FilesetResolver } = await import(CDN + '/vision_bundle.mjs');
-  const { pose } = await import('./head-pose.js');
+  const { pose } = await import('./head-pose.js' + (self.document ? '' : location.search));
   const tracker = await FaceLandmarker.createFromOptions(await FilesetResolver.forVisionTasks(CDN + '/wasm'), {
     baseOptions: { modelAssetPath: MODEL, delegate: 'CPU' }, canvas, runningMode: 'VIDEO', numFaces: 1,
     outputFaceBlendshapes: true, outputFacialTransformationMatrixes: true,

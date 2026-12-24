@@ -152,7 +152,7 @@ B0.next = B2.next = () => C; D0.next = D2.next = () => A0; A0.next = () => pick(
 B0.prev = () => B0.came ?? A; B1.prev = () => B1.came ?? A; B1b.prev = E.prev = () => B1; D0.prev = D1.prev = () => C; B2.prev = M.prev = () => B1b; D2.prev = () => D2.came ?? (switches[2].state ? M : D1);
 C.prev = () => C.came ?? (switches[0].state ? B2 : B0); A0.prev = () => A0.came ?? (switches[1].state ? D2 : D0); A.prev = T.prev = () => A0; K1.prev = () => K4; K5.prev = () => K5.came ?? K4; K0.prev = () => K0.came ?? (switches[5].state ? K1 : K5); K2.prev = () => K0; K3.prev = () => K3a; K3b.prev = K7.prev = () => K3; K4.prev = () => K4.came ?? (switches[4].state ? K3b : K2);
 
-for (const s of [A0, K0, K4, C]) s.short = true; // the next choice waits a little after these begin
+for (const s of [A0, K0, K4, C, B1]) s.short = true; // the next choice waits a little after these begin
 /**
  * A far land is a ring like Thailand's: X comes in from the neighbour past the shared platform, 0 and 4 are shared,
  * 2 and 3 are the two ways round, 5 closes the ring. A lane may fork towards one more land.

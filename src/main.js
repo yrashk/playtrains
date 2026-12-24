@@ -275,9 +275,11 @@ let toldT; function told_you(icon) { const e = $('#said'); e.textContent = icon;
 const COMMANDS = {
   reset: ['🧹', askErase], stop: ['✋', () => setLever(0)], go: ['⬆️', () => setLever(Math.max(2, lever))], back: ['⬇️', () => setLever(-1)], faster: ['🚀', () => setLever(lever < 0 ? 1 : lever + 1)], slower: ['🐢', () => setLever(lever > 0 ? lever - 1 : 0)],
   follow: ['👁️', () => setView(0)], roof: ['🔝', () => setView(1)], cabin: ['🏠', () => setView(2)], above: ['☁️', () => setView(3)],
-  world: ['🗺️', () => wmap.toggle()], fly: ['🪽', () => fly()], land: ['🛬', () => comeDown()], change: ['🔁', () => change()], tunnel: ['🚇', () => crossing(['thai', 'snow'], 0)], mountain: ['⛰️', () => { setSwitch(switches[0], 1); setSwitch(switches[2], 1); }], left: ['👈', () => choose(0)], right: ['👉', () => choose(1)], tune: ['🎵', () => audio.nextSong()], whistle: ['🎺', () => { whistle(true); setTimeout(() => whistle(false), 900); }],
+  world: ['🗺️', () => wmap.toggle()], fly: ['🪽', () => fly()], land: ['🛬', () => comeDown()], change: ['🔁', () => change()], tunnel: ['🚇', () => crossing(['thai', 'snow'], 0)], mountain: ['⛰️', () => { setSwitch(switches[0], 1); setSwitch(switches[8], 0); setSwitch(switches[2], 1); }], reindeer: ['🦌', toReindeer], left: ['👈', () => choose(0)], right: ['👉', () => choose(1)], tune: ['🎵', () => audio.nextSong()], whistle: ['🎺', () => { whistle(true); setTimeout(() => whistle(false), 900); }],
   puff: ['💨', () => { for (let i = 0; i < 9; i++) setTimeout(() => { sfx.chuff(0.9); puff(train.loco.group.localToWorld(train.loco.chimney.clone()), V(Math.random() * 2 - 1, 4.5 + Math.random() * 2, Math.random() * 2 - 1), 2.4, 2.6); }, (i % 3) * 90 + Math.floor(i / 3) * 420); }],
 };
+/** To the reindeer, who fly between Christmas and Norway. From elsewhere: the way that leads towards them. */
+function toReindeer() { for (const to of ['norway', 'snow']) { const sw = switches.find(q => (q.land ?? 'snow') === land.id && q.cross === to); if (!sw) continue; if (land === lands.snow) setSwitch(switches[0], 1); return setSwitch(sw, sw.out); } }
 /** Set the way to a neighbour land. */
 function crossing(to) { const sw = switches.find(q => (q.land ?? 'snow') === land.id && to.includes(q.cross)) ?? switches.find(q => (q.land ?? 'snow') === land.id && q.cross); if (sw) setSwitch(sw, sw.out); }
 const command = c => { if (!playing || eraseBox.open) return; told_you(COMMANDS[c][0]); look.yield(); COMMANDS[c][1](); };
@@ -574,10 +576,12 @@ function rolling(dt) {
   train.speed = Math.max(-19, train.speed - (slope * 11 - 0.35) * dt); if (train.speed >= 0) { train.speed = 0; roll.on = false; roll.rest = 0; }
   return true;
 }
+/** Two forks follow each other closely before the pond: roll gently there, so there is time to choose. */
+function forkAhead() { if (land !== lands.snow) return 99; const e = path.locate(path.d), left = e.seg.length - (path.d - e.start); return e.seg === segs.B1 && left > 3 || (e.seg === segs.A && left < 14 && switches[0].state === 1) ? 4.2 : 99; }
 /** Speed the lever asks for, with hills added. The loop never lets go halfway. */
 function targetSpeed() {
   const s = onMountain(), dir = Math.sign(SPEEDS[lever]) || 1, down = -slopeHere() * dir, hill = SPEEDS[lever] * (down > 0 ? Math.min(2.1, 1 + down * 2.4) : Math.max(0.65, 1 + down * 1.25));
-  if (s === null) return hill; const l = wild.seg.loop, in_ = s > l[0] - 6 && s < l[1] + 34;
+  if (s === null) return dir > 0 ? Math.min(hill, forkAhead()) : hill; const l = wild.seg.loop, in_ = s > l[0] - 6 && s < l[1] + 34;
   const v = hill; return in_ && Math.abs(v) < 12 ? 12 * (lever < 0 || (lever === 0 && train.speed < 0) ? -1 : 1) : v;
 }
 function finale() {

@@ -54,7 +54,7 @@ export class Ferry {
   set(end) { this.k = end; this.pose(end); if (!end) this.home = this.ship.matrix.clone().invert(); this.under = false; }
   /** Where the train on board is, or null while the ship lies at its own rails. */
   get carry() { return this.k === 0 && !this.under ? null : this.a.multiplyMatrices(this.ship.matrix, this.home); }
-  sail(s, dir) { const q = Math.min(1, s / this.seconds), k = ease(dir > 0 ? q : 1 - q); this.under = q < 1; this.k = k; this.pose(k, smooth(0, 0.1, q) * smooth(1, 0.9, q), s); return q; }
+  sail(s, dir) { const q = Math.min(1, s / this.seconds), k = ease(dir > 0 ? q : 1 - q); this.q = q; this.under = q < 1; this.k = k; this.pose(k, smooth(0, 0.1, q) * smooth(1, 0.9, q), s); return q; }
   camera(eye, aim, s, tall) { const a = this.yaw + 2.35 + Math.sin(s * 0.09) * 0.85, d = 34 * Math.min(1.7, tall); aim.copy(this.at); aim.y += 3.5; eye.set(this.at.x + Math.sin(a) * d, 13 + 4 * Math.sin(s * 0.13), this.at.z + Math.cos(a) * d); return 1.5; }
   near(p) { return Math.hypot(p.x - this.at.x, p.z - this.at.z) < 260 || (p.z > 40 && p.z < 460 && p.x < -150); }
   /** Dolphins answer a tap or the whistle. */

@@ -1,6 +1,7 @@
 // Spoken lines, recorded once with Kokoro-82M (Apache-2.0) and shipped in voices/ (see tools/record-voices.js).
 // On a computer the same model also runs in a worker, to put her name into the sentences; those clips stay in IndexedDB.
 import { playVoice, decodeVoice } from './audio.js';
+import { helper } from './helper.js';
 import { FAR_LINES, FAR_CAST, FAR_GROUPS } from './far-lines.js';
 
 const CAST = { ...FAR_CAST, // [Kokoro voice, speaking speed, playback pitch]
@@ -138,7 +139,7 @@ const DIALOG = new Set(['ask', 'tapmic', 'listening', 'think', 'lovely', 'isee',
 
 function engine() {
   if (worker) return worker;
-  worker = new Worker(new URL('./voice-worker.js', import.meta.url), { type: 'module' });
+  worker = helper('voice-worker', { type: 'module' });
   const fail = e => { console.warn('Voices unavailable:', e); worker?.terminate(); worker = null; };
   worker.onerror = e => fail(e.message);
   worker.onmessage = ({ data }) => {
@@ -156,11 +157,11 @@ function progress() { // the model's memory is given back once her name is in ev
 }
 // Computers also say her name. Phones and tablets are too small for the voice model, so there the sentences go without it.
 const ua = navigator.userAgent, strong = !/iPhone|iPad|iPod|Android|Mobile/i.test(ua) && !(/Mac/.test(ua) && navigator.maxTouchPoints > 1);
-const packed = new Map(), packs = new Map(); let index = {}, settled = false, listed; const list = new Promise(r => (listed = r)); // which recordings there are
+const packed = new Map(), packs = new Map(); let index = null, settled = false, listed; const list = new Promise(r => (listed = r)); // which recordings there are
 /** Fetch the recorded sentences of one land: one file for all of them. */
 function pack(p) {
   if (!packs.has(p)) packs.set(p, (async () => {
-    await list;
+    await list; if (!index) throw new Error('no list of voices');
     const ids = Object.keys(LINES).filter(id => (group(id) ?? 'jingle') === p && index[file(id)]), at = index['pack:' + p]; if (!ids.length) return;
     const r = await fetch(new URL(`../voices/${p}.bin?v=${at}`, import.meta.url)); if (!r.ok) throw new Error('voices ' + r.status); const all = await r.arrayBuffer();
     for (const id of ids) { const [a, n] = index[file(id)], c = { bytes: all.slice(a, a + n) }; packed.set(id, c); if (!clips.has(id)) clips.set(id, c); }
@@ -179,14 +180,25 @@ async function prepare(ids, first) {
   if (todo.length) { clearTimeout(idle); engine().postMessage({ lines: todo, first }); }
 }
 const fill = () => prepare(Object.keys(LINES).filter(id => named(id) || missing(id)));
+/** Fetch the recordings that are still owed. A lost connection: try again, a little later each time. */
+const owed = new Set(['jingle']); let again, pause = 3000;
+async function collect() {
+  clearTimeout(again);
+  try {
+    if (!index) { const r = await fetch(new URL('../' + (document.documentElement.dataset.voices ?? 'voices/index.json'), import.meta.url), { cache: 'no-cache' }); if (!r.ok) throw new Error('voices ' + r.status); index = await r.json(); }
+    listed(); for (const p of [...owed]) { await pack(p); owed.delete(p); } pause = 3000; return true;
+  } catch (e) { console.warn('Recorded voices are missing:', e); clearTimeout(again); again = setTimeout(collectLate, pause); pause = Math.min(60000, pause * 2); return false; } finally { listed(); }
+}
+async function collectLate() { if (await collect()) { report('ready', 1); await fill(); progress(); } }
+addEventListener('online', () => { if (settled && owed.size) void collectLate(); });
 export async function loadVoices(who, onProgress) {
   name = who; report = onProgress; report('loading', 0.2);
   try { const o = indexedDB.open('jingle-voices', 1); o.onupgradeneeded = () => o.result.createObjectStore('clips'); db = await req(o); } catch { db = null; }
-  try { index = await (await fetch(new URL('../' + (document.documentElement.dataset.voices ?? 'voices/index.json'), import.meta.url), { cache: 'no-cache' })).json(); listed(); report('loading', 0.5); await pack('jingle'); report('ready', 1); } catch (e) { console.warn('No recorded voices:', e); report('failed', 0); listed(); }
+  await collect() ? report('ready', 1) : report('failed', 0);
   settled = true; await fill(); progress();
 }
 /** Get another land's voices ready. */
-export async function voicesFor(g) { if (!GROUPS[g] || wanted.has(g)) return; wanted.add(g); try { await pack(g); } catch { wanted.delete(g); return; } await prepare(Object.keys(LINES).filter(id => group(id) === g && (named(id) || missing(id)))); progress(); }
+export async function voicesFor(g) { if (!GROUPS[g] || wanted.has(g)) return; wanted.add(g); try { await pack(g); } catch { owed.add(g); clearTimeout(again); again = setTimeout(collectLate, pause); return; } await prepare(Object.keys(LINES).filter(id => group(id) === g && (named(id) || missing(id)))); progress(); }
 /** Learn a name. Only the read-back is made until it is confirmed. */
 export async function setName(who, confirmed) { name = who; await prepare(confirmed ? Object.keys(LINES).filter(id => usable(id) && LINES[id][1].includes('{n}') && (name || keys.has(id))) : ['isit'], true); progress(); }
 /** Keep the voice model loaded and free for her name while the name screen is open. */
@@ -203,10 +215,11 @@ export function say(id, { now = false } = {}) {
   waiting.add(id); return (queue = queue.then(async () => {
     waiting.delete(id);
     const c = clips.get(id); if (!c || mine !== token || say.muted || !say.fits(id, (performance.now() - asked) / 1000)) return false;
-    const { pcm, rate } = c.bytes ? await decodeVoice(c.bytes) : c; if (mine !== token) return false;
+    let clip = c; if (c.bytes) try { clip = await decodeVoice(c.bytes); } catch (e) { console.warn('Unreadable voice:', id, e); if ((c.bad = (c.bad ?? 0) + 1) > 2) { packed.delete(id); clips.delete(id); } return false; } // the others keep talking
+    const { pcm, rate } = clip; if (mine !== token) return false;
     current = playVoice(pcm, rate, CAST[LINES[id][0]][2]); say.speaker = LINES[id][0]; say.line = LINES[id][1];
     await current.done; current = null; say.speaker = null; say.line = ''; return true;
-  }));
+  }).catch(e => { console.warn('Voice:', e); current = null; say.speaker = null; say.line = ''; return false; }));
 }
 /** Asked right before a line is spoken: does it still fit the moment? */
 say.fits = () => true;

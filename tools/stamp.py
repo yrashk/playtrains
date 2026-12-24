@@ -6,9 +6,11 @@ v = lambda p: p + '?v=' + hashlib.sha256(open(p, 'rb').read()).hexdigest()[:8]
 s = open('index.html').read()
 imports = json.loads(re.search(r'<script type="importmap">(.*?)</script>', s, re.S)[1])['imports']
 imports = {k: u for k, u in imports.items() if not k.startswith('./')} | {'./src/' + f: './' + v('src/' + f) for f in sorted(os.listdir('src')) if f.endswith('.js') and not f.endswith('-worker.js')}
+HELPERS = [f for f in sorted(os.listdir('src')) if re.search(r'-(worker|detector|pose)\.js$', f)] # the import map does not reach into workers
+helpers = '?v=' + hashlib.sha256(b''.join(open('src/' + f, 'rb').read() for f in HELPERS)).hexdigest()[:8]
 rows = ',\n'.join(f'  {json.dumps(k)}: {json.dumps(u)}' for k, u in imports.items())
 for pattern, new in [(r'<script type="importmap">.*?</script>', '<script type="importmap">{ "imports": {\n' + rows + '\n} }</script>'),
                      (r'href="style\.css[^"]*"', f'href="{v("style.css")}"'), (r"s\.src = 'src/main\.js[^']*'", f"s.src = '{v('src/main.js')}'"),
-                     (r'<html[^>]*>', f'<html lang="en" data-voices="{v("voices/index.json")}">')]:
+                     (r'<html[^>]*>', f'<html lang="en" data-voices="{v("voices/index.json")}" data-helpers="{helpers}">')]:
     s, n = re.subn(pattern, lambda _: new, s, flags=re.S); assert n == 1, pattern
 open('index.html', 'w').write(s)
