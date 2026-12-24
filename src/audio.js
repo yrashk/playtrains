@@ -8,7 +8,7 @@ let wet, place = 'snow';
 const PART = { hornbill: 'owl', elephant: 'bear', gibbon: 'fox', buffalo: 'penguin', cat: 'reindeer', panda: 'bear', monkey: 'fox', crane: 'owl', tiger: 'penguin', dragon: 'reindeer',
   otter: 'reindeer', blackbear: 'bear', orca: 'owl', raccoon: 'fox', eagle: 'penguin', sealion: 'penguin', pelican: 'owl', roadrunner: 'reindeer', grizzly: 'bear', hummingbird: 'fox',
   stork: 'owl', hedgehog: 'reindeer', foxcub: 'fox', squirrel: 'bear', bee: 'penguin', puffin: 'penguin', moose: 'bear', lynx: 'reindeer', seal: 'owl', troll: 'fox' }, plays_ = p => layers.has(p) || [...layers].some(n => PART[n] === p);
-let ctx, master, music, fx, voice, rev, noiseBuf;
+let ctx, lim, master, music, fx, voice, rev, noiseBuf;
 export const layers = new Set();
 const F = m => 440 * 2 ** ((m - 69) / 12);
 
@@ -16,7 +16,7 @@ export function initAudio() {
   if (ctx) { ctx.resume(); return; }
   soundMode();
   ctx = new (window.AudioContext || window.webkitAudioContext)();
-  const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -10; lim.ratio.value = 6; lim.connect(ctx.destination);
+  lim = ctx.createDynamicsCompressor(); lim.threshold.value = -10; lim.ratio.value = 6; lim.connect(ctx.destination);
   master = ctx.createGain(); master.connect(lim); meter = ctx.createAnalyser(); meter.fftSize = 1024; master.connect(meter);
   rev = ctx.createConvolver(); const n = ctx.sampleRate * 1.8, ib = ctx.createBuffer(2, n, ctx.sampleRate);
   for (let c = 0; c < 2; c++) { const d = ib.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 3; }
@@ -26,6 +26,8 @@ export function initAudio() {
   noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   next = ctx.currentTime + 0.3; setInterval(schedule, 60);
 }
+/** For the microphone: the sound engine, and the very last sound before the loudspeaker. */
+export const engine = () => ({ ctx, out: lim });
 export const setMuted = m => master && master.gain.setTargetAtTime(m ? 0 : 1, ctx.currentTime, 0.05);
 export const suspend = s => ctx && (s ? ctx.suspend() : ctx.resume());
 

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-voices="voices/index.json?v=64c07c64" data-helpers="?v=ee12d00c">
+<html lang="en" data-voices="voices/index.json?v=64c07c64" data-helpers="?v=f6533104">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
@@ -11,11 +11,12 @@
   "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/",
   "./src/animals.js": "./src/animals.js?v=6ac557e9",
-  "./src/audio.js": "./src/audio.js?v=9e633d2b",
+  "./src/audio.js": "./src/audio.js?v=6c1be0f4",
   "./src/california.js": "./src/california.js?v=163c9548",
   "./src/canada.js": "./src/canada.js?v=32995abd",
   "./src/china.js": "./src/china.js?v=6e02fcd7",
-  "./src/commands.js": "./src/commands.js?v=314c2e28",
+  "./src/commands.js": "./src/commands.js?v=977eab2d",
+  "./src/echo-worklet.js": "./src/echo-worklet.js?v=fb9dce0e",
   "./src/far-lines.js": "./src/far-lines.js?v=6bdc0ff2",
   "./src/flight.js": "./src/flight.js?v=065a3b4a",
   "./src/fly-past.js": "./src/fly-past.js?v=6ad27466",
@@ -26,16 +27,16 @@
   "./src/head-camera.js": "./src/head-camera.js?v=82e735c4",
   "./src/head-detector.js": "./src/head-detector.js?v=2981ce6f",
   "./src/head-pose.js": "./src/head-pose.js?v=5bcf22f0",
-  "./src/helper.js": "./src/helper.js?v=96b823cc",
+  "./src/helper.js": "./src/helper.js?v=8a8ad075",
   "./src/kit.js": "./src/kit.js?v=3e088dc9",
   "./src/land-kit.js": "./src/land-kit.js?v=40a10435",
-  "./src/main.js": "./src/main.js?v=15433a0e",
+  "./src/main.js": "./src/main.js?v=cf940e52",
   "./src/mountain.js": "./src/mountain.js?v=d8e39ca0",
-  "./src/name.js": "./src/name.js?v=11d1b3de",
+  "./src/name.js": "./src/name.js?v=bacfe782",
   "./src/norway.js": "./src/norway.js?v=f00038c9",
+  "./src/open-ear.js": "./src/open-ear.js?v=e5ead8bc",
   "./src/santa.js": "./src/santa.js?v=dd7e48d2",
   "./src/scenery.js": "./src/scenery.js?v=90632f99",
-  "./src/self-hearing.js": "./src/self-hearing.js?v=9c974270",
   "./src/songs.js": "./src/songs.js?v=cee6ed72",
   "./src/terrain.js": "./src/terrain.js?v=45168e3c",
   "./src/thai.js": "./src/thai.js?v=ce43612e",
@@ -45,7 +46,7 @@
   "./src/ukraine.js": "./src/ukraine.js?v=cd1359ae",
   "./src/voice.js": "./src/voice.js?v=aa8458e1",
   "./src/voyages.js": "./src/voyages.js?v=c721c6c6",
-  "./src/word-finder.js": "./src/word-finder.js?v=600cbe3e",
+  "./src/word-finder.js": "./src/word-finder.js?v=4c641872",
   "./src/world-map.js": "./src/world-map.js?v=67492209",
   "./src/world.js": "./src/world.js?v=915e2944"
 } }</script>
@@ -107,7 +108,7 @@
 <script>
 // Hosted without the speed headers? Let sw.js add them, reload once, then start.
 (async () => {
-  const start = () => { const s = document.createElement('script'); s.type = 'module'; s.src = 'src/main.js?v=15433a0e'; s.onload = () => delete sessionStorage.retry; s.onerror = () => { const n = +(sessionStorage.retry ?? 0); if (n < 3) { sessionStorage.retry = n + 1; setTimeout(() => location.reload(), 800); } }; document.body.append(s); }; // a lost connection: try again
+  const start = () => { const s = document.createElement('script'); s.type = 'module'; s.src = 'src/main.js?v=cf940e52'; s.onload = () => delete sessionStorage.retry; s.onerror = () => { const n = +(sessionStorage.retry ?? 0); if (n < 3) { sessionStorage.retry = n + 1; setTimeout(() => location.reload(), 800); } }; document.body.append(s); }; // a lost connection: try again
   if (window.crossOriginIsolated || !navigator.serviceWorker || !isSecureContext || sessionStorage.isolated) return start();
   sessionStorage.isolated = 1;
   try { await navigator.serviceWorker.register('sw.js'); await Promise.race([navigator.serviceWorker.ready, new Promise((_, no) => setTimeout(no, 5000))]); location.reload(); } catch { start(); }

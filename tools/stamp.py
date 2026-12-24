@@ -6,7 +6,7 @@ v = lambda p: p + '?v=' + hashlib.sha256(open(p, 'rb').read()).hexdigest()[:8]
 s = open('index.html').read()
 imports = json.loads(re.search(r'<script type="importmap">(.*?)</script>', s, re.S)[1])['imports']
 imports = {k: u for k, u in imports.items() if not k.startswith('./')} | {'./src/' + f: './' + v('src/' + f) for f in sorted(os.listdir('src')) if f.endswith('.js') and not f.endswith('-worker.js')}
-HELPERS = [f for f in sorted(os.listdir('src')) if re.search(r'-(worker|detector|pose)\.js$', f)] # the import map does not reach into workers
+HELPERS = [f for f in sorted(os.listdir('src')) if re.search(r'-(worker|worklet|detector|pose)\.js$', f)] # the import map does not reach into workers
 helpers = '?v=' + hashlib.sha256(b''.join(open('src/' + f, 'rb').read() for f in HELPERS)).hexdigest()[:8]
 rows = ',\n'.join(f'  {json.dumps(k)}: {json.dumps(u)}' for k, u in imports.items())
 for pattern, new in [(r'<script type="importmap">.*?</script>', '<script type="importmap">{ "imports": {\n' + rows + '\n} }</script>'),

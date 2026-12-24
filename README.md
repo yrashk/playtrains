@@ -47,6 +47,7 @@ See CONCEPT.md for the plan.
 - **Fly:** say "fly", press F or tap the wing button. The train flies for about a minute and glides back onto the track. Turn or tilt your head, use the arrow keys or drag to steer. Lean in or push the lever to fly faster, lean back to fly slower; it never stops in the air. Say "land" or tap again to come down early.
 - **Hills:** the train is faster downhill. Stopped on a climb it waits a moment, then rolls backwards until the track is level or the lever moves. Platforms hold it.
 - **Home to Christmas:** in Norway the way to the left climbs to the Reindeer Station. Santa's team pulls Fjell over the whole world to a second Reindeer Station south of Jingle's village, and back again.
+- **Not hearing itself:** the microphone gets the exact sound the game plays as a reference. `src/echo-worklet.js` learns how the room carries it back, subtracts it, and turns down what is left at just those pitches, so tunes, animals and voices are not taken for orders. `tools/echo-test.js` measures it.
 - **Views by voice:** "cabin", "roof", "above", "follow".
 - **Tracks:** the cards disappear just before the split, when the rails can no longer move.
 - **Power:** 60 pictures a second while something moves, 30 when parked, 12 when another window is in front. Nothing is drawn when the tab is hidden.

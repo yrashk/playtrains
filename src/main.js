@@ -33,7 +33,6 @@ import { Ferry, SkyRide } from './voyages.js';
 import { skyFloor } from './world.js';
 import { ridge } from './terrain.js';
 import { GIFTS, nextGift } from './gifts.js';
-import { SelfEar } from './self-hearing.js';
 import { FlyPast } from './fly-past.js';
 import { engineer } from './train.js';
 import { headCamera } from './head-camera.js';
@@ -284,7 +283,7 @@ function toReindeer() { for (const to of ['norway', 'snow']) { const sw = switch
 function crossing(to) { const sw = switches.find(q => (q.land ?? 'snow') === land.id && to.includes(q.cross)) ?? switches.find(q => (q.land ?? 'snow') === land.id && q.cross); if (sw) setSwitch(sw, sw.out); }
 const command = c => { if (!playing || eraseBox.open) return; told_you(COMMANDS[c][0]); look.yield(); COMMANDS[c][1](); };
 let talkTold = false;
-const talk = voiceCommands({ onCommand: command, level: audio.loudness, loud: () => whistling || audio.loudness() > 0.12, line: () => (say.speaker ? say.line : ''),
+const talk = voiceCommands({ onCommand: command, loud: () => whistling || audio.loudness() > 0.12, line: () => (say.speaker ? say.line : ''),
   onVoice: on => audio.soften(on ? 0.2 : talk.active ? 0.6 : 1), onMiss: text => { const t = text.replace(/\[[^\]]*\]|\([^)]*\)/g, '').trim(); if (/[a-z]/i.test(t) && t.split(/\s+/).length < 5) told_you('👂 ' + t); }, onState: (s, p) => {
   const b = $('#talk'); b.dataset.s = s; b.setAttribute('aria-pressed', !['off', 'error', 'denied'].includes(s));
   b.title = { off: 'Talk to Jingle', starting: `Learning to listen… ${Math.round((p ?? 0) * 100)}%`, listening: 'Say: go, stop, faster, slower, back, whistle, poof poof, new song', thinking: 'Thinking…', denied: 'The microphone was not allowed', error: 'I can’t listen right now' }[s];
@@ -852,4 +851,4 @@ $('#title h1').textContent = lands[startLand].title[0]; $('#title p').textConten
 loadVoices(save.name, (state, p) => {
   const v = $('#voices'); v.hidden = state === 'ready'; v.style.setProperty('--p', p * 100 + '%'); v.querySelector('span').textContent = state === 'failed' ? 'Voices could not load' : 'Teaching everyone to talk…'; if (state === 'failed') setTimeout(() => (v.hidden = true), 5000);
 });
-window.game = { wmap, segs,  voyages, sailing, SelfEar, findGoal, orbit, wearGifts, tap, get cine() { return cine; }, roll, setView, locked, slopeHere, atPlatform, get view() { return view; }, get upcoming() { return upcoming; }, choose, fly, land: comeDown, lands, change, landFinale, passOver, startPass: () => { passT = 0; }, thai, mountain, get here() { return land.id; }, get path() { return path; }, get train() { return train; }, get friends() { return friends; }, thaiG, snowG, caveG, camera, steer, pace, get flight() { return flight; }, raise, built, wipe: () => { wiped = true; }, bunny, wild, step, world, setLever, setSwitch, switches, save, look, scene, renderer, composer, ao, bloom, audio, claus, say, findName, findAnswer, setName, whenReady, hasLine, nameTime, findCommand, command, talk, hands, HandSignals, transcribe, prepareEar, get quality() { return { ao: ao.enabled, ratio }; }, get cine() { return cine; }, get lever() { return lever; } };
+window.game = { wmap, segs,  voyages, sailing, findGoal, orbit, wearGifts, tap, get cine() { return cine; }, roll, setView, locked, slopeHere, atPlatform, get view() { return view; }, get upcoming() { return upcoming; }, choose, fly, land: comeDown, lands, change, landFinale, passOver, startPass: () => { passT = 0; }, thai, mountain, get here() { return land.id; }, get path() { return path; }, get train() { return train; }, get friends() { return friends; }, thaiG, snowG, caveG, camera, steer, pace, get flight() { return flight; }, raise, built, wipe: () => { wiped = true; }, bunny, wild, step, world, setLever, setSwitch, switches, save, look, scene, renderer, composer, ao, bloom, audio, claus, say, findName, findAnswer, setName, whenReady, hasLine, nameTime, findCommand, command, talk, hands, HandSignals, transcribe, prepareEar, get quality() { return { ao: ao.enabled, ratio }; }, get cine() { return cine; }, get lever() { return lever; } };
