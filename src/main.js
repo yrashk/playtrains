@@ -38,6 +38,7 @@ import { FlyPast } from './fly-past.js';
 import { engineer } from './train.js';
 import { headCamera } from './head-camera.js';
 import { playtime, parentsPage } from './parents.js';
+import { savedGames, adopt } from './games.js';
 
 const $ = s => document.querySelector(s), V = (x, y, z) => new THREE.Vector3(x, y, z);
 const SNOW_NAMES = ['fox', 'penguin', 'bear', 'owl', 'reindeer'], SPEEDS = { '-1': -3, 0: 0, 1: 4, 2: 7.5, 3: 11 }, LABEL = { '-1': 'Backwards', 0: 'Stop', 1: 'Slow', 2: 'Medium', 3: 'Fast' };
@@ -293,7 +294,7 @@ const COMMANDS = {
 function toReindeer() { for (const to of ['norway', 'snow']) { const sw = switches.find(q => (q.land ?? 'snow') === land.id && q.cross === to); if (!sw) continue; if (land === lands.snow) setSwitch(switches[0], 1); return setSwitch(sw, sw.out); } }
 /** Set the way to a neighbour land. */
 function crossing(to) { const sw = switches.find(q => (q.land ?? 'snow') === land.id && to.includes(q.cross)) ?? switches.find(q => (q.land ?? 'snow') === land.id && q.cross); if (sw) setSwitch(sw, sw.out); }
-const command = c => { if (!playing || eraseBox.open || pauseBox.open || parentsBox.open || day.asleep) return; told_you(COMMANDS[c][0]); look.yield(); COMMANDS[c][1](); };
+const command = c => { if (!playing || eraseBox.open || pauseBox.open || atDesk() || day.asleep) return; told_you(COMMANDS[c][0]); look.yield(); COMMANDS[c][1](); };
 let talkTold = false;
 const talk = voiceCommands({ onCommand: command, loud: () => whistling || audio.loudness() > 0.12, line: () => (say.speaker ? say.line : ''),
   onVoice: on => audio.soften(on ? 0.2 : talk.active ? 0.6 : 1), onMiss: text => { const t = text.replace(/\[[^\]]*\]|\([^)]*\)/g, '').trim(); if (/[a-z]/i.test(t) && t.split(/\s+/).length < 5) told_you('👂 ' + t); }, onState: (s, p) => {
@@ -305,12 +306,12 @@ talk.answer = text => { if (!eraseBox.open) return false; const a = findAnswer(t
 $('#talk').hidden = !navigator.mediaDevices?.getUserMedia || !isSecureContext; $('#talk').onclick = () => (talk.active ? talk.stop() : void talk.start());
 
 // --- Play time: how long she may play, see parents.js --------------------------
-const day = { tired: false, asleep: false, evening: false, told: 0, wait: 0, t: 0, tick: 0, still: false, was: null }, sleepBox = $('#sleep'), parentsBox = $('#parents'), sunEl = $('#sun');
+const day = { tired: false, asleep: false, evening: false, told: 0, wait: 0, t: 0, tick: 0, still: false, was: null }, sleepBox = $('#sleep'), parentsBox = $('#parents'), gamesBox = $('#games'), sunEl = $('#sun'), atDesk = () => parentsBox.open || gamesBox.open; // a page is open, the world stands still
 /** Nothing sounds while the page is hidden, the game is paused, a parent is at the settings, or the train is fast asleep. */
-const hush = () => audio.suspend(document.hidden || pauseBox.open || parentsBox.open || (day.asleep && day.still));
+const hush = () => audio.suspend(document.hidden || pauseBox.open || atDesk() || (day.asleep && day.still));
 /** Called for every picture with the real seconds since the last one. Half a second is soon enough to look at the clock. */
 function playTime(sec) {
-  if (parentsBox.open) return;
+  if (atDesk()) return;
   if (playing && !pauseBox.open && !day.asleep && (lever !== 0 || filming() || look.active || talk.active || performance.now() - touched < 120000)) playtime.count(sec); // not when nobody is there
   day.t += sec; if ((day.tick += sec) < 0.5) return; const gone = day.tick; day.tick = 0; const left = playtime.left();
   if (day.asleep) { if (left > 0) return wakeUp(); if (look.active) look.toggle(); if (talk.active) talk.stop(); if (!day.still && day.t > 14 && !say.speaker) { day.still = true; hush(); } return; }
@@ -335,7 +336,11 @@ function wakeUp() {
 }
 sleepBox.onclose = () => { if (day.asleep) sleepBox.showModal(); }; // Escape does not wake it
 $('#snore').onclick = () => { if (day.t < 4) return; day.t = 0; day.still = false; audio.initAudio(); audio.setBand(false); hush(); sfx.snore(); setTimeout(() => { if (day.asleep && !parentsBox.open) say('tomorrow', { now: true }); }, 2300); };
-parentsPage(parentsBox, { onOpen() { bookmark(); whistle(false); held.clear(); steer.x = steer.y = 0; fold(false); setTimeout(hush); }, onClose() { look.take(); look.yield(); day.tick = 1; hush(); } });
+const page = { onOpen() { bookmark(); whistle(false); held.clear(); steer.x = steer.y = 0; fold(false); setTimeout(hush); }, onClose() { look.take(); look.yield(); day.tick = 1; hush(); } };
+parentsPage(parentsBox, page);
+const games = savedGames(gamesBox, { ...page, known: { lands, segs, gifts: Object.keys(GIFTS), paint: PAINTS[0] }, now: () => save, slot: name => { save.slot = name; store(); },
+  open(game, name) { wiped = true; try { localStorage.jingle = JSON.stringify({ ...adopt(game, save), slot: name }); } catch {} location.reload(); } });
+document.querySelectorAll('[data-games]').forEach(b => (b.onclick = () => games.show()));
 
 const nudge = d => { look.yield(); setLever(lever + d); }, keys = { ArrowUp: () => nudge(1), w: () => nudge(1), ArrowDown: () => nudge(-1), s: () => nudge(-1), ArrowLeft: () => choose(0), a: () => choose(0), ArrowRight: () => choose(1), d: () => choose(1), c: () => $('#cam').click(), h: () => $('#head').click(), p: () => pause() };
 ['follow', 'roof', 'cabin', 'above'].forEach((v, i) => (keys[i + 1] = () => { told_you(COMMANDS[v][0]); COMMANDS[v][1](); }));
@@ -346,7 +351,7 @@ $('#resume').onclick = () => pauseBox.close(); pauseBox.onclose = () => { look.t
 addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey) return; const key = e.key.length === 1 ? e.key.toLowerCase() : e.key; // Caps Lock is fine
   if (pauseBox.open) { if (key === 'p' && !e.repeat) { e.preventDefault(); pauseBox.close(); } return; }
-  if (!playing || day.asleep || parentsBox.open || e.target.matches('input')) return;
+  if (!playing || day.asleep || atDesk() || e.target.matches('input')) return;
   if (eraseBox.open) return; if (key === 'f') { flight ? comeDown() : fly(); return; } if (flight && e.key.startsWith('Arrow')) { held.add(e.key); e.preventDefault(); return; } if (cine && e.key === 'Enter' && !e.target.closest('button')) { if (cine.stage === 'voyage') { cine.s = Math.max(cine.s, cine.v.seconds - 5); snap = true; } else skip(); e.preventDefault(); return; }
   if (e.key === ' ' && !e.target.closest('button')) { e.preventDefault(); if (!e.repeat) whistle(true); return; }
   const k = keys[key]; if (k) { e.preventDefault(); if (!e.repeat) k(); }
@@ -893,10 +898,10 @@ void prepareSurfaces(scene); addEventListener('resize', resize); if (folded.matc
 let last = performance.now(), slow = 0, touched = 0, front = document.hasFocus();
 for (const e of ['pointerdown', 'pointermove', 'keydown', 'wheel']) addEventListener(e, () => (touched = performance.now()), { passive: true, capture: true });
 addEventListener('focus', () => (front = true)); addEventListener('blur', () => (front = false));
-const pace = now => { if (pauseBox.open || parentsBox.open) return 12; if (day.asleep) return day.t < 20 ? 30 : 2; const moving = playing && (flight || cine || Math.abs(train.speed) > 0.1); return moving ? (front ? 60 : 30) : !front && !look.active ? 12 : now - touched < 1200 && playing ? 60 : 30; };
+const pace = now => { if (pauseBox.open || atDesk()) return 12; if (day.asleep) return day.t < 20 ? 30 : 2; const moving = playing && (flight || cine || Math.abs(train.speed) > 0.1); return moving ? (front ? 60 : 30) : !front && !look.active ? 12 : now - touched < 1200 && playing ? 60 : 30; };
 renderer.setAnimationLoop(now => {
   const fps = pace(now); if (now - last < 1000 / fps - 3) return;
-  const raw = (now - last) / 1000; last = now; playTime(Math.min(raw, 1)); if (!pauseBox.open && !parentsBox.open) step(Math.min(raw, 0.1)); if (shadowTick++ % 2 === 0) renderer.shadowMap.needsUpdate = true; composer.render();
+  const raw = (now - last) / 1000; last = now; playTime(Math.min(raw, 1)); if (!pauseBox.open && !atDesk()) step(Math.min(raw, 0.1)); if (shadowTick++ % 2 === 0) renderer.shadowMap.needsUpdate = true; composer.render();
   if (fps === 60 && raw < 0.2) slow = raw > 0.024 ? slow + 1 : Math.max(0, slow - 2);
   if (slow > 75) { slow = 0; if (ao.enabled) ao.enabled = false; else if (ratio > 1) { quality = Math.max(1, ratio - 0.35); resize(); } }
 });
@@ -905,4 +910,4 @@ $('#title h1').textContent = lands[startLand].title[0]; $('#title p').textConten
 loadVoices(save.name, (state, p) => {
   const v = $('#voices'); v.hidden = state === 'ready'; v.style.setProperty('--p', p * 100 + '%'); v.querySelector('span').textContent = state === 'failed' ? 'Voices could not load' : 'Teaching everyone to talk…'; if (state === 'failed') setTimeout(() => (v.hidden = true), 5000);
 });
-window.game = { playtime, playTime, day, wmap, segs,  voyages, sailing, findGoal, orbit, wearGifts, tap, get cine() { return cine; }, roll, setView, locked, slopeHere, atPlatform, get view() { return view; }, get upcoming() { return upcoming; }, choose, fly, land: comeDown, lands, change, landFinale, passOver, startPass: () => { passT = 0; }, thai, mountain, get here() { return land.id; }, get path() { return path; }, get train() { return train; }, get friends() { return friends; }, thaiG, snowG, caveG, camera, steer, pace, get flight() { return flight; }, raise, built, wipe: () => { wiped = true; }, bunny, wild, step, world, setLever, setSwitch, switches, save, look, scene, renderer, composer, ao, bloom, audio, claus, say, findName, findAnswer, setName, whenReady, hasLine, nameTime, findCommand, command, talk, hands, HandSignals, transcribe, prepareEar, get quality() { return { ao: ao.enabled, ratio }; }, get cine() { return cine; }, get lever() { return lever; } };
+window.game = { games, save, playtime, playTime, day, wmap, segs,  voyages, sailing, findGoal, orbit, wearGifts, tap, get cine() { return cine; }, roll, setView, locked, slopeHere, atPlatform, get view() { return view; }, get upcoming() { return upcoming; }, choose, fly, land: comeDown, lands, change, landFinale, passOver, startPass: () => { passT = 0; }, thai, mountain, get here() { return land.id; }, get path() { return path; }, get train() { return train; }, get friends() { return friends; }, thaiG, snowG, caveG, camera, steer, pace, get flight() { return flight; }, raise, built, wipe: () => { wiped = true; }, bunny, wild, step, world, setLever, setSwitch, switches, save, look, scene, renderer, composer, ao, bloom, audio, claus, say, findName, findAnswer, setName, whenReady, hasLine, nameTime, findCommand, command, talk, hands, HandSignals, transcribe, prepareEar, get quality() { return { ao: ao.enabled, ratio }; }, get cine() { return cine; }, get lever() { return lever; } };
