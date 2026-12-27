@@ -17,7 +17,7 @@ Bin button: erase the name, friends and everything else, after a question.
 
 ### Saved games
 
-The disk button (in the ••• menu) or "Saved games" on the title screen opens the list. Give the game a name and press Save; a name that exists is saved over after a question. Each game can be opened, saved over, downloaded or deleted. Tick some to download or delete just those, or download all in one file. "Import a file" reads such files back, also on another device; it never replaces a game: a name that is taken gets a number.
+The disk button (in the ••• menu) or "Saved games" on the title screen opens the list, after the same check as for the parents' page (hold for three seconds, then the sum or the PIN). Give the game a name and press Save; a name that exists is saved over after a question. Each game can be opened, saved over, downloaded or deleted. Tick some to download or delete just those, or download all in one file. "Import a file" reads such files back, also on another device; it never replaces a game: a name that is taken gets a number.
 The games are in this browser (`jingle-games` in local storage). The bin button erases only the game being played. The play-time settings, and each device's settings for face, voice and driver's desk, are not part of a saved game. An imported file is checked piece by piece in `src/games.js`; a new thing in the save has to be added there too.
 
 ### Play time, for parents

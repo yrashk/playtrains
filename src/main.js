@@ -337,10 +337,9 @@ function wakeUp() {
 sleepBox.onclose = () => { if (day.asleep) sleepBox.showModal(); }; // Escape does not wake it
 $('#snore').onclick = () => { if (day.t < 4) return; day.t = 0; day.still = false; audio.initAudio(); audio.setBand(false); hush(); sfx.snore(); setTimeout(() => { if (day.asleep && !parentsBox.open) say('tomorrow', { now: true }); }, 2300); };
 const page = { onOpen() { bookmark(); whistle(false); held.clear(); steer.x = steer.y = 0; fold(false); setTimeout(hush); }, onClose() { look.take(); look.yield(); day.tick = 1; hush(); } };
-parentsPage(parentsBox, page);
 const games = savedGames(gamesBox, { ...page, known: { lands, segs, gifts: Object.keys(GIFTS), paint: PAINTS[0] }, now: () => save, slot: name => { save.slot = name; store(); },
   open(game, name) { wiped = true; try { localStorage.jingle = JSON.stringify({ ...adopt(game, save), slot: name }); } catch {} location.reload(); } });
-document.querySelectorAll('[data-games]').forEach(b => (b.onclick = () => games.show()));
+parentsPage(parentsBox, { ...page, rooms: { games: () => games.show() } }); // the list of games is for grown-ups too
 
 const nudge = d => { look.yield(); setLever(lever + d); }, keys = { ArrowUp: () => nudge(1), w: () => nudge(1), ArrowDown: () => nudge(-1), s: () => nudge(-1), ArrowLeft: () => choose(0), a: () => choose(0), ArrowRight: () => choose(1), d: () => choose(1), c: () => $('#cam').click(), h: () => $('#head').click(), p: () => pause() };
 ['follow', 'roof', 'cabin', 'above'].forEach((v, i) => (keys[i + 1] = () => { told_you(COMMANDS[v][0]); COMMANDS[v][1](); }));

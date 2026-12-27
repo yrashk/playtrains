@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#1b1d45">
 <title>Jingle the Christmas Train</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚂</text></svg>">
-<link rel="stylesheet" href="style.css?v=0e358d5f">
+<link rel="stylesheet" href="style.css?v=2b07720d">
 <script type="importmap">{ "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/",
@@ -32,12 +32,12 @@
   "./src/japan.js": "./src/japan.js?v=9bcce999",
   "./src/kit.js": "./src/kit.js?v=3e088dc9",
   "./src/land-kit.js": "./src/land-kit.js?v=40a10435",
-  "./src/main.js": "./src/main.js?v=960d17a4",
+  "./src/main.js": "./src/main.js?v=063b048b",
   "./src/mountain.js": "./src/mountain.js?v=d8e39ca0",
   "./src/name.js": "./src/name.js?v=bacfe782",
   "./src/norway.js": "./src/norway.js?v=f00038c9",
   "./src/open-ear.js": "./src/open-ear.js?v=e5ead8bc",
-  "./src/parents.js": "./src/parents.js?v=640b6d1d",
+  "./src/parents.js": "./src/parents.js?v=2a49d100",
   "./src/santa.js": "./src/santa.js?v=dd7e48d2",
   "./src/scenery.js": "./src/scenery.js?v=90632f99",
   "./src/songs.js": "./src/songs.js?v=4476112c",
@@ -69,7 +69,7 @@
   <button id="desk" aria-label="Driver’s desk: view above, controls below" aria-pressed="false" hidden><svg viewBox="0 0 24 24"><path d="M5 3h14v8H5zM3 14h18l-1.500 7h-15z"/><circle cx="8.500" cy="17.500" r="1"/><path d="M14 17.500h3"/></svg></button>
   <button id="sound" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="on" d="M16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11"/><path class="off" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button>
   <button id="reset" aria-label="Erase everything and start over"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/></svg></button>
-  <button data-games aria-label="Saved games"><svg viewBox="0 0 24 24"><path d="M4 4h12l4 4v12H4zM8 4v5h7V4M7.500 20v-7h9v7"/></svg></button>
+  <button data-parents="games" aria-label="Saved games, for parents: hold for three seconds"><svg viewBox="0 0 24 24"><path d="M4 4h12l4 4v12H4zM8 4v5h7V4M7.500 20v-7h9v7"/></svg><em>Hold for 3 seconds</em></button>
   <button data-parents aria-label="For parents: hold for three seconds"><svg viewBox="0 0 24 24"><circle cx="8.500" cy="7" r="3.500"/><path d="M2.500 20c0-4 2.500-6.500 6-6.500s6 2.500 6 6.500"/><circle cx="17.500" cy="11.500" r="2.300"/><path d="M17 16.500c2.700 0 4.500 1.300 4.500 3.500"/></svg><em>Hold for 3 seconds</em></button>
   <button id="again" aria-label="Start a new adventure" hidden><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 108-8H7"/><path d="M10 1L7 4l3 3"/></svg></button>
 </div>
@@ -98,7 +98,7 @@
   <p>the Christmas train</p>
  <button id="who" hidden aria-label="Change name"><span></span> <svg viewBox="0 0 24 24"><path d="M15 3l6 6-9 9H6v-6z"/></svg></button>
   <button id="play" aria-label="Play" disabled><svg viewBox="0 0 24 24"><path d="M8 5l12 7-12 7z"/></svg></button>
-  <button data-games id="mygames">Saved games</button>
+  <button data-parents="games" id="mygames" aria-label="Saved games, for parents: hold for three seconds">Saved games<em>Hold for 3 seconds</em></button>
 </main>
 <section id="name" role="dialog" aria-labelledby="askname" hidden>
   <h2 id="askname">What’s your name?</h2>
@@ -130,7 +130,7 @@
 <script>
 // Hosted without the speed headers? Let sw.js add them, reload once, then start.
 (async () => {
-  const start = () => { const s = document.createElement('script'); s.type = 'module'; s.src = 'src/main.js?v=960d17a4'; s.onload = () => delete sessionStorage.retry; s.onerror = () => { const n = +(sessionStorage.retry ?? 0); if (n < 3) { sessionStorage.retry = n + 1; setTimeout(() => location.reload(), 800); } }; document.body.append(s); }; // a lost connection: try again
+  const start = () => { const s = document.createElement('script'); s.type = 'module'; s.src = 'src/main.js?v=063b048b'; s.onload = () => delete sessionStorage.retry; s.onerror = () => { const n = +(sessionStorage.retry ?? 0); if (n < 3) { sessionStorage.retry = n + 1; setTimeout(() => location.reload(), 800); } }; document.body.append(s); }; // a lost connection: try again
   if (window.crossOriginIsolated || !navigator.serviceWorker || !isSecureContext || sessionStorage.isolated) return start();
   sessionStorage.isolated = 1;
   try { await navigator.serviceWorker.register('sw.js'); await Promise.race([navigator.serviceWorker.ready, new Promise((_, no) => setTimeout(no, 5000))]); location.reload(); } catch { start(); }

@@ -42,9 +42,10 @@ export const playtime = {
 addEventListener('pagehide', flush); document.addEventListener('visibilitychange', () => document.hidden && flush());
 
 const HOLD = 3000, TRIES = 3;
-/** The page itself. Buttons with data-parents open it: hold for three seconds, then answer. */
-export function parentsPage(box, { onOpen, onClose }) {
-  const $ = s => box.querySelector(s), ask = $('.ask'), page = $('.page'); let mode = 'sum', typed = '', answer = '', first = '', wrong = 0;
+/** The page itself. Buttons with data-parents open it: hold for three seconds, then answer.
+    data-parents="games" asks the same, then goes on to `rooms.games` in place of this page. */
+export function parentsPage(box, { onOpen, onClose, rooms = {} }) {
+  const $ = s => box.querySelector(s), ask = $('.ask'), page = $('.page'); let mode = 'sum', typed = '', answer = '', first = '', wrong = 0, room = null;
   $('.pad').innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button data-n="${n}">${n}</button>`).join('') + '<i></i><button data-n="0">0</button><button data-n="back" aria-label="Delete the last digit">⌫</button>';
 
   const dots = () => { const n = mode === 'sum' ? answer.length : 4; $('.typed').textContent = mode === 'sum' ? typed.padEnd(n, '_').split('').join(' ') : [...Array(n)].map((_, i) => (i < typed.length ? '●' : '○')).join(' '); };
@@ -58,14 +59,15 @@ export function parentsPage(box, { onOpen, onClose }) {
   function digit(n) {
     if (ask.hidden) return; if (n === 'back') { typed = typed.slice(0, -1); return dots(); }
     typed += n; dots(); if (typed.length < (mode === 'sum' ? answer.length : 4)) return;
-    if (mode === 'sum') typed === answer ? show() : deny();
-    else if (mode === 'pin') typed === playtime.now.pin ? show() : deny();
+    if (mode === 'sum') typed === answer ? enter() : deny();
+    else if (mode === 'pin') typed === playtime.now.pin ? enter() : deny();
     else if (mode === 'new') { first = typed; question('again'); }
     else if (typed === first) { playtime.set({ pin: typed }); show(); } else question('new', 'Those were different. Start again.');
   }
   $('.pad').onclick = e => { const n = e.target.closest('button')?.dataset.n; if (n) digit(n); };
 
   const minutes = s => { const m = Math.max(1, Math.round(s / 60)); return m === 1 ? '1 minute' : m < 120 ? m + ' minutes' : Math.round(m / 60) + ' hours'; };
+  const enter = () => { if (!room) return show(); const go = room; box.close(); go(); };
   function show() {
     ask.hidden = true; page.hidden = false; const s = playtime.now, left = playtime.left(), used = Math.floor(s.used / 60);
     box.querySelectorAll('[data-limit]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.limit === s.limit)); $('.bed').setAttribute('aria-pressed', s.bed); $('.bed').textContent = s.bed ? 'On' : 'Off'; $('.hours').hidden = !s.bed;
@@ -82,13 +84,13 @@ export function parentsPage(box, { onOpen, onClose }) {
   $('.pin').onclick = () => { if (playtime.now.pin) { playtime.set({ pin: '' }); show(); } else question('new'); };
   box.querySelectorAll('.shut').forEach(b => (b.onclick = () => box.close())); box.onclose = () => { typed = answer = first = ''; onClose(); };
   addEventListener('keydown', e => { if (!box.open) return; e.stopPropagation(); if (ask.hidden) return; if (/^\d$/.test(e.key)) digit(e.key); else if (e.key === 'Backspace') digit('back'); }, true); // wherever the focus is
-  const open = () => { if (box.open) return; wrong = 0; flush(); question(playtime.now.pin ? 'pin' : 'sum'); onOpen(); box.showModal(); };
+  const open = to => { if (box.open) return; wrong = 0; room = rooms[to] ?? null; flush(); question(playtime.now.pin ? 'pin' : 'sum'); onOpen(); box.showModal(); };
 
   document.querySelectorAll('[data-parents]').forEach(b => {
     let t = 0, tip = 0; const up = () => { if (!t) return; clearTimeout(t); t = 0; b.classList.remove('hold'); b.classList.add('tip'); clearTimeout(tip); tip = setTimeout(() => b.classList.remove('tip'), 2500); };
-    const down = () => { if (t) return; b.classList.remove('tip'); b.classList.add('hold'); t = setTimeout(() => { t = 0; b.classList.remove('hold'); open(); }, HOLD); };
+    const down = () => { if (t) return; b.classList.remove('tip'); b.classList.add('hold'); t = setTimeout(() => { t = 0; b.classList.remove('hold'); open(b.dataset.parents); }, HOLD); };
     b.onpointerdown = e => { b.setPointerCapture(e.pointerId); down(); }; b.onpointerup = b.onpointercancel = b.onblur = up; b.oncontextmenu = e => e.preventDefault();
     b.onkeydown = e => { if (e.key !== 'Enter' && e.key !== ' ') return; e.preventDefault(); e.stopPropagation(); if (!e.repeat) down(); }; b.onkeyup = up;
-    b.onclick = e => { e.stopPropagation(); if (e.detail === 0) open(); }; // a screen reader cannot hold; the question is still asked
+    b.onclick = e => { e.stopPropagation(); if (e.detail === 0) open(b.dataset.parents); }; // a screen reader cannot hold; the question is still asked
   });
 }
