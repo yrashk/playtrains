@@ -57,7 +57,7 @@ See CONCEPT.md for the plan.
 
 ## Flying, hills and views
 
-- **Keys:** Enter lets the train roll gently to a stop, from any speed; with a platform just ahead it stops right there (in the air it lands). Up and down (or W and S) move the lever one step, left and right (or A and D) pick a track, space whistles, F flies, C and 1 to 4 change the view, H changes the head control, P pauses. During a story scene Enter skips ahead.
+- **Keys:** Enter lets the train roll gently to a stop, from any speed; with a platform just ahead it stops right there (in the air it lands). Up and down (or W and S) move the lever one step (down ends at Stop; once the train stands still, a new press goes backwards), left and right (or A and D) pick a track, space whistles, F flies, C and 1 to 4 change the view, H changes the head control, P pauses. During a story scene Enter skips ahead.
 - **Fly:** say "fly", press F or tap the wing button. The train flies for about a minute and glides back onto the track. Turn or tilt your head, use the arrow keys or drag to steer. Lean in or push the lever to fly faster, lean back to fly slower; it never stops in the air. Say "land" or tap again to come down early.
 - **Hills:** the train is faster downhill. Stopped on a climb it waits a moment, then rolls backwards until the track is level or the lever moves. Platforms hold it.
 - **Home to Christmas:** in Norway the way to the left climbs to the Reindeer Station. Santa's team pulls Fjell over the whole world to a second Reindeer Station south of Jingle's village, and back again.

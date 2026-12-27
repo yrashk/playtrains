@@ -347,7 +347,12 @@ const games = savedGames(gamesBox, { ...page, known: { lands, segs, gifts: Objec
   open(game, name) { wiped = true; try { localStorage.jingle = JSON.stringify({ ...adopt(game, save), slot: name }); } catch {} location.reload(); } });
 parentsPage(parentsBox, { ...page, rooms: { games: () => games.show() } }); // the list of games is for grown-ups too
 
-const nudge = d => { look.yield(); setLever(lever + d); }, keys = { ArrowUp: () => nudge(1), w: () => nudge(1), ArrowDown: () => nudge(-1), s: () => nudge(-1), ArrowLeft: () => choose(0), a: () => choose(0), ArrowRight: () => choose(1), d: () => choose(1), c: () => $('#cam').click(), h: () => $('#head').click(), p: () => pause() };
+let downAt = -1e9; // when she last pressed down
+/** One step on the lever. Down ends at Stop: backwards takes a new press once the train stands still, not one of many quick ones. */
+const nudge = d => {
+  const now = performance.now(), hasty = now - downAt < 700; if (d < 0) downAt = now;
+  look.yield(); if (d < 0 && lever === 0 && (train.speed > 0.25 || hasty)) return; setLever(lever + d);
+}, keys = { ArrowUp: () => nudge(1), w: () => nudge(1), ArrowDown: () => nudge(-1), s: () => nudge(-1), ArrowLeft: () => choose(0), a: () => choose(0), ArrowRight: () => choose(1), d: () => choose(1), c: () => $('#cam').click(), h: () => $('#head').click(), p: () => pause() };
 ['follow', 'roof', 'cabin', 'above'].forEach((v, i) => (keys[i + 1] = () => { told_you(COMMANDS[v][0]); COMMANDS[v][1](); }));
 /** The big key for small hands: one press rolls gently to a stop from any speed, and more presses never go backwards. In the air it means "down again".
  *  With a platform just ahead it brakes a little more or less, so that the train ends up beside it. */
