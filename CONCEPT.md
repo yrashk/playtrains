@@ -119,3 +119,6 @@ The blue helper train's green hills, the night land, the ocean land, and one she
 - `src/track.js`: a land is a set of named segments and switches. A junction station is a platform on a segment, so a land can gain one without changing the driving code.
 - `src/world.js`, `src/train.js`: scenery and train belong to a land. Each land has its own file, and is only built and drawn when she is near it.
 - Progress is saved per land. Things about her (name, voices, head control) are shared by all lands.
+
+## Play time
+Parents can limit the day. It ends as a story, not as a lock: the sun sinks, evening comes, the train gets sleepy, the friends close their eyes. No numbers for her, no tricks to keep her playing, and nothing she has found is lost.

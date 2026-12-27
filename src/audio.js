@@ -127,6 +127,7 @@ export function whistle(on, who = 'jingle') {
 }
 const now = () => ctx.currentTime;
 export const sfx = {
+  snore: () => { for (const d of [0, 1.15]) { const t = now() + d; noise(fx, t, 0.6, 0.16, 'bandpass', 210, 3, 0.35); tone(fx, 'sawtooth', 62, t, 0.6, 0.12, { lp: 260, a: 0.3, slide: 48 }); tone(fx, 'sine', 620, t + 0.66, 0.4, 0.05, { slide: 330, a: 0.1 }); } },
   chuff: v => { noise(fx, now(), 0.16, 0.05 + 0.09 * v, 'bandpass', 620 + v * 350, 0.8, 0.01); },
   purr: v => { const t = now(); for (let i = 0; i < 2; i++) tone(fx, 'sawtooth', 58 + v * 26, t + i * 0.06, 0.09, 0.1 + 0.05 * v, { lp: 240 + v * 160 }); },
   birds: () => [[0, 2900, 3700], [0.12, 3500, 2700], [0.27, 3100, 4200], [0.38, 3100, 4200], [0.52, 3900, 2600], [0.7, 2800, 3900]].forEach(([d, a, b]) => tone(fx, 'sine', a, now() + d, 0.11, 0.13, { slide: b, a: 0.015 })),

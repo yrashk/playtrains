@@ -4,7 +4,8 @@ const everyday = (who, more) => {
     friends: 'Five friends are waiting here. Each one will teach us something!', choose: 'The track splits! Left, or right? You choose!', slow: 'I see a friend! Slow down, and stop at the platform.', missed: "Oops, a little too far! Let's back up.",
     more: 'Listen{n}! Our band is growing!', village: 'There is the station! Slow down, and stop.', missing: 'Some friends are still waiting. Follow the golden dots!', star: 'Look, a shooting star! Quick, make a wish!',
     fly: 'Up we go! Look where you want to fly!', soon: 'We will fly as soon as we are out in the open!', landed: 'Back on the rails! That was wonderful{n}!', homeward: 'Time to fly home. I know the way!', rolling: 'Uh-oh! We are rolling backwards! Push the lever up!',
-    arrive: 'Here is a station where you can change trains! Stop at the platform.', ...more,
+    arrive: 'Here is a station where you can change trains! Stop at the platform.',
+    sunset: "The sun is going down. Let's have one more adventure!", sleepy: "I am getting sleepy. Let's stop at the next station.", goodnight: 'Good night{n}! Sleep well. I will wait right here for you.', tomorrow: 'Shhh! Everyone is sleeping. See you tomorrow!', ...more,
   };
   return Object.fromEntries(Object.entries(base).map(([k, t]) => [who + '_' + k, [who, t]]));
 };

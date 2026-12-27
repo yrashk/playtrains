@@ -37,6 +37,7 @@ import { GIFTS, nextGift } from './gifts.js';
 import { FlyPast } from './fly-past.js';
 import { engineer } from './train.js';
 import { headCamera } from './head-camera.js';
+import { playtime, parentsPage } from './parents.js';
 
 const $ = s => document.querySelector(s), V = (x, y, z) => new THREE.Vector3(x, y, z);
 const SNOW_NAMES = ['fox', 'penguin', 'bear', 'owl', 'reindeer'], SPEEDS = { '-1': -3, 0: 0, 1: 4, 2: 7.5, 3: 11 }, LABEL = { '-1': 'Backwards', 0: 'Stop', 1: 'Slow', 2: 'Medium', 3: 'Fast' };
@@ -214,6 +215,7 @@ buildSlots(); refresh();
 let lever = 0;
 const leverEl = $('#lever'), marks = [...leverEl.querySelectorAll('li')];
 function setLever(v) {
+  if (day.tired) v = 0; // the train is going to sleep
   if ((cine?.stage === 'change' || cine?.stage === 'voyage') && v) { if (cine.stage === 'voyage') cine.v.play(); return; }
   if (v === 0) { roll.on = false; roll.rest = 0; }
   if (flight) v = Math.max(1, v); v = Math.max(-1, Math.min(3, v)); if (v !== lever && playing) sfx.click(); lever = v;
@@ -291,7 +293,7 @@ const COMMANDS = {
 function toReindeer() { for (const to of ['norway', 'snow']) { const sw = switches.find(q => (q.land ?? 'snow') === land.id && q.cross === to); if (!sw) continue; if (land === lands.snow) setSwitch(switches[0], 1); return setSwitch(sw, sw.out); } }
 /** Set the way to a neighbour land. */
 function crossing(to) { const sw = switches.find(q => (q.land ?? 'snow') === land.id && to.includes(q.cross)) ?? switches.find(q => (q.land ?? 'snow') === land.id && q.cross); if (sw) setSwitch(sw, sw.out); }
-const command = c => { if (!playing || eraseBox.open || pauseBox.open) return; told_you(COMMANDS[c][0]); look.yield(); COMMANDS[c][1](); };
+const command = c => { if (!playing || eraseBox.open || pauseBox.open || parentsBox.open || day.asleep) return; told_you(COMMANDS[c][0]); look.yield(); COMMANDS[c][1](); };
 let talkTold = false;
 const talk = voiceCommands({ onCommand: command, loud: () => whistling || audio.loudness() > 0.12, line: () => (say.speaker ? say.line : ''),
   onVoice: on => audio.soften(on ? 0.2 : talk.active ? 0.6 : 1), onMiss: text => { const t = text.replace(/\[[^\]]*\]|\([^)]*\)/g, '').trim(); if (/[a-z]/i.test(t) && t.split(/\s+/).length < 5) told_you('👂 ' + t); }, onState: (s, p) => {
@@ -302,16 +304,49 @@ const talk = voiceCommands({ onCommand: command, loud: () => whistling || audio.
 talk.answer = text => { if (!eraseBox.open) return false; const a = findAnswer(text); if (a?.yes) void eraseAll(); else if (a?.no) eraseBox.close(); return true; };
 $('#talk').hidden = !navigator.mediaDevices?.getUserMedia || !isSecureContext; $('#talk').onclick = () => (talk.active ? talk.stop() : void talk.start());
 
+// --- Play time: how long she may play, see parents.js --------------------------
+const day = { tired: false, asleep: false, evening: false, told: 0, wait: 0, t: 0, tick: 0, still: false, was: null }, sleepBox = $('#sleep'), parentsBox = $('#parents'), sunEl = $('#sun');
+/** Nothing sounds while the page is hidden, the game is paused, a parent is at the settings, or the train is fast asleep. */
+const hush = () => audio.suspend(document.hidden || pauseBox.open || parentsBox.open || (day.asleep && day.still));
+/** Called for every picture with the real seconds since the last one. Half a second is soon enough to look at the clock. */
+function playTime(sec) {
+  if (parentsBox.open) return;
+  if (playing && !pauseBox.open && !day.asleep && (lever !== 0 || filming() || look.active || talk.active || performance.now() - touched < 120000)) playtime.count(sec); // not when nobody is there
+  day.t += sec; if ((day.tick += sec) < 0.5) return; const gone = day.tick; day.tick = 0; const left = playtime.left();
+  if (day.asleep) { if (left > 0) return wakeUp(); if (look.active) look.toggle(); if (talk.active) talk.stop(); if (!day.still && day.t > 14 && !say.speaker) { day.still = true; hush(); } return; }
+  const f = playtime.sun(); sunEl.hidden = f === null; if (f !== null) { sunEl.style.setProperty('--f', f.toFixed(3)); sunEl.classList.toggle('low', left <= 60); const label = `Play time left: about ${Math.ceil(left / 60)} minutes`; if (sunEl.getAttribute('aria-label') !== label) sunEl.setAttribute('aria-label', label); }
+  day.evening = left <= 60; if (left > 300) day.told = 0; if (left > 0) day.tired = false;
+  if (!playing) { if (left === 0 && !document.body.classList.contains('asking')) fallAsleep(); return; }
+  if (left > 60 && left <= 300 && !day.told && !filming() && !pauseBox.open) { day.told = 1; say('sunset'); } if (left > 0 && left <= 60 && day.told < 2 && !filming() && !pauseBox.open) { day.told = 2; say('sleepy'); }
+  if (left > 0) return;
+  // Time is up. The train rolls to a stop; a flight, a voyage or a finale may end first, but no longer than two minutes
+  if (!day.tired) { day.tired = true; day.wait = 0; wantSwap = null; flySoon = false; if (pauseBox.open) pauseBox.close(); } setLever(0); comeDown(); if (cine?.stage === 'gift' && cine.s > 6) skip();
+  if ((day.wait += gone) > 120 || !(flight || cine || Math.abs(train.speed) > 0.1 || friends.some(q => q.state === 'hop') || bunny.state === 'hop')) fallAsleep();
+}
+const napping = on => { built().forEach(l => l.friends.forEach(f => (f.mesh.userData.nap = on))); bunny.mesh.userData.nap = on; };
+function fallAsleep() {
+  bookmark(); playtime.flush(); day.asleep = day.tired = day.evening = true; day.still = false; day.t = 0; whistle(false); held.clear(); fold(false); wmap.shut(); for (const d of [eraseBox, pauseBox]) if (d.open) d.close();
+  day.was = { view, zoom: orbit.zoom, head: look.active ? headMode : null, talk: talk.active }; if (look.active) look.toggle(); talk.stop(); if (playing) { setView(0); orbit.yaw = 1.75; orbit.zoom = 0.72; } setLever(0); /* the camera drifts round to see the sleepers' faces */ napping(true); audio.setBand(false); if (playing) say('goodnight', { now: true });
+  $('#snore span').textContent = save.name ? `Good night, ${save.name}!` : 'Good night!'; document.body.classList.add('asleep'); if (!sleepBox.open) sleepBox.showModal();
+}
+function wakeUp() {
+  day.asleep = day.tired = day.evening = false; day.told = 0; napping(false); document.body.classList.remove('asleep'); sleepBox.close(); hush(); setLever(0); if (!playing) return;
+  audio.setBand(true); setView(day.was.view); orbit.zoom = day.was.zoom; if (day.was.head) setHead(day.was.head); if (day.was.talk) void talk.start(); sfx.ding();
+}
+sleepBox.onclose = () => { if (day.asleep) sleepBox.showModal(); }; // Escape does not wake it
+$('#snore').onclick = () => { if (day.t < 4) return; day.t = 0; day.still = false; audio.initAudio(); audio.setBand(false); hush(); sfx.snore(); setTimeout(() => { if (day.asleep && !parentsBox.open) say('tomorrow', { now: true }); }, 2300); };
+parentsPage(parentsBox, { onOpen() { bookmark(); whistle(false); held.clear(); steer.x = steer.y = 0; fold(false); setTimeout(hush); }, onClose() { look.take(); look.yield(); day.tick = 1; hush(); } });
+
 const nudge = d => { look.yield(); setLever(lever + d); }, keys = { ArrowUp: () => nudge(1), w: () => nudge(1), ArrowDown: () => nudge(-1), s: () => nudge(-1), ArrowLeft: () => choose(0), a: () => choose(0), ArrowRight: () => choose(1), d: () => choose(1), c: () => $('#cam').click(), h: () => $('#head').click(), p: () => pause() };
 ['follow', 'roof', 'cabin', 'above'].forEach((v, i) => (keys[i + 1] = () => { told_you(COMMANDS[v][0]); COMMANDS[v][1](); }));
 /** Everything stands still and is silent until the big button, P or Escape. */
 const pauseBox = $('#paused');
-function pause() { if (!playing || pauseBox.open || eraseBox.open) return; bookmark(); whistle(false); held.clear(); steer.x = steer.y = 0; ptr.clear(); touchDot.classList.remove('up'); pauseBox.showModal(); audio.suspend(true); }
-$('#resume').onclick = () => pauseBox.close(); pauseBox.onclose = () => { look.take(); look.yield(); audio.suspend(document.hidden); };
+function pause() { if (!playing || pauseBox.open || eraseBox.open || day.asleep) return; bookmark(); whistle(false); held.clear(); steer.x = steer.y = 0; ptr.clear(); touchDot.classList.remove('up'); pauseBox.showModal(); audio.suspend(true); }
+$('#resume').onclick = () => pauseBox.close(); pauseBox.onclose = () => { look.take(); look.yield(); hush(); };
 addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey) return; const key = e.key.length === 1 ? e.key.toLowerCase() : e.key; // Caps Lock is fine
   if (pauseBox.open) { if (key === 'p' && !e.repeat) { e.preventDefault(); pauseBox.close(); } return; }
-  if (!playing || e.target.matches('input')) return;
+  if (!playing || day.asleep || parentsBox.open || e.target.matches('input')) return;
   if (eraseBox.open) return; if (key === 'f') { flight ? comeDown() : fly(); return; } if (flight && e.key.startsWith('Arrow')) { held.add(e.key); e.preventDefault(); return; } if (cine && e.key === 'Enter' && !e.target.closest('button')) { if (cine.stage === 'voyage') { cine.s = Math.max(cine.s, cine.v.seconds - 5); snap = true; } else skip(); e.preventDefault(); return; }
   if (e.key === ' ' && !e.target.closest('button')) { e.preventDefault(); if (!e.repeat) whistle(true); return; }
   const k = keys[key]; if (k) { e.preventDefault(); if (!e.repeat) k(); }
@@ -319,7 +354,7 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => { held.delete(e.key); if (e.key === ' ') whistle(false); }); addEventListener('blur', () => { whistle(false); held.clear(); });
 const more = $('#more'), fold = on => { document.body.classList.toggle('tools', on); more.setAttribute('aria-expanded', on); if (!on) paints.hidden = true; }; more.onclick = () => fold(!document.body.classList.contains('tools')); $('#view').addEventListener('pointerdown', () => fold(false));
 $('#fly').onclick = () => (flight ? comeDown() : fly());
-document.addEventListener('visibilitychange', () => { whistle(false); audio.suspend(document.hidden || pauseBox.open); });
+document.addEventListener('visibilitychange', () => { whistle(false); hush(); });
 
 // --- Touching the world ------------------------------------------------------
 // Driver's desk: the view above, big controls below. On a half-folded phone the split sits on the hinge.
@@ -560,7 +595,7 @@ function mountainStory(dt) {
 let flight = null, flySoon = false; const steer = { x: 0, y: 0 }, held = new Set();
 const boxedIn = () => { const e = path.locate(path.d), s = path.d - e.start; if (underSea(24, train.length + 4)) return true; if (e.seg === segs.T && s > T_IN - 16 && s < T_OUT + train.length + 3) return true; if (e.seg === segs.K1 && s > K_IN - 16) return true; const under = path.offsetTo(segs.K1, K_OUT); if (under !== null && under > -5 && under < train.length + 3) return true; const cave = path.offsetTo(segs.K3, 90); if (cave !== null && cave > -30 && cave < 55) return true; const tail = path.offsetTo(segs.C, world.tunnel.s1); return (e.seg === segs.C && s > world.tunnel.s0 - 14 && s < world.tunnel.s1 + 3) || (tail !== null && tail > -2 && tail < 3) || (e.seg === wild.seg && s > wild.seg.loop[0] - 14 && s < wild.seg.loop[1] + 3); };
 function fly() {
-  if (!playing || flight || cine) return; if (friends.some(f => f.state === 'hop') || bunny.state === 'hop') return;
+  if (!playing || flight || cine || day.tired) return; if (friends.some(f => f.state === 'hop') || bunny.state === 'hop') return;
   if (boxedIn()) { if (!flySoon) say('soon', { now: true }); flySoon = true; if (lever < 1) setLever(2); return; }
   flySoon = false; flight = train.route = new Flight(path, train.length, Math.abs(train.speed), land.id); passOver(); steer.x = steer.y = 0; orbit.yaw = orbit.pitch = 0; if (lever < 1) setLever(2); document.body.classList.add('flying'); say('fly', { now: true }); sfx.star(); sparks.burst(train.loco.group.position, 90, ['#ffffff', '#ffe9a8', '#bfe3ff'], 7, 1.2, 4);
 }
@@ -587,7 +622,7 @@ function slopeHere() { let y = 0; for (let i = 0; i < 6; i++) { path.at(path.d -
 const roll = { on: false, rest: 0 }, PAUSE = 1.4;
 const atPlatform = () => [...land.stops, ...(land === lands.snow ? [bunny.stop] : []), ...land.swaps].some(p => { const o = path.offsetTo(p.seg, p.s); return o !== null && o > -6 && o < 19; });
 function rolling(dt) {
-  if (lever !== 0 || cine || atPlatform()) { roll.on = false; roll.rest = 0; return false; }
+  if (lever !== 0 || cine || day.tired || atPlatform()) { roll.on = false; roll.rest = 0; return false; }
   const s = onMountain(), l = wild.seg.loop; if (s !== null && s > l[0] - 6 && s < l[1] + 34) return false; // the loop looks after itself
   const slope = slopeHere();
   if (!roll.on) { roll.rest = Math.abs(train.speed) < 0.1 && slope > 0.045 ? roll.rest + dt : 0; if (roll.rest < PAUSE) return false; roll.on = true; if (slope > 0.12) say('rolling', { now: true }); }
@@ -699,7 +734,7 @@ const overThere = pointer.clone(); overThere.traverse(o => { if (o.material) { o
 const walker = engineer(); walker.visible = false; scene.add(walker);
 /** The engineer hops off, crosses the footbridge and climbs into the other train. */
 function change(want) {
-  const soon = rollingIn(); if (!soon || (want && want !== soon.to)) return; const q = parked(); if (!q) { wantSwap = soon.to; return; } wantSwap = null; const v = voyages[q.voyage]; if (v && v.rider === land.id) return setOff(v, 1, () => { raise(q.to, true); beside(q.to); walkOver(q); }); raise(q.to, true); beside(q.to); walkOver(q);
+  const soon = rollingIn(); if (day.tired || !soon || (want && want !== soon.to)) return; const q = parked(); if (!q) { wantSwap = soon.to; return; } wantSwap = null; const v = voyages[q.voyage]; if (v && v.rider === land.id) return setOff(v, 1, () => { raise(q.to, true); beside(q.to); walkOver(q); }); raise(q.to, true); beside(q.to); walkOver(q);
 }
 /** The train of another land waits where it meets this one. */
 function beside(id) { const l = lands[id], other = l.swaps.find(x => x.to === land.id), v = Object.values(voyages).find(q => q.rider === id); if (v) { v.set(v.far === land.id ? 1 : 0); l.train.carry = v.carry; } /* the journey ends where she is */ if (l.at === other || l.train.route) return; l.at = other; l.train.path = l.path = new Path(other.seg, other.s); l.train.speed = 0; l.train.place(0); }
@@ -742,7 +777,7 @@ const beamDir = SUN.clone(), LIGHT = { snow: { sky: '#a3b8ff', low: '#c9b4dc', h
 let dayNow = 0; const THAI_BOX = { x0: -470, x1: -252, z0: -140, z1: 90 }, SKY = Object.fromEntries(['d0', 'd1', 'd2', 'd3'].map(k => [k, skyMat.uniforms[k].value.clone()])), mixed = {}, m1 = new THREE.Color(), m2 = new THREE.Color();
 const blend = (a, b, k) => { for (const q in a) mixed[q] = typeof a[q] === 'number' ? a[q] + (b[q] - a[q]) * k : '#' + m1.set(a[q]).lerp(m2.set(b[q]), k).getHexString(); return mixed; };
 function surroundings(dt) {
-  const x = camera.position.x, inHere = !playing ? land !== lands.snow || path.locate(path.d).seg === segs.T : indoors(), c = inHere ? Math.min(smooth(-103, -122, x), smooth(-263, -244, x)) : 0, evening = (land.place?.party > 0 && cine) || dusk > 0 ? 0.12 : 1; dayNow += (evening - dayNow) * Math.min(1, dt * (dusk > 0 ? 2 : 0.8)); const z = camera.position.z, off = a => Math.hypot(Math.max(a.x0 - x, 0, x - a.x1), Math.max(a.z0 - z, 0, z - a.z1)); let farL = null, farK = 0; for (const l of Object.values(lands)) if (l.far) { const k = smooth(95, 0, off(l.area)); if (k > farK) { farK = k; farL = l; } }
+  const x = camera.position.x, inHere = !playing ? land !== lands.snow || path.locate(path.d).seg === segs.T : indoors(), c = inHere ? Math.min(smooth(-103, -122, x), smooth(-263, -244, x)) : 0, evening = (land.place?.party > 0 && cine) || dusk > 0 || day.evening ? 0.12 : 1; dayNow += (evening - dayNow) * Math.min(1, dt * (dusk > 0 ? 2 : day.evening ? 0.25 : 0.8)); const z = camera.position.z, off = a => Math.hypot(Math.max(a.x0 - x, 0, x - a.x1), Math.max(a.z0 - z, 0, z - a.z1)); let farL = null, farK = 0; for (const l of Object.values(lands)) if (l.far) { const k = smooth(95, 0, off(l.area)); if (k > farK) { farK = k; farL = l; } }
   const away = Math.max(farK, smooth(-125, -235, x)), d = away * Math.max(0.12, dayNow);
   const e = path.locate(path.d), s = path.d - e.start, mine = land === lands.snow, close = mine ? e.seg === segs.T && s > T_IN - 95 || (path.offsetTo(segs.T, T_OUT) ?? 99) < 60 : e.seg === segs.K1 || (path.offsetTo(segs.K1, K_OUT) ?? 99) < 70 || (e.seg === segs.K4);
   overThere.visible = !!offered && !cine && !!lands[offered.to].train && voyages[offered.voyage]?.rider !== land.id; if (overThere.visible) { const t = lands[offered.to].train.loco.group.position; overThere.position.set(t.x, t.y + 7.4 + Math.abs(Math.sin(time * 3)) * 1.2, t.z); overThere.rotation.y = time * 1.5; }
@@ -802,7 +837,7 @@ function step(dt) {
     } else { if (!look.active) look.yaw = look.pitch = look.roll = 0; if (whistleHead) whistle(whistleHead = false); }
     if (flySoon && !boxedIn()) fly();
     if (!flight && !rolling(dt)) { const goal = targetSpeed(), rate = Math.abs(goal) < Math.abs(train.speed) || goal * train.speed < 0 ? 6.5 : onMountain() !== null ? 8 : 3.2, dv = goal - train.speed; train.speed += Math.sign(dv) * Math.min(Math.abs(dv), rate * dt); }
-    train.notch = lever; train.whistling = whistling; if (train.inside !== (view === 2 && !filming())) train.setInside(view === 2 && !filming()); if (flight) flightStep(dt); else { train.move(dt); story(dt); } audio.setTempo(Math.min(1, Math.abs(train.speed) / 11)); flyPast(dt);
+    train.notch = lever; train.whistling = whistling; if (train.inside !== (view === 2 && !filming())) train.setInside(view === 2 && !filming()); if (flight) flightStep(dt); else { train.move(dt); if (!day.asleep || cine) story(dt); } audio.setTempo(Math.min(1, Math.abs(train.speed) / 11)); flyPast(dt);
     const v = Math.abs(train.speed);
     if (Math.floor(train.travel / 1.35) !== chuff) { chuff = Math.floor(train.travel / 1.35); train.loco.diesel ? sfx.purr(v / 11) : sfx.chuff(v / 11); const c = train.loco.group.localToWorld(train.loco.chimney.clone()); if (!train.loco.diesel || chuff % 3 === 0) puff(c, V(Math.random() - 0.5, 3.2, Math.random() - 0.5), train.loco.diesel ? 0.6 : 1.25, train.loco.diesel ? 1.1 : 1.8); }
     if (train.speed < -0.3 && (beepT -= dt) < 0) { beepT = 0.7; sfx.beep(); }
@@ -858,10 +893,10 @@ void prepareSurfaces(scene); addEventListener('resize', resize); if (folded.matc
 let last = performance.now(), slow = 0, touched = 0, front = document.hasFocus();
 for (const e of ['pointerdown', 'pointermove', 'keydown', 'wheel']) addEventListener(e, () => (touched = performance.now()), { passive: true, capture: true });
 addEventListener('focus', () => (front = true)); addEventListener('blur', () => (front = false));
-const pace = now => { if (pauseBox.open) return 12; const moving = playing && (flight || cine || Math.abs(train.speed) > 0.1); return moving ? (front ? 60 : 30) : !front && !look.active ? 12 : now - touched < 1200 && playing ? 60 : 30; };
+const pace = now => { if (pauseBox.open || parentsBox.open) return 12; if (day.asleep) return day.t < 20 ? 30 : 2; const moving = playing && (flight || cine || Math.abs(train.speed) > 0.1); return moving ? (front ? 60 : 30) : !front && !look.active ? 12 : now - touched < 1200 && playing ? 60 : 30; };
 renderer.setAnimationLoop(now => {
   const fps = pace(now); if (now - last < 1000 / fps - 3) return;
-  const raw = (now - last) / 1000; last = now; if (!pauseBox.open) step(Math.min(raw, 0.1)); if (shadowTick++ % 2 === 0) renderer.shadowMap.needsUpdate = true; composer.render();
+  const raw = (now - last) / 1000; last = now; playTime(Math.min(raw, 1)); if (!pauseBox.open && !parentsBox.open) step(Math.min(raw, 0.1)); if (shadowTick++ % 2 === 0) renderer.shadowMap.needsUpdate = true; composer.render();
   if (fps === 60 && raw < 0.2) slow = raw > 0.024 ? slow + 1 : Math.max(0, slow - 2);
   if (slow > 75) { slow = 0; if (ao.enabled) ao.enabled = false; else if (ratio > 1) { quality = Math.max(1, ratio - 0.35); resize(); } }
 });
@@ -870,4 +905,4 @@ $('#title h1').textContent = lands[startLand].title[0]; $('#title p').textConten
 loadVoices(save.name, (state, p) => {
   const v = $('#voices'); v.hidden = state === 'ready'; v.style.setProperty('--p', p * 100 + '%'); v.querySelector('span').textContent = state === 'failed' ? 'Voices could not load' : 'Teaching everyone to talk…'; if (state === 'failed') setTimeout(() => (v.hidden = true), 5000);
 });
-window.game = { wmap, segs,  voyages, sailing, findGoal, orbit, wearGifts, tap, get cine() { return cine; }, roll, setView, locked, slopeHere, atPlatform, get view() { return view; }, get upcoming() { return upcoming; }, choose, fly, land: comeDown, lands, change, landFinale, passOver, startPass: () => { passT = 0; }, thai, mountain, get here() { return land.id; }, get path() { return path; }, get train() { return train; }, get friends() { return friends; }, thaiG, snowG, caveG, camera, steer, pace, get flight() { return flight; }, raise, built, wipe: () => { wiped = true; }, bunny, wild, step, world, setLever, setSwitch, switches, save, look, scene, renderer, composer, ao, bloom, audio, claus, say, findName, findAnswer, setName, whenReady, hasLine, nameTime, findCommand, command, talk, hands, HandSignals, transcribe, prepareEar, get quality() { return { ao: ao.enabled, ratio }; }, get cine() { return cine; }, get lever() { return lever; } };
+window.game = { playtime, playTime, day, wmap, segs,  voyages, sailing, findGoal, orbit, wearGifts, tap, get cine() { return cine; }, roll, setView, locked, slopeHere, atPlatform, get view() { return view; }, get upcoming() { return upcoming; }, choose, fly, land: comeDown, lands, change, landFinale, passOver, startPass: () => { passT = 0; }, thai, mountain, get here() { return land.id; }, get path() { return path; }, get train() { return train; }, get friends() { return friends; }, thaiG, snowG, caveG, camera, steer, pace, get flight() { return flight; }, raise, built, wipe: () => { wiped = true; }, bunny, wild, step, world, setLever, setSwitch, switches, save, look, scene, renderer, composer, ao, bloom, audio, claus, say, findName, findAnswer, setName, whenReady, hasLine, nameTime, findCommand, command, talk, hands, HandSignals, transcribe, prepareEar, get quality() { return { ao: ao.enabled, ratio }; }, get cine() { return cine; }, get lever() { return lever; } };

@@ -117,6 +117,8 @@ export const LINES = {
   mali_whale: ['mali', 'Look, whales! They are the biggest animals in the whole world. And those little lights are jellyfish!'],
   mali_over_canada: ['mali', 'Look down! That is Vancouver Island, in Canada! So many tall trees!'],
   mali_rolling: ['mali', 'Oh oh! We are rolling backwards! Push the lever up!'],
+  sunset: ['jingle', "The sun is going down. Let's have one more adventure!"], sleepy: ['jingle', "I am getting sleepy. Let's stop at the next station."], goodnight: ['jingle', 'Good night{n}! Sleep well. I will wait right here for you.'], tomorrow: ['jingle', 'Shhh! Everyone is sleeping. See you tomorrow!'],
+  mali_sunset: ['mali', "The sun is going down. Let's have one more adventure!"], mali_sleepy: ['mali', "I am getting sleepy. Let's stop at the next station."], mali_goodnight: ['mali', 'Good night{n}! Sleep well. I will wait right here for you.'], mali_tomorrow: ['mali', 'Shhh! Everyone is sleeping. See you tomorrow!'],
   ...FAR_LINES,
   isit: ['jingle', '{N}!'],
   again: ['jingle', 'Oops, sorry! Tell me your name one more time.'],

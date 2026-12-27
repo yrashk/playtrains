@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { Kit, ball, cone, cyl, torus, box } from './kit.js';
 
-function critter({ fur, belly, foot = fur, scarf, face, fluff = 0.06 }, extraBody, extraHead, furry = true) {
+function critter({ fur, belly, foot = fur, scarf, face, fluff = 0.06, lid = fur }, extraBody, extraHead, furry = true) {
   const g = new THREE.Group(), b = new Kit(), h = new Kit(); b.furs = h.furs = new Set([fur, belly, scarf]);
   b.add(ball(0.5), fur, 0, 0.55, 0, { s: [1, 1.08, 0.92] })
     .add(ball(0.4), belly, 0, 0.52, 0.17, { s: [0.92, 1.05, 0.85] })
@@ -15,13 +15,15 @@ function critter({ fur, belly, foot = fur, scarf, face, fluff = 0.06 }, extraBod
   extraHead(h);
   const body = b.mesh(), head = h.mesh();
   head.position.y = 1.0;
+  const lk = new Kit(), owl = face === 'owl', lx = 0.19, ly = owl ? 0.4 : 0.42; // eyelids, for the night
+  lk.pair(ball(owl ? 0.17 : 0.135, 14), lid, lx, ly, owl ? 0.43 : 0.48, { s: [1, 1.05, owl ? 1.15 : 1] }).pair(new THREE.TorusGeometry(owl ? 0.1 : 0.075, 0.016, 6, 14, Math.PI), '#1d1426', lx, ly, owl ? 0.595 : 0.6, { r: [0.1, 0, Math.PI] }); const lids = lk.mesh(); lids.visible = false; head.add(lids);
   const arms = [1, -1].map(s => {
     const ak = new Kit(); ak.furs = b.furs; ak.add(ball(0.15, 14), fur, 0, -0.2, 0, { s: [0.9, 1.7, 0.9] }); const a = ak.mesh(); if (furry) a.add(ak.fur(fluff));
     a.position.set(s * 0.46, 0.82, 0.05); a.rotation.z = s * 0.4; g.add(a); return a;
   });
   if (furry) { body.add(b.fur(fluff)); head.add(h.fur(fluff)); }
   g.add(body, head);
-  g.userData = { body, head, arms };
+  g.userData = { body, head, arms, lids };
   return g;
 }
 
@@ -30,7 +32,7 @@ export const ANIMALS = {
     b => b.add(ball(0.24), '#f0803c', 0.1, 0.45, -0.6, { s: [0.9, 0.9, 1.8], r: [0.5, 0, 0] }).add(ball(0.17), '#fff3e2', 0.1, 0.68, -0.92),
     h => h.pair(cone(0.2, 0.45, 8), '#f0803c', 0.32, 0.86, 0, { r: [0, 0, -0.3] }).pair(cone(0.11, 0.28, 8), '#5a2f28', 0.32, 0.86, 0.09, { r: [0, 0, -0.3] })
       .add(ball(0.24), '#fff3e2', 0, 0.22, 0.4, { s: [1, 0.75, 1.1] }).add(ball(0.08, 10), '#2a1b22', 0, 0.29, 0.68, { pbr: [0.15, 0, 0] }), furry),
-  penguin: furry => critter({ fur: '#2c3454', belly: '#ffffff', foot: '#ffa52e', scarf: '#e33b4e', fluff: 0.025 }, null,
+  penguin: furry => critter({ fur: '#2c3454', belly: '#ffffff', foot: '#ffa52e', scarf: '#e33b4e', fluff: 0.025, lid: '#ffffff' }, null,
     h => h.pair(ball(0.26), '#ffffff', 0.17, 0.35, 0.27, { s: [1, 1.15, 0.8] }).add(cone(0.12, 0.3, 10), '#ffa52e', 0, 0.28, 0.6, { r: [Math.PI / 2, 0, 0] })
       .pair(ball(0.085, 10), '#1d1a2b', 0.18, 0.42, 0.47).pair(ball(0.03, 6), '#ffffff', 0.155, 0.46, 0.555), furry),
   bear: furry => critter({ fur: '#f6f7ff', belly: '#ffffff', scarf: '#3f7de0' },
@@ -56,7 +58,8 @@ export const ANIMALS = {
 
 /** Idle bounce; `joy` 0..1 makes it bigger and lifts the arms. */
 export function animate(a, t, joy) {
-  const { body, head, arms } = a.userData, p = Math.sin(t);
+  const { body, head, arms, lids, nap } = a.userData; if (nap) { t *= 0.28; joy = 0; } const p = Math.sin(t); // asleep: slow breath, chin down
+  if (lids) { lids.visible = !!nap; head.rotation.x = nap ? 0.24 : 0; }
   body.scale.set(1 - p * 0.03, 1 + p * 0.04, 1 - p * 0.03);
   head.position.y = 1 + p * 0.05; head.rotation.z = Math.sin(t / 2) * (0.08 + joy * 0.12);
   arms[0].rotation.z = 0.4 + joy * (1.9 + Math.sin(t * 2) * 0.4);

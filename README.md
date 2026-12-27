@@ -15,6 +15,12 @@ Voice control (microphone button): "go", "stop", "faster", "slower", "back", "le
 Mountain line: go right at the pond, then right again. Stop at the summit for the bunny, and catch all 12 stars.
 Bin button: erase the name, friends and everything else, after a question.
 
+### Play time, for parents
+
+Hold the button with two people (in the ••• menu, or on the sleeping screen) for three seconds, then answer the sum. There you can set the play time per day, bedtime hours, and a PIN instead of the sum; add ten minutes; or finish now. Everything is off until you set it.
+A small sun sinks as the time runs out. The train says when five minutes are left, evening falls in the last minute, then the train stops and everyone goes to sleep. A flight, a voyage or a finale may end first (two minutes at most). Paused time, the title screen, hidden tabs, and a parked train that nobody has touched for two minutes do not count. A new day begins at four in the night; during bedtime hours the train sleeps on.
+The settings are in this browser only, apart from the game's save, so the bin button does not give time back. Clearing the browser's data removes them, and that is also the only way to remove a forgotten PIN. For a strict lock use the device's own parental controls.
+
 An internet connection is needed. These load from CDNs and run on the device:
 - three.js 0.180.0 (MIT)
 - Voices: recorded once with Kokoro-82M (Apache-2.0) and shipped in `voices/`, about 1 MB per country, so phones and tablets speak at once. On computers the model itself (kokoro-js 1.2.1, about 92 MB once) also puts her name into the sentences; phones and tablets leave the name out. `SOUNDS` in `src/voice.js` corrects words the model misreads, such as Fjell and pryvit. After changing a sentence: run `tools/keep-voices.py <folder>`, open `tools/record.html`, then run `tools/pack-voices.py <folder>`
