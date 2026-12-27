@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#1b1d45">
 <title>Jingle the Christmas Train</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚂</text></svg>">
-<link rel="stylesheet" href="style.css?v=9c93f7c4">
+<link rel="stylesheet" href="style.css?v=271fd196">
 <script type="importmap">{ "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/",
@@ -30,7 +30,7 @@
   "./src/helper.js": "./src/helper.js?v=8a8ad075",
   "./src/kit.js": "./src/kit.js?v=3e088dc9",
   "./src/land-kit.js": "./src/land-kit.js?v=40a10435",
-  "./src/main.js": "./src/main.js?v=91b92d34",
+  "./src/main.js": "./src/main.js?v=538951f1",
   "./src/mountain.js": "./src/mountain.js?v=d8e39ca0",
   "./src/name.js": "./src/name.js?v=bacfe782",
   "./src/norway.js": "./src/norway.js?v=f00038c9",
@@ -104,11 +104,12 @@
 </section>
 <section id="ways" role="dialog" aria-labelledby="wayask" hidden><div id="wayicon"></div><h2 id="wayask"></h2><p id="wayheard" role="status"></p><div class="row"><button id="wayno">No</button><button id="wayyes">Yes!</button></div></section>
 <dialog id="erase" aria-labelledby="erasetitle"><h2 id="erasetitle">Start all over?</h2><p>This erases your name, your friends and your golden bell.</p><div><button id="keep" autofocus>No, keep it</button><button id="sure">Yes, erase</button></div></dialog>
+<dialog id="paused" aria-label="The game is paused"><button id="resume" aria-label="Go on playing" autofocus><svg viewBox="0 0 24 24"><path d="M8 5l12 7-12 7z"/></svg><span>Paused</span></button></dialog>
 <div id="voices" role="status" hidden><i></i><span></span></div>
 <script>
 // Hosted without the speed headers? Let sw.js add them, reload once, then start.
 (async () => {
-  const start = () => { const s = document.createElement('script'); s.type = 'module'; s.src = 'src/main.js?v=91b92d34'; s.onload = () => delete sessionStorage.retry; s.onerror = () => { const n = +(sessionStorage.retry ?? 0); if (n < 3) { sessionStorage.retry = n + 1; setTimeout(() => location.reload(), 800); } }; document.body.append(s); }; // a lost connection: try again
+  const start = () => { const s = document.createElement('script'); s.type = 'module'; s.src = 'src/main.js?v=538951f1'; s.onload = () => delete sessionStorage.retry; s.onerror = () => { const n = +(sessionStorage.retry ?? 0); if (n < 3) { sessionStorage.retry = n + 1; setTimeout(() => location.reload(), 800); } }; document.body.append(s); }; // a lost connection: try again
   if (window.crossOriginIsolated || !navigator.serviceWorker || !isSecureContext || sessionStorage.isolated) return start();
   sessionStorage.isolated = 1;
   try { await navigator.serviceWorker.register('sw.js'); await Promise.race([navigator.serviceWorker.ready, new Promise((_, no) => setTimeout(no, 5000))]); location.reload(); } catch { start(); }

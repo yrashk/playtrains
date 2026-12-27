@@ -8,7 +8,7 @@ Start the game from this folder, then open http://localhost:8765
 
 (`serve.py` sends two headers that let the speech models use several cores, which makes them about three times faster. On hosts that cannot send them, such as GitHub Pages, `sw.js` adds them.)
 
-Controls: lever or ↑/↓ for speed, picture cards or ←/→ for the track, space to whistle, C to change view, drag to look around.
+Controls: lever or ↑/↓ for speed, picture cards or ←/→ for the track, space to whistle, C for the next view or 1–4 for one of them (following, on top, in the cabin, from the sky), H for the next head control setting, F to fly, P to pause, drag to look around.
 The eye button switches between following, on top, in the cabin and from the sky. The map and the round picture always point to the next stop. Small badges on the map are the stations where trains are changed, with a picture of the land they lead to. Tap the map (or say "map") to see the whole world: every country with its rails, the friends found there and where the train is now. Tap a country to look closer.
 Head control (face button) has three settings, one press each: off, **look around** (the head only moves the view), and **look and drive** (the head also drives the train). The game remembers which of the two was used last. When driving: turn or nod to look, keep turning to look all the way round, tilt to choose a track, lean in or back for speed, raise eyebrows to whistle. When driving, a still palm stops the train and waving blows the whistle.
 Voice control (microphone button): "go", "stop", "faster", "slower", "back", "left", "right", "mountain", "tunnel", "reindeer", "map", "whistle", "poof poof", "change the tune", "start over".

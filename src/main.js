@@ -277,7 +277,7 @@ const look = headCamera(s => {
 }); look.state = 'off';
 $('#head').onclick = () => { setHead({ off: 'look', look: 'drive', drive: 'off' }[headMode]); told_you({ off: '😴', look: '👀', drive: '🚂' }[headMode]); }; $('#center').onclick = () => { look.center(); orbit.yaw = orbit.pitch = 0; };
 // Hand signals share the head camera: a still palm stops the train, waving blows the whistle
-const hands = handCamera(look.video, () => { if (playing && lever !== 0) { setLever(0); told_you('✋'); } });
+const hands = handCamera(look.video, () => { if (playing && !pauseBox.open && lever !== 0) { setLever(0); told_you('✋'); } });
 let toldT; function told_you(icon) { const e = $('#said'); e.textContent = icon; e.classList.add('up'); clearTimeout(toldT); toldT = setTimeout(() => e.classList.remove('up'), 900); }
 const COMMANDS = {
   reset: ['🧹', askErase], stop: ['✋', () => setLever(0)], go: ['⬆️', () => setLever(Math.max(2, lever))], back: ['⬇️', () => setLever(-1)], faster: ['🚀', () => setLever(lever < 0 ? 1 : lever + 1)], slower: ['🐢', () => setLever(lever > 0 ? lever - 1 : 0)],
@@ -289,7 +289,7 @@ const COMMANDS = {
 function toReindeer() { for (const to of ['norway', 'snow']) { const sw = switches.find(q => (q.land ?? 'snow') === land.id && q.cross === to); if (!sw) continue; if (land === lands.snow) setSwitch(switches[0], 1); return setSwitch(sw, sw.out); } }
 /** Set the way to a neighbour land. */
 function crossing(to) { const sw = switches.find(q => (q.land ?? 'snow') === land.id && to.includes(q.cross)) ?? switches.find(q => (q.land ?? 'snow') === land.id && q.cross); if (sw) setSwitch(sw, sw.out); }
-const command = c => { if (!playing || eraseBox.open) return; told_you(COMMANDS[c][0]); look.yield(); COMMANDS[c][1](); };
+const command = c => { if (!playing || eraseBox.open || pauseBox.open) return; told_you(COMMANDS[c][0]); look.yield(); COMMANDS[c][1](); };
 let talkTold = false;
 const talk = voiceCommands({ onCommand: command, loud: () => whistling || audio.loudness() > 0.12, line: () => (say.speaker ? say.line : ''),
   onVoice: on => audio.soften(on ? 0.2 : talk.active ? 0.6 : 1), onMiss: text => { const t = text.replace(/\[[^\]]*\]|\([^)]*\)/g, '').trim(); if (/[a-z]/i.test(t) && t.split(/\s+/).length < 5) told_you('👂 ' + t); }, onState: (s, p) => {
@@ -300,18 +300,24 @@ const talk = voiceCommands({ onCommand: command, loud: () => whistling || audio.
 talk.answer = text => { if (!eraseBox.open) return false; const a = findAnswer(text); if (a?.yes) void eraseAll(); else if (a?.no) eraseBox.close(); return true; };
 $('#talk').hidden = !navigator.mediaDevices?.getUserMedia || !isSecureContext; $('#talk').onclick = () => (talk.active ? talk.stop() : void talk.start());
 
-const nudge = d => { look.yield(); setLever(lever + d); }, keys = { ArrowUp: () => nudge(1), w: () => nudge(1), ArrowDown: () => nudge(-1), s: () => nudge(-1), ArrowLeft: () => choose(0), a: () => choose(0), ArrowRight: () => choose(1), d: () => choose(1), c: () => $('#cam').click() };
+const nudge = d => { look.yield(); setLever(lever + d); }, keys = { ArrowUp: () => nudge(1), w: () => nudge(1), ArrowDown: () => nudge(-1), s: () => nudge(-1), ArrowLeft: () => choose(0), a: () => choose(0), ArrowRight: () => choose(1), d: () => choose(1), c: () => $('#cam').click(), h: () => $('#head').click(), p: () => pause() };
+['follow', 'roof', 'cabin', 'above'].forEach((v, i) => (keys[i + 1] = () => { told_you(COMMANDS[v][0]); COMMANDS[v][1](); }));
+/** Everything stands still and is silent until the big button, P or Escape. */
+const pauseBox = $('#paused');
+function pause() { if (!playing || pauseBox.open || eraseBox.open) return; bookmark(); whistle(false); held.clear(); steer.x = steer.y = 0; ptr.clear(); touchDot.classList.remove('up'); pauseBox.showModal(); audio.suspend(true); }
+$('#resume').onclick = () => pauseBox.close(); pauseBox.onclose = () => { look.take(); look.yield(); audio.suspend(document.hidden); };
 addEventListener('keydown', e => {
-  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.metaKey || e.ctrlKey || e.altKey) return; const key = e.key.length === 1 ? e.key.toLowerCase() : e.key; // Caps Lock is fine
+  if (pauseBox.open) { if (key === 'p' && !e.repeat) { e.preventDefault(); pauseBox.close(); } return; }
   if (!playing || e.target.matches('input')) return;
-  if (eraseBox.open) return; if (e.key === 'f') { flight ? comeDown() : fly(); return; } if (flight && e.key.startsWith('Arrow')) { held.add(e.key); e.preventDefault(); return; } if (cine && e.key === 'Enter' && !e.target.closest('button')) { if (cine.stage === 'voyage') { cine.s = Math.max(cine.s, cine.v.seconds - 5); snap = true; } else skip(); e.preventDefault(); return; }
+  if (eraseBox.open) return; if (key === 'f') { flight ? comeDown() : fly(); return; } if (flight && e.key.startsWith('Arrow')) { held.add(e.key); e.preventDefault(); return; } if (cine && e.key === 'Enter' && !e.target.closest('button')) { if (cine.stage === 'voyage') { cine.s = Math.max(cine.s, cine.v.seconds - 5); snap = true; } else skip(); e.preventDefault(); return; }
   if (e.key === ' ' && !e.target.closest('button')) { e.preventDefault(); if (!e.repeat) whistle(true); return; }
-  const k = keys[e.key]; if (k) { e.preventDefault(); if (!e.repeat) k(); }
+  const k = keys[key]; if (k) { e.preventDefault(); if (!e.repeat) k(); }
 });
 addEventListener('keyup', e => { held.delete(e.key); if (e.key === ' ') whistle(false); }); addEventListener('blur', () => { whistle(false); held.clear(); });
 const more = $('#more'), fold = on => { document.body.classList.toggle('tools', on); more.setAttribute('aria-expanded', on); if (!on) paints.hidden = true; }; more.onclick = () => fold(!document.body.classList.contains('tools')); $('#view').addEventListener('pointerdown', () => fold(false));
 $('#fly').onclick = () => (flight ? comeDown() : fly());
-document.addEventListener('visibilitychange', () => { whistle(false); audio.suspend(document.hidden); });
+document.addEventListener('visibilitychange', () => { whistle(false); audio.suspend(document.hidden || pauseBox.open); });
 
 // --- Touching the world ------------------------------------------------------
 // Driver's desk: the view above, big controls below. On a half-folded phone the split sits on the hinge.
@@ -850,10 +856,10 @@ void prepareSurfaces(scene); addEventListener('resize', resize); if (folded.matc
 let last = performance.now(), slow = 0, touched = 0, front = document.hasFocus();
 for (const e of ['pointerdown', 'pointermove', 'keydown', 'wheel']) addEventListener(e, () => (touched = performance.now()), { passive: true, capture: true });
 addEventListener('focus', () => (front = true)); addEventListener('blur', () => (front = false));
-const pace = now => { const moving = playing && (flight || cine || Math.abs(train.speed) > 0.1); return moving ? (front ? 60 : 30) : !front && !look.active ? 12 : now - touched < 1200 && playing ? 60 : 30; };
+const pace = now => { if (pauseBox.open) return 12; const moving = playing && (flight || cine || Math.abs(train.speed) > 0.1); return moving ? (front ? 60 : 30) : !front && !look.active ? 12 : now - touched < 1200 && playing ? 60 : 30; };
 renderer.setAnimationLoop(now => {
   const fps = pace(now); if (now - last < 1000 / fps - 3) return;
-  const raw = (now - last) / 1000; last = now; step(Math.min(raw, 0.1)); if (shadowTick++ % 2 === 0) renderer.shadowMap.needsUpdate = true; composer.render();
+  const raw = (now - last) / 1000; last = now; if (!pauseBox.open) step(Math.min(raw, 0.1)); if (shadowTick++ % 2 === 0) renderer.shadowMap.needsUpdate = true; composer.render();
   if (fps === 60 && raw < 0.2) slow = raw > 0.024 ? slow + 1 : Math.max(0, slow - 2);
   if (slow > 75) { slow = 0; if (ao.enabled) ao.enabled = false; else if (ratio > 1) { quality = Math.max(1, ratio - 0.35); resize(); } }
 });
