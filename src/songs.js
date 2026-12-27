@@ -80,6 +80,14 @@ export const TUNES = {
       A.5 B.5 C'.5 A.5 | A.5 E.5 E1 | E.5 G.5 B.5 G.5 | A1 A1 | C'.5 C'.5 G.5 G.5 | B.5 G.5 D1 | E.5 F.5 G.5 B.5 | A2 |
       E.5 A.5 C'.5 A.5 | F.5 A.5 D'1 | B.5 G.5 E.5 G.5 | A.5 C'.5 E1 | G.5 C'.5 G.5 E.5 | D.5 G.5 B1 | E.5 G.5 B.5 G.5 | A2`),
   ],
+  moon: [
+    song('Au clair de la lune', 4, 0.56, 'C G C C G C C C G C Dm D G C G C', `
+      C1 C1 C1 D1 | E2 D2 | C1 E1 D1 D1 | C4 | C1 C1 C1 D1 | E2 D2 | C1 E1 D1 D1 | C4 | D1 D1 D1 D1 | a2 a2 | D1 C1 b1 a1 | g4 | C1 C1 C1 D1 | E2 D2 | C1 E1 D1 D1 | C4`),
+    song('Twinkle, Twinkle, Little Star', 4, 0.6, 'C F G C C G C G C F G C', `
+      C1 C1 G1 G1 | A1 A1 G2 | F1 F1 E1 E1 | D1 D1 C2 | G1 G1 F1 F1 | E1 E1 D2 | G1 G1 F1 F1 | E1 E1 D2 | C1 C1 G1 G1 | A1 A1 G2 | F1 F1 E1 E1 | D1 D1 C2`),
+    song("Luna's Waltz", 3, 0.6, 'C Em F C Am Em F G C Em F Fm C G C C', `
+      E1 G1 B1 | B2 G1 | A1 C'1 E'1 | G3 | C'2 B1 | B1 G1 E1 | F1 A1 C'1 | D'3 | E1 G1 B1 | B2 G1 | A1 C'1 E'1 | D#'1 C'1 G#1 | G2 E1 | F1 E1 D1 | C3 | C'3`),
+  ],
   japan: [
     song('Sakura Sakura', 4, 0.66, 'Am Am Am F Am E Am F Am E Am Am F E', `
       A1 A1 B2 | A1 A1 B2 | A1 B1 C'1 B1 | A1 B.5 A.5 F2 | E1 C1 E1 F1 | E1 E.5 C.5 b2 | A1 B1 C'1 B1 | A1 B.5 A.5 F2 | E1 C1 E1 F1 | E1 E.5 C.5 b2 | A1 A1 B2 | A1 A1 B2 | E1 F1 B.5 A.5 F1 | E4`),

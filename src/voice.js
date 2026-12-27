@@ -73,6 +73,8 @@ export const LINES = {
   passby: ['jingle', 'Look up! That is Mali, flying over the mountain!'],
   world: ['jingle', 'This is our whole world{n}! Look, there is our train!'],
   pole: ['jingle', 'Left goes around the frozen pond. Right goes to the reindeer station!'],
+  moonport: ['jingle', 'Left goes to the Moonport! A real rocket is waiting there! Right goes to the reindeer station!'],
+  swap_moon: ['jingle', 'That silver train is Luna! She lives on the Moon! Do you want to fly there in a rocket? Tap the picture!'],
   swap_norway: ['jingle', 'That red train is Fjell, from Norway! Do you want to fly there with the reindeer? Tap the picture!'],
   over_norway: ['jingle', 'Look down there! That is Norway, with tall mountains and waterfalls!'],
   over_thai: ['jingle', 'Look down there! That is Thailand! It is warm and sunny.'],

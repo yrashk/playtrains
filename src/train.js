@@ -175,7 +175,7 @@ export class Train {
       if (i) d -= i === 1 ? 4.75 : LEN.wagon;
       way.at(d - c.bogie, b); if (this.route && !i) way.at(d, a).multiplyScalar(2).sub(b); else way.at(d + c.bogie, a); // nothing lies ahead of a flying engine
       way.up(d, c.group.up); if (this.carry && !this.route) { a.applyMatrix4(this.carry); b.applyMatrix4(this.carry); c.group.up.transformDirection(this.carry); } c.group.position.lerpVectors(a, b, 0.5); c.group.lookAt(a);
-      c.body.position.y = Math.sin(this.travel * 2.4 + i * 1.7) * 0.025 * Math.min(1, v / 3);
+      c.body.position.y = Math.sin(this.travel * 2.4 + i * 1.7) * 0.025 * Math.min(1, v / 3); if (this.bounce) c.body.position.y += Math.abs(Math.sin(this.travel * 0.24 - i * 0.7)) * 0.3 * Math.min(1, v / 4); // so light that she bobs on her springs
       c.body.rotation.z = Math.sin(this.travel * 0.9 + i) * 0.014 * Math.min(1, v / 3);
       for (const w of c.wheels) w.rotation.x = this.travel / w.userData.r;
     });

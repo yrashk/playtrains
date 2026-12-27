@@ -11,7 +11,7 @@ const WORDS = [
   ['back', /\b(reverse|back|backwards?|back up)\b/], ['mountain', /\b(mountains?|roller ?coaster|coaster|loop)\b/], ['left', /\bleft\b/], ['right', /\bright\b/],
   ['whistle', /\b(whistle|whistles|whistling|toot|tooth|choo|chu|horn|beep)\b/], ['puff', /\b(po+f|pu+f+s?|puffs|steam|smoke|chuff)\b|\b([pt]o\w{1,3}) \2\b/], // "poof poof" is often written down as "post post"
   ['reindeer', /\b(rein ?deers?|rain ?(deer|dear|beer|bear)s?|norway|r(ei|ai)[nm]\w* ?(\w+ )?station|reimbeast\w*)\b/], ['change', /\b(change|changes|switch|swap|other train|another train)\b/], ['tunnel', /\b(tunnel|tunnels|station|thailand)\b/],
-  ['world', /\b(maps?|world)\b/],
+  ['moon', /\b(moon|moons|rocket|rockets|space ?ship|moonport)\b/], ['world', /\b(maps?|world)\b/],
   ['go', /\b(forward|forwards|go|ahead|drive|start)\b/],
 ];
 /** "Jingle, go faster please!" → 'faster'. Long sentences are chatter, not orders. */

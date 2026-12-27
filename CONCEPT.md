@@ -55,7 +55,7 @@ Everything is one real place. No loading screens: drive through the mountain or 
 ### Build order
 1. Tunnel, mountain station, changing trains, the season rule, Mali, flights over the mountain.
 2. The Thai loop: folding market, water bridge, five friends, island ride, lantern finale.
-3. China. 4. Vancouver Island. 5. California. 6. Ukraine. 7. Norway. 8. Japan. Each is tested and committed on its own.
+3. China. 4. Vancouver Island. 5. California. 6. Ukraine. 7. Norway. 8. Japan. 9. The Moon. Each is tested and committed on its own.
 
 ### Risks
 - Drawing: snow land alone is already heavy. Only the land she is in gets full detail; the other is a simple version seen from the air.
@@ -109,6 +109,13 @@ Everything is one real place. No loading screens: drive through the mountain or 
 - **She learns:** konnichiwa (hello), arigato (thank you) and sayonara (goodbye); that Japan is thousands of islands; that Fuji is a sleeping volcano; why people fold a thousand cranes; how wishes are hung up for the stars.
 - **Friends:** the loyal dog who waited at the station, the rabbit who pounds rice cakes on the moon, the tanuki who drums on its tummy, a deer that bows, a snow monkey in a hot bath. The koto leads the music, starting with the old song Sakura Sakura.
 - **Finale:** fireworks and falling cherry petals over Tokyo Station.
+
+## The Moon: Luna, the silver and gold electric train
+**The way there:** only from Christmas land. A switch leads to the Moonport, a snowy launch pad, where Luna rolls into a rocket. She counts down from ten and pushes the lever herself.
+- **Places:** Moon Base with its glass houses; the Sea of Tranquility, where people first landed; the great crater, crossed without rails; the dark crater with real ice; telescope hill, for looking at the Earth.
+- **She learns:** things float in space; the Moon has no air, so no sound, no wind and a black sky; everything weighs six times less; craters are holes made by falling rocks; footprints stay for ever; an eclipse is one ball in the shadow of another.
+- **Friends, in bubble helmets:** tortoise, water bear, jellyfish and mouse, who have all really been to space, and a rover.
+- **Finale:** the Earth covers the Sun. A red ring, all the sunrises and sunsets at once, lights Moon Base.
 
 Words in Thai, Chinese, Ukrainian, Norwegian and Japanese need checking by a speaker: the voices read them with an English accent.
 

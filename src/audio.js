@@ -7,7 +7,7 @@ let wet, place = 'snow';
 // Which part of the band each friend plays
 const PART = { hornbill: 'owl', elephant: 'bear', gibbon: 'fox', buffalo: 'penguin', cat: 'reindeer', panda: 'bear', monkey: 'fox', crane: 'owl', tiger: 'penguin', dragon: 'reindeer',
   otter: 'reindeer', blackbear: 'bear', orca: 'owl', raccoon: 'fox', eagle: 'penguin', sealion: 'penguin', pelican: 'owl', roadrunner: 'reindeer', grizzly: 'bear', hummingbird: 'fox',
-  stork: 'owl', hedgehog: 'reindeer', foxcub: 'fox', squirrel: 'bear', bee: 'penguin', puffin: 'penguin', moose: 'bear', lynx: 'reindeer', seal: 'owl', troll: 'fox', tanuki: 'bear', shiba: 'reindeer', sika: 'owl', macaque: 'fox', moonrabbit: 'penguin' }, plays_ = p => layers.has(p) || [...layers].some(n => PART[n] === p);
+  stork: 'owl', hedgehog: 'reindeer', foxcub: 'fox', squirrel: 'bear', bee: 'penguin', puffin: 'penguin', moose: 'bear', lynx: 'reindeer', seal: 'owl', troll: 'fox', tanuki: 'bear', shiba: 'reindeer', sika: 'owl', macaque: 'fox', moonrabbit: 'penguin', tortoise: 'bear', waterbear: 'penguin', jellyfish: 'owl', moonmouse: 'fox', rover: 'reindeer' }, plays_ = p => layers.has(p) || [...layers].some(n => PART[n] === p);
 let ctx, lim, master, music, fx, voice, rev, noiseBuf;
 export const layers = new Set();
 const F = m => 440 * 2 ** ((m - 69) / 12);
@@ -76,6 +76,7 @@ function schedule() {
 }
 /** The leading instrument of each land. */
 const LEAD = {
+  moon: (m, t, len, e) => { for (const [d, v] of [[0, 1], [e * 1.5, 0.35], [e * 3, 0.14]]) { tone(music, 'sine', F(m + 12), t + d, len + 1.3, 0.2 * v, { a: 0.09, vib: 0.004 }); tone(music, 'triangle', F(m + 12) * 1.004, t + d, len + 0.9, 0.07 * v, { a: 0.14, lp: 2200 }); tone(music, 'sine', F(m + 24), t + d, 0.9, 0.06 * v); } }, // like a wet finger on a glass, with an echo from far away
   japan: (m, t, len) => { tone(music, 'triangle', F(m + 12) * 1.012, t, 0.95, 0.27, { slide: F(m + 12), lp: 3400 }); tone(music, 'sawtooth', F(m + 12), t, 0.16, 0.05, { lp: 2600 }); tone(music, 'sine', F(m + 24), t, 0.5, 0.07); noise(music, t, 0.015, 0.06, 'bandpass', 2600, 2); if (len > 0.9) tone(music, 'triangle', F(m), t + 0.09, 0.8, 0.1, { lp: 1800 }); }, // the koto, thirteen strings plucked with fingertips
   china: (m, t, len, e) => { const n = len > e * 2.6 ? Math.round(len / e) : 1; for (let q = 0; q < n; q++) { const at = t + q * e, v = q ? 0.1 : 0.24; tone(music, 'triangle', F(m + 12) * (q ? 1 : 0.985), at, 0.75, v, { slide: F(m + 12), lp: 3800 }); tone(music, 'sine', F(m + 24), at, 0.35, v * 0.4); noise(music, at, 0.02, v * 0.25, 'bandpass', 3400, 1.5); } }, // plucked strings
   canada: (m, t, len) => { tone(music, 'sawtooth', F(m + 12), t, len * 0.95 + 0.06, 0.09, { a: 0.045, lp: 2400, vib: 0.006 }); tone(music, 'sine', F(m + 12), t, len, 0.12, { a: 0.04, vib: 0.006 }); }, // a fiddle
@@ -112,9 +113,12 @@ let band = false, soft = 1;
 /** Quieter music while she can give orders by voice (0.6), and much quieter while she speaks (0.2). */
 export function soften(k) { if (k === soft) return; soft = k; level = band ? 0.5 * soft : 0; music?.gain.setTargetAtTime(level, ctx.currentTime, 0.06); }
 export function setBand(on) { band = on; level = on ? 0.5 * soft : 0; music?.gain.setTargetAtTime(level, ctx.currentTime, 0.1); }
-const HORN = { mali: [370, 466], long: [440, 554, 659], cedar: [311, 370, 466, 554], sunny: [330, 415, 494, 622], sonia: [392, 494, 587], fjell: [349, 523], sakura: [440, 523, 659, 784] };
+const HORN = { mali: [370, 466], long: [440, 554, 659], cedar: [311, 370, 466, 554], sunny: [330, 415, 494, 622], sonia: [392, 494, 587], fjell: [349, 523], sakura: [440, 523, 659, 784], luna: [523, 784, 988] };
+let airless = false;
+/** Where there is no air a whistle makes no sound at all. */
+export function vacuum(on) { airless = on; }
 export function whistle(on, who = 'jingle') {
-  if (!ctx) return; const t = ctx.currentTime;
+  if (!ctx || (on && airless)) return; const t = ctx.currentTime;
   if (on && !whistleNode) {
     const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.16, t + 0.07); g.connect(fx);
     const horn = HORN[who], src = (horn ?? [523, 659, 784, 1047]).map((f, i) => { const o = ctx.createOscillator(), k = ctx.createGain(); o.type = horn ? 'sawtooth' : 'triangle'; o.frequency.setValueAtTime(f * (horn ? 0.99 : 0.9), t); o.frequency.exponentialRampToValueAtTime(f, t + 0.12); if (who === 'mali') for (let q = 1; q < 40; q++) o.frequency.setValueAtTime(q % 2 ? f * 1.19 : f, t + q * 0.34); if (horn) { const lp = ctx.createBiquadFilter(); lp.frequency.value = 1500; k.gain.value = 0.42 - i * 0.05; o.connect(lp).connect(k).connect(g); o.start(); return o; } k.gain.value = 0.5; o.connect(k).connect(g); o.start(); return o; });
@@ -127,6 +131,10 @@ export function whistle(on, who = 'jingle') {
 }
 const now = () => ctx.currentTime;
 export const sfx = {
+  radio: () => { const t = now(); noise(fx, t, 0.09, 0.1, 'bandpass', 2400, 2); [0.1, 0.22, 0.34, 0.5].forEach((d, i) => tone(fx, 'square', [880, 1175, 988, 1397][i] * (0.97 + Math.random() * 0.06), t + d, 0.09, 0.07, { lp: 1900 })); noise(fx, t + 0.66, 0.12, 0.09, 'bandpass', 2400, 2); },
+  beep: () => tone(fx, 'square', 1050, now(), 0.26, 0.05, { lp: 1800 }), hatch: () => { noise(fx, now(), 0.9, 0.1, 'highpass', 2500, 0.7, 0.05); tone(fx, 'sine', 95, now() + 0.75, 0.25, 0.4, { slide: 60 }); },
+  blast: () => { const t = now(); noise(fx, t, 11, 0.42, 'lowpass', 210, 0.8, 2.2); noise(fx, t + 1.5, 9, 0.16, 'bandpass', 620, 0.6, 1.8); tone(fx, 'sawtooth', 41, t, 10, 0.16, { lp: 130, slide: 62, a: 2.4 }); }, burn: () => { noise(fx, now(), 4.5, 0.26, 'lowpass', 260, 0.8, 0.8); }, thump: () => { tone(fx, 'sine', 90, now(), 0.35, 0.45, { slide: 45 }); noise(fx, now(), 0.8, 0.14, 'lowpass', 500, 0.7); },
+  tortoise: () => [0, 0.45].forEach(d => tone(fx, 'sine', 170, now() + d, 0.4, 0.34, { slide: 215, a: 0.1 })), waterbear: () => [0, 0.14, 0.28, 0.4].forEach((d, i) => tone(fx, 'sine', 520 + (i % 2) * 180, now() + d, 0.12, 0.24, { slide: 800, a: 0.01 })), jellyfish: () => [0, 0.2, 0.42].forEach((d, i) => tone(fx, 'sine', 620 + i * 210, now() + d, 0.9, 0.17, { slide: 700 + i * 230, a: 0.12, vib: 0.03 })), moonmouse: () => [0, 0.1, 0.24].forEach((d, i) => tone(fx, 'sine', 1900 + i * 240, now() + d, 0.08, 0.17, { slide: 2500, a: 0.008 })), rover: () => [0, 0.1, 0.2, 0.32, 0.44].forEach((d, i) => tone(fx, 'square', [784, 1047, 659, 1319, 988][i], now() + d, 0.08, 0.07, { lp: 2600 })),
   snore: () => { for (const d of [0, 1.15]) { const t = now() + d; noise(fx, t, 0.6, 0.16, 'bandpass', 210, 3, 0.35); tone(fx, 'sawtooth', 62, t, 0.6, 0.12, { lp: 260, a: 0.3, slide: 48 }); tone(fx, 'sine', 620, t + 0.66, 0.4, 0.05, { slide: 330, a: 0.1 }); } },
   chuff: v => { noise(fx, now(), 0.16, 0.05 + 0.09 * v, 'bandpass', 620 + v * 350, 0.8, 0.01); },
   purr: v => { const t = now(); for (let i = 0; i < 2; i++) tone(fx, 'sawtooth', 58 + v * 26, t + i * 0.06, 0.09, 0.1 + 0.05 * v, { lp: 240 + v * 160 }); },

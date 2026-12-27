@@ -65,6 +65,7 @@ class Segment {
 // --- Map -------------------------------------------------------------------
 const N1 = v(34, 0, 37), d1 = v(0.97, 0, -0.25);
 const F1 = v(58, 0, 32), dF = v(0.94, 0, -0.34); // where the way to the reindeer leaves
+const G1 = v(94, 0, 53), dG = v(0.3, 0, 0.95), G2 = v(12.5, 0, 69), south = v(0, 0, -1); // where the way to the Moonport leaves it, and joins it again
 const N2 = v(42, 1, -24), d2 = v(-0.84, 0.04, -0.54);
 const N3 = v(-8, 2, -44), d3 = v(-1, 0, 0);
 const N4 = v(-48, 0, 16), d4 = v(0.6, 0, 0.8);
@@ -98,14 +99,19 @@ const P1 = v(-36, 0, 30), dp = v(0.775, 0, 0.632);
 // Thailand: J1 out of the mountain, S2 fields or sea, J2 both meet at the river, S1 round again or home through the mountain
 const J1 = v(-296, 0, -38), S2 = v(-314, 0.3, -41), J2 = v(-346, 0.3, 51), S1 = v(-296, 0, 47), west = v(-1, 0, 0), east = v(1, 0, 0), dS2 = v(-1, 0, -0.12), V3 = v(-353, 3.9, -57.6), dV3 = v(-26, 5.4, -14), V2 = v(-411, 1.2, 37), dV2 = v(0.62, 0, 0.78);
 /** Lands whose rails are laid. */
-const OPEN = new Set(['china', 'canada', 'california', 'ukraine', 'norway', 'snow', 'japan']);
+const OPEN = new Set(['china', 'canada', 'california', 'ukraine', 'norway', 'snow', 'japan', 'moon']);
 
 export const segs = {
   A: new Segment('A', [P1, v(-18, 0, 40), v(0, 0, 42), v(18, 0, 41.5), N1], dp, d1),
   B0: new Segment('B0', [N1, v(47, 0, 27), v(55, 0, 8), v(53, 0.5, -10), N2], d1, d2),
   B1: new Segment('B1', [N1, v(46, 0, 35.4), F1], d1, dF), B1b: new Segment('B1b', [F1, v(72, 0, 24), v(80, 0, 6), Q], dF, dq),
   // The reindeer station: a loop south of the village, and beside it the rails where Fjell comes down from the stars
-  E: new Segment('E', [F1, v(70, 0, 30.6), v(82, 0, 35), v(91, 0, 45), v(95, 0, 59), v(93, 0, 74), v(85, 0, 85), v(76, 0, 89.6), v(70, 0, 90), v(34, 0, 90), v(28, 0, 89.8), v(20, 0, 87), v(14, 0, 79), v(12.5, 0, 69), v(13.5, 0, 58), v(18.5, 0, 48), v(26, 0, 40.5), N1], dF, d1),
+  E0: new Segment('E0', [F1, v(70, 0, 30.6), v(82, 0, 35), G1], dF, dG),
+  E: new Segment('E', [G1, v(95, 0, 64), v(92, 0, 76), v(85, 0, 85), v(76, 0, 89.6), v(70, 0, 90), v(34, 0, 90), v(28, 0, 89.8), v(20, 0, 87), v(14, 0, 79), G2], dG, south),
+  E1: new Segment('E1', [G2, v(13.5, 0, 58), v(18.5, 0, 48), v(26, 0, 40.5), N1], south, d1),
+  // The Moonport: past the launch pad in the snowy valley, and beside the platform the rails where Luna comes out of the rocket
+  V: new Segment('V', [G1, v(99, 0.2, 62.5), v(108.5, 0.9, 70), v(119.5, 1.5, 77), v(125, 1.6, 88), v(121, 1.6, 99), v(111, 1.6, 104), v(104, 1.6, 104), v(76, 1.6, 104), v(66, 1.5, 104.2), v(50, 0.8, 105), v(34, 0.2, 104), v(20, 0, 99.5), v(11, 0, 91), v(8.6, 0, 80), G2], dG, south),
+  VY: new Segment('VY', [v(113, 1.6, 111), v(104, 1.6, 111), v(76, 1.6, 111), v(68, 1.6, 111)], v(-1, 0, 0), v(-1, 0, 0)),
   EY: new Segment('EY', [v(28, 0, 81), v(40, 0, 81), v(66, 0, 81), v(78, 0, 81)], v(1, 0, 0), v(1, 0, 0)),
   B2: new Segment('B2', [Q, v(60, 0.6, -16), N2], dq, d2),
   C: new Segment('C', [N2, v(24, 2, -37), v(8, 2, -43), N3], d2, d3),
@@ -141,15 +147,16 @@ export const switches = [
   { from: segs.K4, options: [segs.K5, segs.K1], state: 0, land: 'thai', cross: 'snow', out: 1 },
   { from: segs.K3a, options: [segs.K3, segs.K6], state: 0, land: 'thai', cross: 'china', out: 1, say: 'bridge' },
   { from: segs.K3, options: [segs.K3b, segs.K7], state: 0, land: 'thai', cross: 'canada', out: 1, say: 'ferry' },
-  { from: segs.B1, options: [segs.B1b, segs.E], state: 0, cross: 'norway', out: 1, say: 'pole' },
+  { from: segs.B1, options: [segs.B1b, segs.E0], state: 0, cross: 'norway', out: 1, say: 'pole' },
+  { from: segs.E0, options: [segs.V, segs.E], state: 1, cross: 'moon', out: 0, say: 'moonport' },
 ];
 { const k = segs.K7; k.gap = [k.nearest(-379.6, 90), k.nearest(-332.4, 90)]; } // here the rails belong to the ship
 const pick = sw => sw.options[sw.state];
-const { A, B0, B1, B1b, E, EY, B2, C, D0, D1, D2, M, A0, T, K0, K1, K2, K3, K3a, K3b, K4, K5, K6, K7 } = segs;
+const { A, B0, B1, B1b, E0, E, E1, EY, V, VY, B2, C, D0, D1, D2, M, A0, T, K0, K1, K2, K3, K3a, K3b, K4, K5, K6, K7 } = segs;
 // Where lines join, `came` remembers which one the train used, so backing up retraces it
-A.next = () => pick(switches[0]); C.next = () => pick(switches[1]); B1.next = () => pick(switches[8]); B1b.next = () => pick(switches[2]); E.next = () => pick(switches[0]); EY.next = EY.prev = () => EY;
+A.next = () => pick(switches[0]); C.next = () => pick(switches[1]); B1.next = () => pick(switches[8]); B1b.next = () => pick(switches[2]); E1.next = () => pick(switches[0]); E0.next = () => pick(switches[9]); E.next = V.next = () => E1; EY.next = EY.prev = () => EY; VY.next = VY.prev = () => VY;
 B0.next = B2.next = () => C; D0.next = D2.next = () => A0; A0.next = () => pick(switches[3]); D1.next = M.next = T.next = () => D2; K1.next = K5.next = K6.next = () => K0; K3a.next = () => pick(switches[6]); K3a.prev = () => K0; K6.prev = () => K3a; K0.next = () => pick(switches[4]); K2.next = K3b.next = () => K4; K3.next = () => pick(switches[7]); K7.next = () => K5; K4.next = () => pick(switches[5]);
-B0.prev = () => B0.came ?? A; B1.prev = () => B1.came ?? A; B1b.prev = E.prev = () => B1; D0.prev = D1.prev = () => C; B2.prev = M.prev = () => B1b; D2.prev = () => D2.came ?? (switches[2].state ? M : D1);
+B0.prev = () => B0.came ?? A; B1.prev = () => B1.came ?? A; B1b.prev = E0.prev = () => B1; E.prev = V.prev = () => E0; E1.prev = () => E1.came ?? E; D0.prev = D1.prev = () => C; B2.prev = M.prev = () => B1b; D2.prev = () => D2.came ?? (switches[2].state ? M : D1);
 C.prev = () => C.came ?? (switches[0].state ? B2 : B0); A0.prev = () => A0.came ?? (switches[1].state ? D2 : D0); A.prev = T.prev = () => A0; K1.prev = () => K4; K5.prev = () => K5.came ?? K4; K0.prev = () => K0.came ?? (switches[5].state ? K1 : K5); K2.prev = () => K0; K3.prev = () => K3a; K3b.prev = K7.prev = () => K3; K4.prev = () => K4.came ?? (switches[4].state ? K3b : K2);
 
 for (const s of [A0, K0, K4, C, B1]) s.short = true; // the next choice waits a little after these begin
@@ -224,6 +231,14 @@ ring('j', 'japan', { J1: [v(-775, 1, -395), v(0, 0, 1)], S2: [v(-773, 1, -368), 
   3: [[-715, 6, -183], [-690, 6, -178], [-660, 6, -176], [-630, 5.6, -179], [-604, 4.8, -189], [-585, 4, -207], [-575, 3.2, -231], [-568, 2.4, -262], [-562, 1.7, -295], [-558.5, 1.1, -326]],
   5: [[-566, 1.2, -409], [-581, 1.5, -421], [-604, 2, -426], [-635, 2.2, -423], [-665, 2.2, -417], [-695, 2.1, -417], [-725, 1.8, -424], [-750, 1.4, -424], [-768, 1.1, -412]], from: 'china', back: 'back', say: 'wallway',
 }, { 3: { name: 'jV', to: 'canada', out: 1, say: 'cranes', end: 'J2', pre: [[-776, 1.8, -340], [-781, 2.8, -310], [-782, 3.8, -280], [-778, 4.8, -250], [-768, 5.6, -223], [-755, 6, -205]], at: [v(-738, 6, -192), v(0.87, 0, 0.5)], line: [[-728, 6, -183], [-722.5, 6, -167], [-725, 6, -147], [-727, 6, -130], [-722, 6, -114], [-711, 6, -105], [-699, 6, -102], [-691, 6, -102], [-648, 6, -102], [-640, 6, -102], [-617, 6, -104.5], [-592, 6, -113], [-570, 5.6, -128], [-555, 5, -150], [-548, 4.3, -180], [-547, 3.5, -212], [-547, 2.7, -246], [-549, 1.9, -282], [-554, 1.3, -313]] } });
+// The Moon: from the landing pad by the Sea of Tranquility, past the base, over the great crater or through the dark one
+ring('m', 'moon', { J1: [v(413, 1, -456), v(0.03, 0, 1)], S2: [v(414, 1.2, -434), v(0.05, 0, 1)], J2: [v(590, 1, -422), v(0, 0, -1)], S1: [v(588, 1, -460), v(0, 0, -1)] }, {
+  X: [[589.5, 1.2, -480], [592, 1.5, -508], [593, 1.8, -544], [591, 2, -573], [584, 2, -597], [571, 2, -614.5], [555, 2, -627], [539, 2, -635], [526, 2, -638.6], [516, 2, -639], [474, 2, -639], [452, 1.9, -637], [430, 1.8, -628], [415, 1.6, -611], [409, 1.5, -590], [408, 1.4, -560], [409, 1.2, -525], [411, 1.1, -490], [412.5, 1, -470]],
+  2: [[420, 1.2, -417], [432, 1, -406], [446, 0.6, -401], [462, -0.8, -398.5], [480, -2.6, -397.5], [496, -3.2, -397], [514, -3.2, -397], [530, -2.4, -397.5], [548, -0.6, -398.5], [563, 0.5, -400.5], [577, 0.9, -404.5], [586.5, 1, -412]],
+  3: [[413.5, 1.6, -412], [411, 2, -392], [413, 2.2, -374], [424, 2.4, -358], [440, 3, -349.5], [456, 6, -346.5], [466, 9.6, -346], [486, 16.5, -346], [506, 9.6, -346.5], [516, 6, -347.5], [532, 3, -351], [552, 2, -358.5], [570, 1.6, -370], [582, 1.3, -385], [588.5, 1.1, -404]],
+  5: [[584.5, 1, -476], [571, 1.1, -489], [546, 1.2, -495.5], [505, 1.2, -497], [462, 1.2, -496], [436, 1.1, -490], [419.5, 1, -476]], from: 'snow', back: 'back', say: 'wallway',
+});
+{ const k = segs.m3; k.gap = [k.nearest(466, -346), k.nearest(506, -346.5)]; } // here the train floats
 segs.vY = new Segment('vY', [v(-542, 6, 615), v(-530, 6, 615), v(-486, 6, 615), v(-476, 6, 615)], v(1, 0, 0), v(1, 0, 0)); segs.vY.next = segs.vY.prev = () => segs.vY; // where the paper cranes set Sakura down
 segs.uY = new Segment('uY', [v(8, 1.6, 349), v(20, 1.6, 349), v(56, 1.6, 349), v(66, 1.6, 349)], v(1, 0, 0), v(1, 0, 0)); segs.uY.next = segs.uY.prev = () => segs.uY; // where Cedar comes down from the sky
 
@@ -270,7 +285,7 @@ export function sweep(seg, profile, from = 0, to = seg.length) {
   return g;
 }
 
-const thin = s => s.pts.filter((_, i) => i % 3 === 0), SNOW = Object.values(segs).filter(s => ['A', 'B0', 'B1', 'B1b', 'E', 'EY', 'B2', 'C', 'D0', 'D1', 'D2', 'A0', 'T'].includes(s.name)), THAI = [K0, K1, K2, K3a, K3, K3b, K7, K4, K5];
+const thin = s => s.pts.filter((_, i) => i % 3 === 0), SNOW = Object.values(segs).filter(s => ['A', 'B0', 'B1', 'B1b', 'E0', 'E', 'E1', 'EY', 'V', 'B2', 'C', 'D0', 'D1', 'D2', 'A0', 'T'].includes(s.name)), THAI = [K0, K1, K2, K3a, K3, K3b, K7, K4, K5];
 const samples = SNOW.flatMap(thin).filter(p => p.x > -116), warm = THAI.flatMap(thin).filter(p => p.x < -250 && p.y < 2.6 && p.x > -376 && p.z < 59), high = segs.M.pts.filter((_, i) => i % 3 === 0);
 /** The village line, which the snow follows. */
 export const nearThai = (x, z) => nearBase(x, z, warm);
@@ -287,7 +302,7 @@ export function nearTrack(x, z) { const t = nearBase(x, z); let d = t.dist ** 2;
 export function cutting(x, z) { let h = 1e9; for (const p of high) { const d = Math.hypot(p.x - x, p.z - z); if (d < 30) h = Math.min(h, p.y - 0.9 + Math.max(0, d - 3.2) * 1.3); } return h; }
 
 /** One continuous world: every rail is always there, whichever train she drives. Only the lever posts belong to a land. */
-export function buildTrack(scene, west, both, tappable) { lay(both, SNOW.concat(M).filter(s => s !== T)); lay(both, [T], true); lay(both, [K1], true, '#a79a92'); lay(both, THAI.filter(s => s !== K1).concat(K6), true, '#b8a081'); points(scene, tappable, switches.filter(s => !s.land)); points(west, tappable, switches.filter(s => s.land === 'thai')); }
+export function buildTrack(scene, west, both, tappable) { lay(both, SNOW.concat(M).filter(s => s !== T)); lay(both, [T], true); lay(both, [VY], true, '#a9a6bd'); lay(both, [K1], true, '#a79a92'); lay(both, THAI.filter(s => s !== K1).concat(K6), true, '#b8a081'); points(scene, tappable, switches.filter(s => !s.land)); points(west, tappable, switches.filter(s => s.land === 'thai')); }
 /** Rails and lever posts of a land that is built later. */
 export function buildRails(root, group, tappable, p, land, gravel) { lay(root, Object.values(segs).filter(s => s.name[0] === p), true, gravel); points(group, tappable, switches.filter(s => s.land === land)); }
 /** Lowest ground beside a raised line, so hills are cut back around it. */

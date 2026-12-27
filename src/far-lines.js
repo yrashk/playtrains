@@ -10,11 +10,33 @@ const everyday = (who, more) => {
   return Object.fromEntries(Object.entries(base).map(([k, t]) => [who + '_' + k, [who, t]]));
 };
 export const FAR_CAST = { // [voice, speed, pitch]
+  luna: ['af_nicole', 1.0, 1.08], tortoise: ['bm_george', 0.86, 0.96], waterbear: ['am_puck', 0.98, 1.34], jellyfish: ['bf_lily', 0.9, 1.2], moonmouse: ['af_sky', 1.08, 1.32], rover: ['am_michael', 0.98, 1.22],
   sakura: ['af_kore', 1.0, 1.06], shiba: ['am_puck', 1.02, 1.12], moonrabbit: ['af_nicole', 1.02, 1.2], tanuki: ['am_fenrir', 0.95, 1.06], sika: ['bf_lily', 0.92, 1.08], macaque: ['bm_lewis', 0.92, 1.12],
   long: ['am_puck', 1.0, 1.08], fjell: ['bm_george', 0.98, 1.0], puffin: ['bf_isabella', 1.05, 1.24], moose: ['am_onyx', 0.9, 0.9], lynx: ['bf_emma', 0.98, 1.14], seal: ['af_sky', 0.96, 1.16], troll: ['am_fenrir', 0.94, 1.1], sonia: ['af_bella', 0.96, 1.1], stork: ['bm_fable', 0.94, 1.04], hedgehog: ['am_puck', 0.98, 1.28], foxcub: ['af_sky', 1.0, 1.22], squirrel: ['bf_lily', 1.12, 1.22], bee: ['af_nicole', 1.05, 1.32], sunny: ['af_heart', 1.02, 1.04], sealion: ['am_michael', 0.95, 1.04], pelican: ['bm_lewis', 0.94, 1.0], roadrunner: ['am_puck', 1.12, 1.2], grizzly: ['am_onyx', 0.94, 0.96], hummingbird: ['af_nicole', 1.12, 1.26], cedar: ['bf_emma', 0.94, 1.02], blackbear: ['am_fenrir', 0.95, 0.9], otter: ['af_sky', 0.95, 1.2], orca: ['af_bella', 0.86, 0.96], raccoon: ['am_puck', 1.0, 1.24], eagle: ['bm_george', 0.92, 1.06], panda: ['am_fenrir', 0.9, 1.0], monkey: ['af_sky', 1.0, 1.22], crane: ['bf_emma', 0.88, 1.08], tiger: ['bm_george', 0.95, 0.88], dragon: ['am_puck', 0.92, 1.32],
 };
-export const FAR_GROUPS = { sakura: ['shiba', 'moonrabbit', 'tanuki', 'sika', 'macaque'], fjell: ['puffin', 'moose', 'lynx', 'seal', 'troll'], sonia: ['stork', 'hedgehog', 'foxcub', 'squirrel', 'bee'], sunny: ['sealion', 'pelican', 'roadrunner', 'grizzly', 'hummingbird'], cedar: ['blackbear', 'otter', 'orca', 'raccoon', 'eagle'], long: ['panda', 'monkey', 'crane', 'tiger', 'dragon'] };
+export const FAR_GROUPS = { luna: ['tortoise', 'waterbear', 'jellyfish', 'moonmouse', 'rover'], sakura: ['shiba', 'moonrabbit', 'tanuki', 'sika', 'macaque'], fjell: ['puffin', 'moose', 'lynx', 'seal', 'troll'], sonia: ['stork', 'hedgehog', 'foxcub', 'squirrel', 'bee'], sunny: ['sealion', 'pelican', 'roadrunner', 'grizzly', 'hummingbird'], cedar: ['blackbear', 'otter', 'orca', 'raccoon', 'eagle'], long: ['panda', 'monkey', 'crane', 'tiger', 'dragon'] };
 export const FAR_LINES = {
+  ...everyday('luna', {
+    greet: 'Hello{n}! I am Luna, the train on the Moon! Everything is light here. Let us go and explore!',
+    friends: 'Five friends live up here. Each one knows a secret about space!', slow: 'I see a friend in a bubble helmet! Slow down, and stop at the platform.', star: 'Look! A shooting star! Quick, make a wish!',
+    fly: 'Up we go! We are as light as a feather!', sunset: 'Bedtime is coming, down there on Earth. Let us have one more adventure!',
+    back: 'Left goes through the dark crater, where the ice sparkles! Right goes to the rocket!', wallway: 'Left goes to the great crater! There are no rails over it. We will float! Right goes to the sea without water! Which way{n}?',
+    all: 'Everyone is on board! Now to Moon Base. Something wonderful is going to happen in the sky!', done: 'Look up{n}! The Earth is sliding in front of the Sun! See the red ring? That is every sunrise and every sunset on Earth, all at once!',
+    bye: 'Bye bye{n}! When you see the Moon tonight, wave to me!', swap_snow: 'The rocket is ready to fly home to Christmas land! Do you want to go? Tap the picture!',
+    aboard: 'Welcome to the rocket{n}! I will back in, nice and slow. Beep, beep, beep!', n10: 'Ten!', n9: 'Nine!', n8: 'Eight!', n7: 'Seven!', n6: 'Six!', n5: 'Five!', n4: 'Four!', n3: 'Three!', n2: 'Two!', n1: 'One!', push: 'Now push the lever!', liftoff: 'Lift off! Wheeee! Up, up, up, through the clouds!',
+    float: 'We are floating! In space nothing is heavy any more. Look, the toys are flying!', blueball: 'See the blue ball behind us? That is the Earth. Everybody you know lives there!', softly: 'Hold on! The Moon is coming closer. We will land very softly.',
+    moonland: 'We are on the Moon! Listen. There is no air here, so it is very, very quiet.', homego: 'Time to fly home! Into the rocket we go. Beep, beep, beep!', liftmoon: 'Bye bye, Moon! We will come back!',
+    bigger: 'Look, the Earth is getting bigger and bigger! All that blue is water.', float2: 'We are floating again! Can you catch the teddy bear?', chutes: 'The parachutes are open! Now we sink down slowly, like a snowflake.', snowland: 'We are home! Snow, and trees, and air to breathe!',
+    radio: 'My whistle makes no sound here, because there is no air to carry it. So I blink my lights, and our friends answer on the radio! Try it!',
+    earthview: 'Look up at the Earth{n}! It is so big, and so blue. On the Moon, the sky is black, even in the sunshine!', footprints: 'This is a sea with no water. Long ago, the first people landed right here! Can you see their footprints? There is no wind, so they never blow away.',
+    jump: 'Hold on tight! There are no rails! We are going to float over the great crater! Wheeee!', darkcrater: 'Ooh, it is dark in here! The sun never shines into this crater. Look, real ice, sparkling in our headlights!',
+    nowind: 'See the flag? It never waves, because there is no wind on the Moon.', basehome: 'That is Moon Base. In the glass house they grow apples and carrots!',
+  }),
+  tortoise: ['tortoise', 'Hello there. I am Tortoise. Did you know? Two tortoises flew around the Moon, before any people did! Slow and steady. I play the big low notes!'],
+  waterbear: ['waterbear', 'Hee hee! I am Water Bear! In real life I am so tiny that you need a microscope to see me. And I can even live in open space! I tickle the bells!'],
+  jellyfish: ['jellyfish', 'Hello. I am Jellyfish. Once, baby jellyfish were born in space, on a space ship! They floated, and floated. I sing the high song.'],
+  moonmouse: ['moonmouse', 'Squeak! I am Mouse! On the Moon, you weigh six times less. So I can jump as high as a house! Boing! Boing! Boing!'],
+  rover: ['rover', 'Beep boop! I am Rover, the robot! These round holes are called craters. Big rocks fell from the sky, and made them. Boom! I play the drum!'],
   ...everyday('sakura', {
     greet: 'Konnichiwa{n}! That means hello! I am Sakura, the bullet train from Japan! My name means cherry blossom. Hold on, I am very fast!',
     back: 'Left goes round Tokyo again. Right goes over the sea, to the snowy north!', wallway: 'Left goes to Mount Fuji, the big mountain! Right goes to the red gates of Kyoto! Which way{n}?',
