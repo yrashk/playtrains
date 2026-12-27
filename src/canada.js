@@ -3,15 +3,15 @@ import * as THREE from 'three';
 import { Kit, box, ball, cyl, cone, torus, prism, glow, glowMat, fir, boughs, rand, smooth } from './kit.js';
 import { segs, along, cutBy, nearBase, Path } from './track.js';
 import { REGIONS } from './terrain.js';
-import { paintGround, planted, scatter, broadTree, halt, posts, water } from './scenery.js';
-import { V, slab, groundOf, lineDistance, pictureSign, garland, on, folk as person } from './land-kit.js';
-import { whale, leap } from './voyages.js';
+import { paintGround, planted, scatter, broadTree, halt, posts, water, aimed } from './scenery.js';
+import { V, slab, groundOf, lineDistance, pictureSign, garland, island, on, folk as person } from './land-kit.js';
+import { whale, leap, paperCrane } from './voyages.js';
 import { sign, bench } from './world.js';
 
-const { vX, v0, v2, v3, v4, v5, vU, vC } = segs, ring = Object.values(segs).filter(s => s.name[0] === 'v'), { v2a, v3a } = segs;
+const { vX, v0, v2, v3, v4, v5, vU, vC, vCa, vJ, vY } = segs, ring = Object.values(segs).filter(s => s.name[0] === 'v'), { v2a, v3a } = segs;
 const WAY2 = [v2a, v2].filter(Boolean), WAY3 = [v3a, v3].filter(Boolean);
-const AREA = { x0: -466, x1: -236, z0: 326, z1: 625 }, HILL = { x: -346, z: 420 }, BAY = { x: -306, z: 336 };
-const low = along(ring, p => p.y < 2.9), up = along([vU].filter(Boolean), p => p.y > 11), line = [...low, ...up], cut = cutBy(ring.filter(s => s !== vX), 13);
+const AREA = { x0: -556, x1: -236, z0: 326, z1: 625 }, HILL = { x: -346, z: 420 }, BAY = { x: -306, z: 336 };
+const low = along(ring, p => p.y < 2.9 && p.x > -457), up = along([vU].filter(Boolean), p => p.y > 11), line = [...low, ...up], cut = cutBy(ring.filter(s => s !== vX), 13);
 const RIVER = [[-334, 520], [-352, 500], [-366, 482], [-371, 466], [-384, 450], [-404, 434], [-408, 414], [-401, 396], [-399, 381], [-401, 358], [-404, 338]], river = lineDistance(RIVER);
 const hills = (x, z) => {
   let h = 1.6 + 0.9 * Math.sin(x * 0.07 + 1) * Math.cos(z * 0.08) + 0.35 * Math.sin(x * 0.2 + z * 0.17);
@@ -21,7 +21,7 @@ const hills = (x, z) => {
   const s = Math.max(smooth(-454, -462, x + 3 * Math.sin(z * 0.08)), smooth(-250, -240, x + 3 * Math.sin(z * 0.09)), smooth(357, 350, z + 1.5 * Math.sin(x * 0.12)), smooth(612, 620, z)); return h + (-3.2 - h) * s;
 };
 export const ground = (() => { const g = groundOf(line, hills, { cut, pads: [{ x: -290, z: 424, r: 9, y: 1.1 }] }); return (x, z) => { let y = g(x, z); if (z < 356 && x > -442) y = Math.min(y, -1 - (356 - z) * 0.3); const d = river(x, z), w = 3.4 + 0.8 * Math.sin(z * 0.2); return y - (y + 1.7) * smooth(w + 3.2, w - 1.4, d); }; })();
-REGIONS.push({ x0: -470, x1: -236, z0: 326, z1: 625, floor(x, z) { let h = z < 350 ? 8 : Math.max(ground(x, z), 0) + 7; if (z > 350 && river(x, z) > 5 && z < 560) h = Math.max(h, 26); if (Math.hypot(x + 446, z - 350) < 12) h = Math.max(h, 24); if (Math.abs(z - 612) < 12) h = Math.max(h, 24); return h; } });
+REGIONS.push({ x0: -562, x1: -236, z0: 326, z1: 625, floor(x, z) { let h = z < 350 || x < -468 ? 14 : Math.max(ground(x, z), 0) + 7; if (z > 350 && river(x, z) > 5 && z < 560) h = Math.max(h, 26); if (Math.hypot(x + 446, z - 350) < 12) h = Math.max(h, 24); if (Math.abs(z - 612) < 12) h = Math.max(h, 24); return h; } });
 
 /** A cedar hundreds of years old: a fluted trunk like a tower, and long drooping branches. */
 export function giant(v, { H = 25 + v * 3, from = 8, bark = '#9a5f42', greens = ['#3a7a50', '#2f6b4a', '#4a8450'] } = {}) {
@@ -62,7 +62,7 @@ function* build(scene, tappable) {
   yield;
   // --- Bridges over the river, and the high trestle
   yield; const floor = (x, z) => ground(x, z); for (const s of ring) { const spans = []; for (let d = 0; d < s.length; d += 1) { const p = s.at(d, V()); if (p.y - ground(p.x, p.z) > 1.1) { const l = spans.at(-1); l && d - l[1] < 1.6 ? (l[1] = d) : spans.push([d, d]); } } for (const [a, b] of spans) if (b - a > 2) scene.add(posts(s, Math.max(0, a - 0.5), Math.min(s.length, b + 1), floor, { color: '#8a5f42', cap: '#6b4630', gap: 3.2, thick: 0.2, arches: true }).mesh()); }
-  for (const s of [...WAY3, vC].filter(Boolean)) for (let d = 4; d < s.length - 4; d += 3.2) { const q = s.frame(d), y = ground(q.pos.x, q.pos.z), h = q.pos.y - y; if (h < 3) continue; for (let i = 0; i < Math.floor(h / 2.4); i++) k.add(slab(2.9, 0.16, 0.16), '#7a5038', q.pos.x, y + 0.8 + i * 2.4, q.pos.z, { r: [0, q.angle, 0] }); for (const o of [-1, 1]) k.add(slab(0.15, h, 0.15), '#a5744e', q.pos.x + q.side.x * o * 1.5, y + h / 2 - 0.3, q.pos.z + q.side.z * o * 1.5, { r: [0, q.angle, o * 0.16] }); }
+  for (const s of [...WAY3, vCa, vC, vJ]) for (let d = 4; d < s.length - 4; d += 3.2) { const q = s.frame(d), y = ground(q.pos.x, q.pos.z), h = q.pos.y - y; if (h < 3 || (s === vJ && (q.pos.x < -448 || y < -0.5))) continue; for (let i = 0; i < Math.floor(h / 2.4); i++) k.add(slab(2.9, 0.16, 0.16), '#7a5038', q.pos.x, y + 0.8 + i * 2.4, q.pos.z, { r: [0, q.angle, 0] }); for (const o of [-1, 1]) k.add(slab(0.15, h, 0.15), '#a5744e', q.pos.x + q.side.x * o * 1.5, y + h / 2 - 0.3, q.pos.z + q.side.z * o * 1.5, { r: [0, q.angle, o * 0.16] }); }
 
   yield;
   // --- Salmon climbing the river
@@ -96,6 +96,11 @@ function* build(scene, tappable) {
   yield;
   // --- Orcas: a family that lives together all its life
   yield; const family = [[10, 0], [8, 1], [9, 2], [5, 3], [7, 4]].map(([L, i]) => { const m = whale('#1f2536', '#f7f9ff', L), e = new Kit().pair(ball(L * 0.045, 12), '#ffffff', L * 0.125, L * 0.05, L * 0.3, { s: [0.5, 0.7, 1.6] }).add(cone(L * 0.06, L * 0.2, 10), '#1f2536', 0, L * 0.2, -L * 0.04, { r: [-0.35, 0, 0], s: [0.3, 1, 1] }).mesh(); m.add(e); scene.add(m); m.visible = false; return { m, i, L }; });
+  yield;
+  // --- Crane Pier: a bridge out into the ocean, to the place where the paper cranes land
+  { const far = vJ.nearest(-450, 606), near_ = (() => { for (let d = far; d < vJ.length; d++) { const p = vJ.frame(d).pos; if (p.x > -460 && p.z < 500 && ground(p.x, p.z) > p.y - 1.4) return d; } return vJ.length - 2; })(); scene.add(posts(vJ, far, near_, ground, { color: '#8a5a3c', cap: '#6f4630', gap: 6, thick: 0.42, arches: true }).mesh(), posts(vY, 0.5, vY.length - 0.5, ground, { color: '#8a5a3c', cap: '#6f4630', gap: 6, thick: 0.42, arches: true }).mesh()); for (let d = far; d < near_; d += 3) { const f = vJ.frame(d), g = vJ.frame(d + 3); if (f.pos.z > 602 && f.pos.x < -472 && f.pos.x > -528) continue; for (const o of [-1.8, 1.8]) { const A = f.pos.clone().addScaledVector(f.side, o), B = g.pos.clone().addScaledVector(g.side, o); k.add(slab(0.14, 1, 0.14), '#a5744e', A.x, A.y + 0.3, A.z).add(slab(0.11, 0.12, A.distanceTo(B) + 0.05), '#c98f5c', (A.x + B.x) / 2, (A.y + B.y) / 2 + 0.8, (A.z + B.z) / 2, { r: aimed(A, B) }); } }
+    const COL = ['#ff7eb6', '#ffd34e', '#5cb8ff', '#7fd88a', '#ffffff', '#c79cff', '#ff8a5a']; island(scene, vJ.frame(vJ.nearest(-518, 606)), vY.frame(vY.nearest(-507, 615)), { name: 'Crane Pier', len: 50, top: '#b58a5a', top2: '#a5794c', edge: '#ffd98a', base: '#6f4630', roofed: (a, b, W, L) => { for (let i = 0; i < 6; i++) { const z = -L / 2 + 5 + i * 8; for (const x of [-W * 0.32, W * 0.32]) a.add(cyl(0.13, 0.16, 3.2, 10), '#8a5636', x, 2.2, z); a.add(slab(W * 0.75, 0.16, 0.2), '#8a5636', 0, 3.8, z); for (let j = 0; j < 3; j++) for (let q = 0; q < 3; q++) a.raw(paperCrane(COL[(i * 3 + j * 2 + q) % 7]).scale(0.36, 0.36, 0.36).rotateY(i + j * 2 + q).translate((j - 1) * 1.1, 3.4 - q * 0.42, z)); } a.add(prism(W * 0.55, 0.7, L - 6), '#1f5540', 0, 3.9, 0); for (let i = 0; i <= 30; i++) for (const s of [-1, 1]) b.add(ball(0.09, 6), i % 2 ? '#ffd98a' : '#ffb3d1', s * W * 0.32, 3.7, -L / 2 + 5 + i * 1.33); } }); }
+
   yield; scene.add(k.mesh(), w.mesh(glowMat)); void tappable; void bench; void glow;
   return {
     stops, station, party: 0,
@@ -109,10 +114,10 @@ function* build(scene, tappable) {
 }
 const sw = vX.nearest(-364, 358);
 export const canada = {
-  title: ['Cedar', 'the forest train from Vancouver Island'], who: 'cedar', names: ['blackbear', 'otter', 'orca', 'raccoon', 'eagle'], rails: 'v', gravel: '#96908a', area: AREA, map: '-476 322 250 312', icon: '🐋', goal: 'To Cedar Village!', beam: V(BAY.x, 0, BAY.z), view: Math.PI, look: 4,
+  title: ['Cedar', 'the forest train from Vancouver Island'], who: 'cedar', names: ['blackbear', 'otter', 'orca', 'raccoon', 'eagle'], rails: 'v', gravel: '#96908a', area: AREA, map: '-562 322 336 312', icon: '🐋', goal: 'To Cedar Village!', beam: V(BAY.x, 0, BAY.z), view: Math.PI, look: 4,
   light: { sky: '#cfe4ee', low: '#8fa884', hemi: 1.35, sun: '#ffeccb', power: 2.6, fog: '#c3d8da', near: 45, far: 270 }, sky: [[0.93, 0.93, 0.9], [0.74, 0.87, 0.91], [0.42, 0.66, 0.82], [0.2, 0.44, 0.7]],
   swaps: [{ from: 'thai', seg: segs.K7, s: segs.K7.nearest(-343, 90), to: 'canada', voyage: 'ferry' }, { seg: vX, s: sw, to: 'thai', voyage: 'ferry', yaw: -0.7 }],
-  shots: [['v2', [-396, 9, 474], [-370, 1, 464]], ['v3', [-376, 17, 556], [-350, 8, 530]], ['v2a', [-446, 9, 436], [-430, 1, 450]], ['v3a', [-420, 13, 480], [-440, 3, 474]], ['v5', [-300, 10, 398], [-330, 1, 378]], ['vX', [-318, 14, 378], [-346, 2, 350]], ['vU', [-318, 24, 438], [-350, 12, 418]], ['vC', [-262, 22, 540], [-246, 5, 520]]],
+  shots: [['v2', [-396, 9, 474], [-370, 1, 464]], ['v3', [-376, 17, 556], [-350, 8, 530]], ['v2a', [-446, 9, 436], [-430, 1, 450]], ['v3a', [-420, 13, 480], [-440, 3, 474]], ['v5', [-300, 10, 398], [-330, 1, 378]], ['vX', [-318, 14, 378], [-346, 2, 350]], ['vU', [-318, 24, 438], [-350, 12, 418]], ['vC', [-262, 22, 540], [-246, 5, 520]], ['vCa', [-372, 17, 552], [-402, 7, 556]], ['vJ', [-500, 18, 578], [-520, 6, 606]]],
   cues: [['first', 'v0', 4, 0, 10, 1], ['salmon', on(WAY2, -376, 466).seg.name, on(WAY2, -376, 466).s, -16, -4], ['rings', on(WAY2, -338, 462).seg.name, on(WAY2, -338, 462).s, -16, -4], ['trestle', on(WAY3, -430, 502).seg.name, on(WAY3, -430, 502).s, -4, 10], ['light', 'v5', v5.nearest(-395, 381), -10, 4], ['homes', 'v5', v5.nearest(-300, 382), -8, 4]],
   start: () => new Path(vX, sw), build,
 };

@@ -80,6 +80,15 @@ export const TUNES = {
       A.5 B.5 C'.5 A.5 | A.5 E.5 E1 | E.5 G.5 B.5 G.5 | A1 A1 | C'.5 C'.5 G.5 G.5 | B.5 G.5 D1 | E.5 F.5 G.5 B.5 | A2 |
       E.5 A.5 C'.5 A.5 | F.5 A.5 D'1 | B.5 G.5 E.5 G.5 | A.5 C'.5 E1 | G.5 C'.5 G.5 E.5 | D.5 G.5 B1 | E.5 G.5 B.5 G.5 | A2`),
   ],
+  japan: [
+    song('Sakura Sakura', 4, 0.66, 'Am Am Am F Am E Am F Am E Am Am F E', `
+      A1 A1 B2 | A1 A1 B2 | A1 B1 C'1 B1 | A1 B.5 A.5 F2 | E1 C1 E1 F1 | E1 E.5 C.5 b2 | A1 B1 C'1 B1 | A1 B.5 A.5 F2 | E1 C1 E1 F1 | E1 E.5 C.5 b2 | A1 A1 B2 | A1 A1 B2 | E1 F1 B.5 A.5 F1 | E4`),
+    song("Sakura's Ride", 4, 1.0, 'C Am F G C Am G C Am Am F C Am F G C', `
+      G.5 A.5 G.5 E.5 G1 C'1 | A.5 C'.5 A.5 G.5 E2 | C.5 D.5 F.5 A.5 A1 C'1 | D'1 B.5 A.5 G2 | G.5 A.5 G.5 E.5 G1 C'1 | A.5 C'.5 E'.5 C'.5 A2 | G1 A.5 G.5 D1 E1 | C4 |
+      A1 A.5 C'.5 A1 E1 | G.5 A.5 G.5 E.5 E2 | F.5 A.5 C'1 A1 F1 | G1 E.5 D.5 C2 | A1 A.5 C'.5 A1 E1 | F.5 A.5 C'.5 A.5 F1 A1 | G.5 A.5 B.5 D'.5 B1 G1 | C'4`),
+    song('Under Mount Fuji', 3, 0.62, 'F C Am E F C Am Am', `
+      A2 C'1 | G2 E1 | A1 B1 C'1 | B3 | A1 F1 A1 | G1 E1 C1 | E1 C1 b1 | a3`),
+  ],
   norway: [
     song('Morning Mood', 3, 0.72, 'C C C C C Am C C Am Am Am E F F G G', `
       G1 E1 D1 | C1 D1 E1 | G1 E1 D1 | C.5 D.5 E.5 D.5 E1 | G1 E1 G1 | A1 E1 A1 | G1 E1 D1 | C3 |

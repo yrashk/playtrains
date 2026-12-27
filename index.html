@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-voices="voices/index.json?v=ca38f59e" data-helpers="?v=dfb972af">
+<html lang="en" data-voices="voices/index.json?v=1f8308bb" data-helpers="?v=dfb972af">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
@@ -10,15 +10,15 @@
 <script type="importmap">{ "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/",
-  "./src/animals.js": "./src/animals.js?v=6ac557e9",
-  "./src/audio.js": "./src/audio.js?v=6c1be0f4",
+  "./src/animals.js": "./src/animals.js?v=a48ad056",
+  "./src/audio.js": "./src/audio.js?v=99f596d8",
   "./src/california.js": "./src/california.js?v=163c9548",
-  "./src/canada.js": "./src/canada.js?v=32995abd",
-  "./src/china.js": "./src/china.js?v=eca73526",
+  "./src/canada.js": "./src/canada.js?v=cb8c04fd",
+  "./src/china.js": "./src/china.js?v=50a20eaa",
   "./src/commands.js": "./src/commands.js?v=977eab2d",
   "./src/echo-worklet.js": "./src/echo-worklet.js?v=fb9dce0e",
-  "./src/far-lines.js": "./src/far-lines.js?v=148fb1c7",
-  "./src/flight.js": "./src/flight.js?v=065a3b4a",
+  "./src/far-lines.js": "./src/far-lines.js?v=89fa10cd",
+  "./src/flight.js": "./src/flight.js?v=632c7b39",
   "./src/fly-past.js": "./src/fly-past.js?v=6ad27466",
   "./src/gifts.js": "./src/gifts.js?v=bd2c9b37",
   "./src/hand-camera.js": "./src/hand-camera.js?v=2bc58546",
@@ -28,26 +28,27 @@
   "./src/head-detector.js": "./src/head-detector.js?v=2981ce6f",
   "./src/head-pose.js": "./src/head-pose.js?v=5bcf22f0",
   "./src/helper.js": "./src/helper.js?v=8a8ad075",
+  "./src/japan.js": "./src/japan.js?v=9bcce999",
   "./src/kit.js": "./src/kit.js?v=3e088dc9",
   "./src/land-kit.js": "./src/land-kit.js?v=40a10435",
-  "./src/main.js": "./src/main.js?v=538951f1",
+  "./src/main.js": "./src/main.js?v=743d9344",
   "./src/mountain.js": "./src/mountain.js?v=d8e39ca0",
   "./src/name.js": "./src/name.js?v=bacfe782",
   "./src/norway.js": "./src/norway.js?v=f00038c9",
   "./src/open-ear.js": "./src/open-ear.js?v=e5ead8bc",
   "./src/santa.js": "./src/santa.js?v=dd7e48d2",
   "./src/scenery.js": "./src/scenery.js?v=90632f99",
-  "./src/songs.js": "./src/songs.js?v=cee6ed72",
+  "./src/songs.js": "./src/songs.js?v=4476112c",
   "./src/terrain.js": "./src/terrain.js?v=45168e3c",
   "./src/thai.js": "./src/thai.js?v=ce43612e",
-  "./src/track.js": "./src/track.js?v=a920a13e",
+  "./src/track.js": "./src/track.js?v=6b1ef477",
   "./src/train.js": "./src/train.js?v=e9e5983d",
-  "./src/trains.js": "./src/trains.js?v=e06506e1",
+  "./src/trains.js": "./src/trains.js?v=ed796686",
   "./src/ukraine.js": "./src/ukraine.js?v=cd1359ae",
-  "./src/voice.js": "./src/voice.js?v=2b117fe2",
-  "./src/voyages.js": "./src/voyages.js?v=c721c6c6",
+  "./src/voice.js": "./src/voice.js?v=8b2a8ea1",
+  "./src/voyages.js": "./src/voyages.js?v=73803e06",
   "./src/word-finder.js": "./src/word-finder.js?v=4c641872",
-  "./src/world-map.js": "./src/world-map.js?v=2014359e",
+  "./src/world-map.js": "./src/world-map.js?v=9d7bd7fe",
   "./src/world.js": "./src/world.js?v=915e2944"
 } }</script>
 </head>
@@ -109,7 +110,7 @@
 <script>
 // Hosted without the speed headers? Let sw.js add them, reload once, then start.
 (async () => {
-  const start = () => { const s = document.createElement('script'); s.type = 'module'; s.src = 'src/main.js?v=538951f1'; s.onload = () => delete sessionStorage.retry; s.onerror = () => { const n = +(sessionStorage.retry ?? 0); if (n < 3) { sessionStorage.retry = n + 1; setTimeout(() => location.reload(), 800); } }; document.body.append(s); }; // a lost connection: try again
+  const start = () => { const s = document.createElement('script'); s.type = 'module'; s.src = 'src/main.js?v=743d9344'; s.onload = () => delete sessionStorage.retry; s.onerror = () => { const n = +(sessionStorage.retry ?? 0); if (n < 3) { sessionStorage.retry = n + 1; setTimeout(() => location.reload(), 800); } }; document.body.append(s); }; // a lost connection: try again
   if (window.crossOriginIsolated || !navigator.serviceWorker || !isSecureContext || sessionStorage.isolated) return start();
   sessionStorage.isolated = 1;
   try { await navigator.serviceWorker.register('sw.js'); await Promise.race([navigator.serviceWorker.ready, new Promise((_, no) => setTimeout(no, 5000))]); location.reload(); } catch { start(); }

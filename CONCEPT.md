@@ -55,7 +55,7 @@ Everything is one real place. No loading screens: drive through the mountain or 
 ### Build order
 1. Tunnel, mountain station, changing trains, the season rule, Mali, flights over the mountain.
 2. The Thai loop: folding market, water bridge, five friends, island ride, lantern finale.
-3. China. 4. Vancouver Island. 5. California. 6. Ukraine. 7. Norway. Each is tested and committed on its own.
+3. China. 4. Vancouver Island. 5. California. 6. Ukraine. 7. Norway. 8. Japan. Each is tested and committed on its own.
 
 ### Risks
 - Drawing: snow land alone is already heavy. Only the land she is in gets full detail; the other is a simple version seen from the air.
@@ -103,7 +103,14 @@ Everything is one real place. No loading screens: drive through the mountain or 
 - **Friends:** puffin, moose, lynx, seal, small troll.
 - **Finale:** northern lights dance over the fjord.
 
-Words in Thai, Chinese, Ukrainian and Norwegian need checking by a speaker: the voices read them with an English accent.
+## Japan: Sakura, the white and pink bullet train
+**The way there:** from the Great Wall down to a pier in the sea, or over the Pacific from Vancouver Island on the wings of folded paper cranes. This closes a loop round the world: Thailand, China, Japan, Vancouver Island, and the ferry back.
+- **Places, north to south:** snowy Sapporo; Tohoku and its summer festivals (Aomori's lanterns, Sendai's streamers, Matsushima's pine islands); Tokyo; Mount Fuji and the tea hills; Kyoto, Nara, Osaka and Nagano; Miyajima, where a red gate stands in the sea.
+- **She learns:** konnichiwa (hello), arigato (thank you) and sayonara (goodbye); that Japan is thousands of islands; that Fuji is a sleeping volcano; why people fold a thousand cranes; how wishes are hung up for the stars.
+- **Friends:** the loyal dog who waited at the station, the rabbit who pounds rice cakes on the moon, the tanuki who drums on its tummy, a deer that bows, a snow monkey in a hot bath. The koto leads the music, starting with the old song Sakura Sakura.
+- **Finale:** fireworks and falling cherry petals over Tokyo Station.
+
+Words in Thai, Chinese, Ukrainian, Norwegian and Japanese need checking by a speaker: the voices read them with an English accent.
 
 ## Later lands
 The blue helper train's green hills, the night land, the ocean land, and one she helps invent.

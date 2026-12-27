@@ -26,6 +26,7 @@ import { china } from './china.js';
 import { canada } from './canada.js';
 import { california } from './california.js';
 import { ukraine } from './ukraine.js';
+import { japan } from './japan.js';
 import { norway } from './norway.js';
 import { atOnce } from './scenery.js';
 import { worldMap } from './world-map.js';
@@ -39,7 +40,7 @@ import { headCamera } from './head-camera.js';
 
 const $ = s => document.querySelector(s), V = (x, y, z) => new THREE.Vector3(x, y, z);
 const SNOW_NAMES = ['fox', 'penguin', 'bear', 'owl', 'reindeer'], SPEEDS = { '-1': -3, 0: 0, 1: 4, 2: 7.5, 3: 11 }, LABEL = { '-1': 'Backwards', 0: 'Stop', 1: 'Slow', 2: 'Medium', 3: 'Fast' };
-const save = { riders: [], done: false, thai: { riders: [], done: false }, china: { riders: [], done: false }, canada: { riders: [], done: false }, california: { riders: [], done: false }, ukraine: { riders: [], done: false }, norway: { riders: [], done: false }, land: 'snow', gifts: [], name: '', asked: false, paint: PAINTS[0], ...(() => { try { return JSON.parse(localStorage.jingle ?? '{}'); } catch { return {}; } })() };
+const save = { riders: [], done: false, thai: { riders: [], done: false }, china: { riders: [], done: false }, canada: { riders: [], done: false }, california: { riders: [], done: false }, ukraine: { riders: [], done: false }, norway: { riders: [], done: false }, japan: { riders: [], done: false }, land: 'snow', gifts: [], name: '', asked: false, paint: PAINTS[0], ...(() => { try { return JSON.parse(localStorage.jingle ?? '{}'); } catch { return {}; } })() };
 let wiped = false; const store = () => { if (wiped) return; try { localStorage.jingle = JSON.stringify(save); } catch {} };
 
 // --- Scene -----------------------------------------------------------------
@@ -68,14 +69,15 @@ const lands = {
   snow: { title: ['Jingle', 'the Christmas train'], who: 'jingle', names: SNOW_NAMES, group: snowG, stops: world.stops, station: world.station, home: HOMES.snow, prog: save, paints: PAINTS, start: () => new Path(segs.A, world.station.s + 5), goal: 'To the big tree!', beam: V(0, 0, 25), swaps: [{ ...STOPS.jingle, to: 'thai' }] },
   thai: { title: ['Mali', 'the train from Thailand'], who: 'mali', names: ['elephant', 'gibbon', 'buffalo', 'hornbill', 'cat'], group: thaiG, stops: thai.stops, station: thai.station, home: HOMES.thai, prog: save.thai, paints: STYLES.mali.paints, start: () => new Path(STOPS.mali.seg, STOPS.mali.s), goal: 'To the river!', beam: V(thai.station.pos.x, 0, thai.station.pos.z + 14), swaps: [{ ...STOPS.mali, to: 'snow' }], place: thai, icon: '🏮' },
 };
-const FAR = { china, canada, california, ukraine, norway }; // lands that are built when she comes near
+const FAR = { china, canada, california, ukraine, norway, japan }; // lands that are built when she comes near
 for (const [id, f] of Object.entries(FAR)) { lands[id] = { ...f, id, far: true, prog: save[id], paints: STYLES[f.who].paints, home: HOMES[id], swaps: [] }; for (const q of f.swaps) lands[q.from ?? id].swaps.push(q); }
 const raising = new Set(); // lands being built right now
 const built = () => Object.values(lands).filter(l => l.train);
 const giveTrain = (id, l, engine, cars = []) => { l.id = id; l.path = l.start(); l.train = id === 'snow' ? new Train(scene, l.path, save.paint) : new Train(scene, l.path, l.prog.paint ?? l.paints[0], () => engine ?? engineOf(l.who), i => cars[i] ?? carriageOf(l.who, i)); l.train.mine(false); l.train.show(false); l.train.loco.group.userData.land = id; tappable.push(l.train.loco.group); for (const w of l.train.wagons) { w.group.userData.tap = 'loco'; w.group.userData.land = id; } };
 giveTrain('snow', lands.snow); giveTrain('thai', lands.thai);
 const voyages = { ferry: new Ferry(scene), aurora: new SkyRide(scene, segs.vU, segs.vU.nearest(-333, 420), segs.uY, segs.uY.nearest(52, 349), { rider: 'canada', far: 'ukraine', seconds: 36, lines: ['lights', 'top'], ways: [[[95, 16, 352], [122, 40, 374], [108, 62, 404], [40, 74, 428], [-60, 78, 440], [-180, 72, 452], [-300, 52, 458], [-395, 35, 452], [-432, 25, 437], [-420, 17, 424]], [[-285, 20, 421], [-235, 42, 428], [-180, 66, 432], [-125, 72, 418], [-85, 58, 392], [-50, 32, 366], [-20, 10, 352]]] }),
-  sleigh: new SkyRide(scene, segs.nS, segs.nS.nearest(57, 836), segs.EY, segs.EY.nearest(71, 81), { rider: 'norway', far: 'snow', seconds: 46, lines: ['reindeer', 'stars'], deer: true, ways: [[[92, 9, 75], [104, 22, 58], [98, 38, 36], [74, 52, 18], [40, 62, 14], [4, 70, 40], [-18, 76, 100], [-24, 78, 200], [-20, 80, 420], [-30, 78, 620], [-66, 64, 760], [-84, 44, 812], [-66, 24, 835], [-34, 12, 836]], [[92, 13, 829], [116, 30, 806], [116, 48, 770], [92, 62, 720], [60, 74, 620], [24, 80, 440], [0, 80, 280], [-30, 76, 190], [-66, 64, 140], [-80, 50, 106], [-64, 36, 86], [-38, 22, 81], [-12, 9.5, 81]]] }) }, BEYOND = ['canada', 'california', 'ukraine', 'norway'];
+  sleigh: new SkyRide(scene, segs.nS, segs.nS.nearest(57, 836), segs.EY, segs.EY.nearest(71, 81), { rider: 'norway', far: 'snow', seconds: 46, lines: ['reindeer', 'stars'], deer: true, ways: [[[92, 9, 75], [104, 22, 58], [98, 38, 36], [74, 52, 18], [40, 62, 14], [4, 70, 40], [-18, 76, 100], [-24, 78, 200], [-20, 80, 420], [-30, 78, 620], [-66, 64, 760], [-84, 44, 812], [-66, 24, 835], [-34, 12, 836]], [[92, 13, 829], [116, 30, 806], [116, 48, 770], [92, 62, 720], [60, 74, 620], [24, 80, 440], [0, 80, 280], [-30, 76, 190], [-66, 64, 140], [-80, 50, 106], [-64, 36, 86], [-38, 22, 81], [-12, 9.5, 81]]] }),
+  cranes: new SkyRide(scene, segs.jV, segs.jV.nearest(-654, -102), segs.vY, segs.vY.nearest(-490, 615), { rider: 'japan', far: 'canada', seconds: 42, lines: ['paper', 'thousand'], cranes: true, ways: [[[-448, 12, 607], [-428, 22, 580], [-444, 30, 540], [-500, 34, 480], [-580, 36, 380], [-650, 38, 240], [-720, 36, 90], [-772, 30, -20], [-790, 22, -72], [-764, 13, -100], [-730, 8.5, -103]], [[-612, 13, -98], [-584, 23, -72], [-582, 32, -20], [-612, 38, 90], [-660, 40, 240], [-672, 36, 400], [-656, 28, 520], [-622, 18, 590], [-580, 10, 613]]] }) }, BEYOND = ['canada', 'california', 'ukraine', 'norway'];
 let land = lands.snow, train = land.train, path = land.path; const jingle = lands.snow.train, P = () => land.prog;
 // Where she begins: Christmas time belongs to Jingle; otherwise where she left off, and newcomers start inside the mountain
 export const christmas = d => { const m = d.getMonth() + 1, n = d.getDate(); return (m === 12 && n >= 15) || (m === 1 && n <= 7); };
@@ -452,7 +454,7 @@ const FITS = {
   wild: () => onMountain() !== null, loop: () => onMountain() !== null, help: () => land === lands.snow && bunny.state === 'wait' && !cine, rolling: () => roll.on, fly: () => !!flight, soon: () => flySoon, head: () => look.active && driving() && !cine, look: () => look.active && !driving() && !cine, talk: () => talk.active && !cine, santa: () => !!cine, gift: () => cine?.stage === 'gift',
 };
 const PATIENT = new Set(['more', 'all', 'santa', 'gift', 'help', 'missing']), GROUND = new Set(['friends', 'slow', 'missed', 'choose', 'village', 'missing', 'help', 'wild', 'loop', 'tunnel', 'arrive', 'swap', 'sea', 'market', 'water', 'bridge', 'ferry', 'back', 'wallway']);
-const plainId = id => id.replace(/^(mali|long|cedar|sunny|sonia|fjell)_/, '').replace(/^(swap|over)_.*/, '$1');
+const plainId = id => id.replace(/^(mali|long|cedar|sunny|sonia|fjell|sakura)_/, '').replace(/^(swap|over)_.*/, '$1');
 say.as = id => (land.who !== 'jingle' && LINES[land.who + '_' + id] ? land.who + '_' + id : id);
 say.fits = (raw, waited, id = plainId(raw)) => !FITS[id] || (FITS[id]() && !(flight && GROUND.has(id)) && (PATIENT.has(id) || waited < 7));
 function story(dt) {
@@ -520,17 +522,17 @@ function findGoal() {
 }
 /** Under the mountain the next stop is the platform where trains are changed. */
 function swapGoal() { for (const q of land.swaps) { if (q === justCame) continue; const o = path.offsetTo(q.seg, q.s), e = path.locate(path.d); if (o === null || e.seg !== q.seg || o < -170 || o > 13) continue; return { name: 'swap', who: lands[q.to].who, stop: { seg: q.seg, s: q.s + 3, pos: q.seg.at(q.s + 3, new THREE.Vector3()) }, dist: -o, chain: [q.seg], turns: new Map() }; } return null; }
-const NAMED = { blackbear: 'black bear', otter: 'sea otter', sealion: 'sea lion', foxcub: 'fox cub', monkey: 'golden monkey', dragon: 'little dragon' };
+const NAMED = { blackbear: 'black bear', otter: 'sea otter', sealion: 'sea lion', foxcub: 'fox cub', monkey: 'golden monkey', dragon: 'little dragon', shiba: 'shiba dog', moonrabbit: 'moon rabbit', tanuki: 'tanuki', sika: 'bowing deer', macaque: 'snow monkey' };
 function guide() {
   const on = playing && !filming() && !flight;
   if (playing && time > guideT) {
-    guideT = time + 0.2; wmap.tick(); goalNow = on ? swapGoal() ?? findGoal() : null; const g = goalNow, p = train.loco.group.position; mapMe.setAttribute('cx', p.x); mapMe.setAttribute('cy', p.z); const area = Object.keys(FAR).find(k => inBox(FAR[k].area, p, 30)) ?? (p.x > -112 ? 'snow' : p.x > -258 ? 'cave' : 'thai'); if (area !== mapAt) mapSvg.setAttribute('viewBox', VIEWBOX[(mapAt = area)]);
+    guideT = time + 0.2; wmap.tick(); goalNow = on ? swapGoal() ?? findGoal() : null; const g = goalNow, p = train.loco.group.position; mapMe.setAttribute('cx', p.x); mapMe.setAttribute('cy', p.z); const area = [land.id, ...Object.keys(FAR)].find(k => FAR[k] && inBox(FAR[k].area, p, 30)) ?? (p.x > -112 ? 'snow' : p.x > -258 ? 'cave' : 'thai'); if (area !== mapAt) mapSvg.setAttribute('viewBox', VIEWBOX[(mapAt = area)]);
     mapEl.querySelectorAll('[data-halts]').forEach(e => (e.style.display = e.dataset.halts === land.id ? '' : 'none')); mapEl.querySelectorAll('[data-n]').forEach(e => { const n = e.dataset.n, l = lands[e.dataset.l]; e.classList.toggle('next', g?.name === n && l === land); if (l.friends) e.style.display = n === 'tree' || (n === 'bunny' ? bunny.state === 'wait' && save.done : l.friends.find(f => f.name === n).state === 'wait') ? '' : 'none'; });
     if (g) { // golden dots from the train to the next stop
       const pts = []; let s = path.d - path.locate(path.d).start; for (const seg of g.chain) { const end = seg === g.chain.at(-1) ? g.stop.s : seg.length; for (let q = s; q < end; q += 3) pts.push(seg.at(q, new THREE.Vector3())); s = 0; } mapWay.setAttribute('d', pts.length > 1 ? line(pts) : '');
     } else mapWay.setAttribute('d', '');
     $('#guide').classList.toggle('up', !!g);
-    if (g && guide.shown !== (g.who ?? g.name)) { guide.shown = g.who ?? g.name; $('#guide .pic').innerHTML = g.name === 'tree' ? (land === lands.snow ? `<svg viewBox="0 0 24 24">${TREE_SVG}</svg>` : `<span class="big">${land.icon}</span>`) : `<img alt="" src="${pics[g.who ?? g.name]}">`; }
+    if (g && guide.shown !== (g.who ?? g.name)) { guide.shown = g.who ?? g.name; $('#guide .pic').innerHTML = g.name === 'tree' ? (land === lands.snow ? `<svg viewBox="0 0 24 24">${TREE_SVG}</svg>` : `<span class="big">${land.icon}</span>`) : pics[g.who ?? g.name] ? `<img alt="" src="${pics[g.who ?? g.name]}">` : `<span class="big">${Object.values(lands).find(l => l.who === g.who)?.icon ?? '🚂'}</span>`; }
     if (g) { const near = g.dist < 14, text = g.name === 'tree' ? (near ? 'Stop here!' : land.goal) : near ? 'Stop here!' : g.who ? 'Change trains' : 'Find the ' + (NAMED[g.name] ?? g.name); if ($('#guide em').textContent !== text) $('#guide em').textContent = text; }
     // A star on the card that leads there, when the choice matters
     const turn = upcoming && g?.turns.get(upcoming); cards.forEach((b, i) => b.classList.toggle('best', !!g && upcoming !== null && (upcoming.cross || (g.name !== 'tree' && (g.name === 'bunny' || upcoming.options.includes(g.stop.seg)))) && turn === i));

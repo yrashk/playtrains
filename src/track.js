@@ -98,7 +98,7 @@ const P1 = v(-36, 0, 30), dp = v(0.775, 0, 0.632);
 // Thailand: J1 out of the mountain, S2 fields or sea, J2 both meet at the river, S1 round again or home through the mountain
 const J1 = v(-296, 0, -38), S2 = v(-314, 0.3, -41), J2 = v(-346, 0.3, 51), S1 = v(-296, 0, 47), west = v(-1, 0, 0), east = v(1, 0, 0), dS2 = v(-1, 0, -0.12), V3 = v(-353, 3.9, -57.6), dV3 = v(-26, 5.4, -14), V2 = v(-411, 1.2, 37), dV2 = v(0.62, 0, 0.78);
 /** Lands whose rails are laid. */
-const OPEN = new Set(['china', 'canada', 'california', 'ukraine', 'norway', 'snow']);
+const OPEN = new Set(['china', 'canada', 'california', 'ukraine', 'norway', 'snow', 'japan']);
 
 export const segs = {
   A: new Segment('A', [P1, v(-18, 0, 40), v(0, 0, 42), v(18, 0, 41.5), N1], dp, d1),
@@ -155,16 +155,19 @@ C.prev = () => C.came ?? (switches[0].state ? B2 : B0); A0.prev = () => A0.came 
 for (const s of [A0, K0, K4, C, B1]) s.short = true; // the next choice waits a little after these begin
 /**
  * A far land is a ring like Thailand's: X comes in from the neighbour past the shared platform, 0 and 4 are shared,
- * 2 and 3 are the two ways round, 5 closes the ring. A lane may fork towards one more land.
+ * 2 and 3 are the two ways round, 5 closes the ring. A lane may fork towards one more land, and that way may fork once more (`fork`).
  */
 function ring(p, land, N, L, forks = {}) {
   const S = (n, a, mid, b) => (segs[p + n] = new Segment(p + n, [a[0], ...mid.map(q => v(...q)), b[0]], a[1], b[1]));
   const sw = o => { const q = { state: 0, land, ...o }; if (q.out === 0) q.state = 1; switches.push(q); return q; };
   const x = S('X', N.S1, L.X, N.J1), c0 = S('0', N.J1, L[0] ?? [], N.S2), c4 = S('4', N.J2, L[4] ?? [], N.S1), c5 = S('5', N.S1, L[5], N.J1); c0.short = c4.short = true;
+  // the way to another land and home again, with one more fork on it when `fork` says so
+  const last = (f, at) => { const o = S(f.name.slice(p.length), at, f.line, N[f.end ?? 'J1']); o.next = () => ({ J1: c0, J2: c4, S1: c5 })[f.end ?? 'J1']; return o; };
+  const away = f => { const g = f.fork; if (!g) return last(f, f.at); const h = S(f.name.slice(p.length) + 'a', f.at, g.pre, g.at), s = last(f, g.at), o = last(g, g.at), q = sw({ from: h, options: g.out ? [s, o] : [o, s], cross: g.to, out: g.out, say: g.say }); h.next = () => pick(q); s.prev = o.prev = () => h; return h; };
   const lane = n => {
     let f = forks[n]; if (f && !OPEN.has(f.to)) { L[n] = [...f.pre, [f.at[0].x, f.at[0].y, f.at[0].z], ...L[n]]; f = null; } if (!f) { const s = S(n, N.S2, L[n], N.J2); s.prev = () => c0; s.next = () => c4; return [s, s]; }
-    const a = S(n + 'a', N.S2, f.pre, f.at), s = S(n, f.at, L[n], N.J2), o = S(f.name.slice(p.length), f.at, f.line, N[f.end ?? 'J1']), q = sw({ from: a, options: f.out ? [s, o] : [o, s], cross: f.to, out: f.out, say: f.say });
-    a.prev = () => c0; a.next = () => pick(q); s.prev = o.prev = () => a; s.next = () => c4; o.next = () => ({ J1: c0, J2: c4, S1: c5 })[f.end ?? 'J1']; return [a, s];
+    const a = S(n + 'a', N.S2, f.pre, f.at), s = S(n, f.at, L[n], N.J2), o = away(f), q = sw({ from: a, options: f.out ? [s, o] : [o, s], cross: f.to, out: f.out, say: f.say });
+    a.prev = () => c0; a.next = () => pick(q); s.prev = o.prev = () => a; s.next = () => c4; return [a, s];
   };
   const [a2, e2] = lane(2), [a3, e3] = lane(3), q0 = sw({ from: c0, options: L.mirror ? [a3, a2] : [a2, a3], say: L.say }), q4 = sw({ from: c4, options: L.out === 0 ? [x, c5] : [c5, x], cross: L.from, out: L.out ?? 1, say: L.back });
   c0.next = () => pick(q0); c4.next = () => pick(q4); x.next = c5.next = () => c0; x.prev = () => c4; c5.prev = () => c5.came ?? c4; c0.prev = () => c0.came ?? c5; c4.prev = () => c4.came ?? e2; void e3;
@@ -173,8 +176,10 @@ function ring(p, land, N, L, forks = {}) {
 ring('c', 'china', { J1: [v(-262, 1, -388), v(-0.15, 0, -1)], S2: [v(-265, 1, -408), v(-0.1, 0, -1)], J2: [v(-408, 1, -430), v(0.05, 0, 1)], S1: [v(-400, 0.6, -385), v(0.05, 0, 1)] }, {
   X: [[-401.6, 0.6, -371], [-408.5, 1.3, -356], [-419.5, 6.5, -341], [-431, 15, -324], [-438, 25, -300], [-431, 35.5, -274], [-408, 49, -252], [-385, 56, -240], [-362, 59.6, -235], [-346, 60, -234], [-340, 60, -234], [-300, 60, -234], [-293, 60, -234], [-270, 57.5, -241], [-252, 48, -262], [-243, 37, -292], [-244, 24, -325], [-251, 10, -358]],
   2: [[-272, 1, -426], [-290, 1.2, -438], [-314, 1.5, -441], [-338, 1.2, -441], [-364, 1, -448], [-387, 1, -456], [-402, 1, -448]],
-  3: [[-262, 2, -428], [-252, 6, -450], [-250, 11, -475], [-262, 15, -500], [-288, 16.5, -518], [-318, 16.5, -524], [-350, 12, -520], [-380, 6, -508], [-402, 2.5, -488], [-410, 1, -462]],
+  3: [[-350, 12.6, -521], [-380, 6, -508], [-402, 2.5, -488], [-410, 1, -462]],
   5: [[-394, 0.6, -362], [-377, 1, -347], [-350, 1, -341], [-320, 1, -343], [-292, 1, -350], [-271, 1, -367]], from: 'thai', back: 'back', say: 'wallway',
+}, { // on from the Great Wall to the sea, and the pier where the train from Japan waits
+  3: { name: 'cJ', to: 'japan', out: 1, say: 'sunrise', end: 'S1', pre: [[-262, 2, -428], [-252, 6, -450], [-250, 11, -475], [-262, 15, -500], [-288, 16.5, -518]], at: [v(-320, 16, -524), v(-1, -0.03, 0)], line: [[-336, 15.6, -526], [-360, 13.6, -531], [-390, 10.8, -535], [-420, 8.4, -536], [-448, 6.2, -532], [-472, 4.6, -521], [-487, 4, -505], [-491, 4, -492], [-491, 4, -484], [-491, 4, -450], [-491, 4, -442], [-485, 3.7, -428], [-470, 3.1, -419], [-448, 2.2, -418], [-426, 1.3, -415], [-409, 0.8, -404]] },
 });
 
 // Vancouver Island: west along the harbour where the ferry docks, down the coast, home through the cedars or over the high trestle
@@ -185,7 +190,9 @@ ring('v', 'canada', { J1: [v(-439, 1, 406), v(0, 0, 1)], S2: [v(-437, 1, 430), v
   5: [[-278, 1, 389], [-293, 1.2, 382], [-320, 1.6, 381], [-352, 1.6, 383], [-384, 1.4, 381], [-410, 1.2, 381], [-429, 1.1, 388]], from: 'thai', back: 'back', say: 'wallway',
 }, {
   2: { name: 'vU', to: 'ukraine', out: 0, say: 'aurora', end: 'S1', pre: [[-432, 1.2, 445]], at: [v(-419, 1.4, 457), v(0.9, 0, 0.42)], line: [[-406, 2.6, 458], [-396, 5, 450], [-390, 7.5, 438], [-383, 10, 427], [-373, 11.7, 421], [-366, 12, 420], [-326, 12, 420], [-318, 11.8, 420], [-300, 9, 419], [-284, 5, 414.5], [-275, 2, 408.5]] },
-  3: { name: 'vC', to: 'california', out: 1, say: 'coast', end: 'J2', pre: [[-439, 1.8, 450], [-441, 3.4, 472], [-436, 5.4, 494], [-423, 7.4, 512]], at: [v(-403, 8.6, 524), v(0.87, 0, 0.5)], line: [[-392, 9, 533], [-388, 9.5, 549], [-392, 10, 570], [-394.5, 10, 587], [-392.5, 10, 600], [-385.5, 10, 608.5], [-374, 10, 612], [-368, 10, 612], [-328, 10, 612], [-320, 10, 612], [-300, 9.8, 610], [-277, 9, 602], [-258, 8, 586], [-248, 6.8, 562], [-245, 5.5, 535], [-247, 4, 508], [-253, 2.6, 482], [-262, 1.5, 460]] },
+  3: { name: 'vC', to: 'california', out: 1, say: 'coast', end: 'J2', pre: [[-439, 1.8, 450], [-441, 3.4, 472], [-436, 5.4, 494], [-423, 7.4, 512]], at: [v(-403, 8.6, 524), v(0.87, 0, 0.5)], fork: { // straight out over the ocean to the pier where the paper cranes land
+    name: 'vJ', to: 'japan', out: 1, say: 'pacific', pre: [[-392, 9, 533], [-388, 9.5, 549], [-391, 10, 568]], at: [v(-394, 10, 586), v(0, 0, 1)], line: [[-398, 9.8, 598], [-409, 9.2, 606], [-426, 8.2, 609], [-448, 6.9, 608], [-466, 6.1, 606.4], [-474, 6, 606], [-482, 6, 606], [-524, 6, 606], [-532, 6, 605], [-545, 5.7, 595], [-551, 5.2, 577], [-552, 4.6, 550], [-549, 4, 520], [-542, 3.4, 490], [-531, 2.9, 462], [-516, 2.4, 434], [-500, 2, 410], [-482, 1.7, 391], [-463, 1.3, 383], [-447, 1.1, 388]] },
+    line: [[-392.5, 10, 600], [-385.5, 10, 608.5], [-374, 10, 612], [-368, 10, 612], [-328, 10, 612], [-320, 10, 612], [-300, 9.8, 610], [-277, 9, 602], [-258, 8, 586], [-248, 6.8, 562], [-245, 5.5, 535], [-247, 4, 508], [-253, 2.6, 482], [-262, 1.5, 460]] },
 });
 
 // California: along the sea cliffs under the redwoods, over the red bridge, past the pier, through poppies or the desert
@@ -210,6 +217,14 @@ ring('n', 'norway', { J1: [v(-47, 1.6, 804), v(0.03, 0, 1)], S2: [v(-46, 1.4, 82
   3: [[-47, 2, 848], [-48, 4.4, 870], [-41, 7.6, 890], [-25, 9.6, 905], [-2, 10.4, 912], [25, 10, 914], [55, 8.8, 911], [82, 6.8, 905], [104, 5, 894], [120, 3, 877], [128, 1.7, 858]],
   5: [[124.5, 1.2, 784], [111, 1.4, 771], [86, 1.6, 764.5], [45, 1.8, 763], [2, 1.8, 764], [-24, 1.7, 770], [-40.5, 1.6, 784]], from: 'ukraine', back: 'back', say: 'wallway',
 }, { 2: { name: 'nS', to: 'snow', out: 0, say: 'sleigh', end: 'S1', pre: [[-41, 1.4, 843]], at: [v(-28, 1.5, 853), v(0.9, 0, 0.42)], line: [[-15, 2, 854], [-5, 3, 849], [3, 4, 842], [12, 4.8, 837.4], [20, 5, 836], [26, 5, 836], [66, 5, 836], [72, 5, 836], [90, 4.4, 832.5], [106, 3.2, 825], [118.5, 1.9, 815], [126, 1.2, 807]] } });
+// Japan: from the pier over the snowy north and Tohoku, then through Tokyo, under Mount Fuji, or by Kyoto, Nara and Osaka
+ring('j', 'japan', { J1: [v(-775, 1, -395), v(0, 0, 1)], S2: [v(-773, 1, -368), v(0.1, 0, 1)], J2: [v(-558, 1, -345), v(0, 0, -1)], S1: [v(-562, 1, -392), v(-0.03, 0, -1)] }, {
+  X: [[-558.5, 1.4, -409], [-546, 2.2, -423], [-527, 3.1, -430], [-511, 3.7, -435], [-502, 4, -446], [-500, 4, -457], [-500, 4, -464], [-500, 4, -496], [-501, 4, -504], [-508, 4.2, -519], [-523, 4.6, -531], [-546, 5, -537], [-580, 5, -538], [-620, 5, -536], [-660, 5, -534], [-700, 5, -533], [-735, 5, -531], [-756, 5, -529], [-771, 5, -519], [-776, 5, -504], [-770, 4.8, -489], [-755, 4.5, -480], [-735, 4, -478.5], [-700, 3.5, -479], [-668, 3.2, -478], [-654, 3.1, -473.5], [-648, 3, -462.5], [-654, 2.9, -451.5], [-668, 2.8, -447], [-700, 2.5, -447], [-735, 2, -447.5], [-757, 1.7, -443], [-771, 1.4, -430], [-776, 1.2, -413]],
+  2: [[-764, 1.2, -335], [-748, 1.4, -313], [-725, 1.5, -300], [-700, 1.6, -295], [-670, 1.6, -294], [-640, 1.6, -295], [-612, 1.5, -299], [-588, 1.3, -306], [-570, 1.1, -317], [-560, 1, -331]],
+  3: [[-715, 6, -183], [-690, 6, -178], [-660, 6, -176], [-630, 5.6, -179], [-604, 4.8, -189], [-585, 4, -207], [-575, 3.2, -231], [-568, 2.4, -262], [-562, 1.7, -295], [-558.5, 1.1, -326]],
+  5: [[-566, 1.2, -409], [-581, 1.5, -421], [-604, 2, -426], [-635, 2.2, -423], [-665, 2.2, -417], [-695, 2.1, -417], [-725, 1.8, -424], [-750, 1.4, -424], [-768, 1.1, -412]], from: 'china', back: 'back', say: 'wallway',
+}, { 3: { name: 'jV', to: 'canada', out: 1, say: 'cranes', end: 'J2', pre: [[-776, 1.8, -340], [-781, 2.8, -310], [-782, 3.8, -280], [-778, 4.8, -250], [-768, 5.6, -223], [-755, 6, -205]], at: [v(-738, 6, -192), v(0.87, 0, 0.5)], line: [[-728, 6, -183], [-722.5, 6, -167], [-725, 6, -147], [-727, 6, -130], [-722, 6, -114], [-711, 6, -105], [-699, 6, -102], [-691, 6, -102], [-648, 6, -102], [-640, 6, -102], [-617, 6, -104.5], [-592, 6, -113], [-570, 5.6, -128], [-555, 5, -150], [-548, 4.3, -180], [-547, 3.5, -212], [-547, 2.7, -246], [-549, 1.9, -282], [-554, 1.3, -313]] } });
+segs.vY = new Segment('vY', [v(-542, 6, 615), v(-530, 6, 615), v(-486, 6, 615), v(-476, 6, 615)], v(1, 0, 0), v(1, 0, 0)); segs.vY.next = segs.vY.prev = () => segs.vY; // where the paper cranes set Sakura down
 segs.uY = new Segment('uY', [v(8, 1.6, 349), v(20, 1.6, 349), v(56, 1.6, 349), v(66, 1.6, 349)], v(1, 0, 0), v(1, 0, 0)); segs.uY.next = segs.uY.prev = () => segs.uY; // where Cedar comes down from the sky
 
 /** The rails the train is standing on; grows ahead and behind as it moves. */

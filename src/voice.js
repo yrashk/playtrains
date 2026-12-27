@@ -126,7 +126,9 @@ export const LINES = {
 
 const clips = new Map(), keys = new Map(); let db, worker, idle, report = () => {}, name = '', current, queue = Promise.resolve(), token = 0;
 // Words the voice model would spell out or read wrongly: [word, the sounds it makes of it, the right sounds]
-const SOUNDS = [['fjell', '[ˈˌ]?ɛfdʒ[ˈˌ]?ɛl', 'fjˈɛl'], ['pryvit', 'pɹ[ˈˌ]?aɪvɪt', 'pɹˈɪvˈiːt'], ['bzz', 'b[ˈˌ]?iːz[ˈˌ]?iːz[ˈˌ]?iː', 'bˈəzzz']];
+const SOUNDS = [['fjell', '[ˈˌ]?ɛfdʒ[ˈˌ]?ɛl', 'fjˈɛl'], ['pryvit', 'pɹ[ˈˌ]?aɪvɪt', 'pɹˈɪvˈiːt'], ['bzz', 'b[ˈˌ]?iːz[ˈˌ]?iːz[ˈˌ]?iː', 'bˈəzzz'],
+  ['sakura', 's[æa]kjˈʊə?ɹ+ə', 'sˈɑːkʊɹɑː'], ['arigato', '[æa]ɹɪɡˈɑː[ɾtT](?:oʊ|əʊ|O|Q)', 'ɑːɹiɡˈɑːtoʊ'], ['konnichiwa', 'kˈ(?:ɑː|ɒ)nɪʃˌɪwə', 'koʊnnˈiːtʃiwɑː'], ['sayonara', 'sˌaɪənˈɑːɹ+ə', 'sˌɑːjoʊnˈɑːɹɑː'], ['kyoto', 'kaɪˈ(?:oʊ|əʊ)[ɾtT](?:oʊ|əʊ)', 'kjˈoʊtoʊ'], ['tokyo', 'tˈ(?:oʊ|əʊ)kɪˌ(?:oʊ|əʊ)', 'tˈoʊkjoʊ'],
+  ['osaka', '(?:ɑː|ɒ)sˈɑːkə', 'ˈoʊsɑːkɑː'], ['sapporo', 's[æa]pˈ[oɔ]ːɹ(?:oʊ|əʊ)', 'sˈɑːpoʊɹoʊ'], ['tohoku', 't(ˈ)(?:oʊ|əʊ)h(?:oʊ|əʊ)kˌuː', 'toʊhˈoʊkuː'], ['tanuki', 't(?:ˈæn|anˈ)uːki', 'tˈɑːnuːki']];
 /** The corrections a sentence needs. They are part of its key, so clips from before are not used again. */
 const sounds = t => SOUNDS.filter(([w]) => t.toLowerCase().includes(w)).map(([, wrong, right]) => [wrong, right]);
 const text = id => LINES[id][1].replace('{n}', name && ', ' + name).replace('{N}', name);

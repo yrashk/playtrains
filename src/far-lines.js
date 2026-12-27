@@ -9,10 +9,32 @@ const everyday = (who, more) => {
   return Object.fromEntries(Object.entries(base).map(([k, t]) => [who + '_' + k, [who, t]]));
 };
 export const FAR_CAST = { // [voice, speed, pitch]
+  sakura: ['af_kore', 1.0, 1.06], shiba: ['am_puck', 1.02, 1.12], moonrabbit: ['af_nicole', 1.02, 1.2], tanuki: ['am_fenrir', 0.95, 1.06], sika: ['bf_lily', 0.92, 1.08], macaque: ['bm_lewis', 0.92, 1.12],
   long: ['am_puck', 1.0, 1.08], fjell: ['bm_george', 0.98, 1.0], puffin: ['bf_isabella', 1.05, 1.24], moose: ['am_onyx', 0.9, 0.9], lynx: ['bf_emma', 0.98, 1.14], seal: ['af_sky', 0.96, 1.16], troll: ['am_fenrir', 0.94, 1.1], sonia: ['af_bella', 0.96, 1.1], stork: ['bm_fable', 0.94, 1.04], hedgehog: ['am_puck', 0.98, 1.28], foxcub: ['af_sky', 1.0, 1.22], squirrel: ['bf_lily', 1.12, 1.22], bee: ['af_nicole', 1.05, 1.32], sunny: ['af_heart', 1.02, 1.04], sealion: ['am_michael', 0.95, 1.04], pelican: ['bm_lewis', 0.94, 1.0], roadrunner: ['am_puck', 1.12, 1.2], grizzly: ['am_onyx', 0.94, 0.96], hummingbird: ['af_nicole', 1.12, 1.26], cedar: ['bf_emma', 0.94, 1.02], blackbear: ['am_fenrir', 0.95, 0.9], otter: ['af_sky', 0.95, 1.2], orca: ['af_bella', 0.86, 0.96], raccoon: ['am_puck', 1.0, 1.24], eagle: ['bm_george', 0.92, 1.06], panda: ['am_fenrir', 0.9, 1.0], monkey: ['af_sky', 1.0, 1.22], crane: ['bf_emma', 0.88, 1.08], tiger: ['bm_george', 0.95, 0.88], dragon: ['am_puck', 0.92, 1.32],
 };
-export const FAR_GROUPS = { fjell: ['puffin', 'moose', 'lynx', 'seal', 'troll'], sonia: ['stork', 'hedgehog', 'foxcub', 'squirrel', 'bee'], sunny: ['sealion', 'pelican', 'roadrunner', 'grizzly', 'hummingbird'], cedar: ['blackbear', 'otter', 'orca', 'raccoon', 'eagle'], long: ['panda', 'monkey', 'crane', 'tiger', 'dragon'] };
+export const FAR_GROUPS = { sakura: ['shiba', 'moonrabbit', 'tanuki', 'sika', 'macaque'], fjell: ['puffin', 'moose', 'lynx', 'seal', 'troll'], sonia: ['stork', 'hedgehog', 'foxcub', 'squirrel', 'bee'], sunny: ['sealion', 'pelican', 'roadrunner', 'grizzly', 'hummingbird'], cedar: ['blackbear', 'otter', 'orca', 'raccoon', 'eagle'], long: ['panda', 'monkey', 'crane', 'tiger', 'dragon'] };
 export const FAR_LINES = {
+  ...everyday('sakura', {
+    greet: 'Konnichiwa{n}! That means hello! I am Sakura, the bullet train from Japan! My name means cherry blossom. Hold on, I am very fast!',
+    back: 'Left goes round Tokyo again. Right goes over the sea, to the snowy north!', wallway: 'Left goes to Mount Fuji, the big mountain! Right goes to the red gates of Kyoto! Which way{n}?',
+    cranes: 'Left goes to the gate in the sea, and the paper cranes! Right goes to the bowing deer!',
+    all: 'Everyone is on board! Now to Tokyo Station. The whole city is waiting for us!', done: 'Look up{n}! Fireworks, and cherry blossoms like pink snow! Arigato! That means thank you!',
+    bye: 'Sayonara{n}! That means goodbye! Come back when the cherry trees bloom!', swap_china: 'There is Long, from China! Do you want to go back to the Great Wall? Tap the picture!', over_china: 'Look down! That is China! Can you see the long, long wall?',
+    swap_canada: 'Look at all the paper cranes! They can carry us over the biggest ocean in the world, all the way to Vancouver Island. Do you want to fly? Tap the picture!', over_canada: 'Look down! Tall green trees! That is Vancouver Island!',
+    paper: 'Each of these cranes is folded from just one piece of paper! And look, they are lifting a whole train!', thousand: 'In Japan, people say: fold one thousand paper cranes, and your wish comes true. What do you wish for{n}?',
+    first: 'Japan is a land of islands. It has thousands of them! So our train goes over the sea on long bridges.',
+    north: 'Oh, it is cold! This is Sapporo, in the north. Every winter, people build castles out of snow and ice!', tohoku: 'This is Tohoku, the land of festivals! See the big glowing goldfish? They are lanterns, made of paper!',
+    wishes: 'Look, paper streamers! In summer, people write a wish on a piece of paper, and hang it up for the stars to read.',
+    arigato: 'Can you say arigato? It means thank you! Domo arigato! Thank you very much!',
+    tokyo: 'This is Tokyo, one of the biggest cities in the whole world! Can you find the red and white tower?', crossing: 'Look at the big crossing! When the light turns green, everybody walks at once. And nobody bumps!',
+    fuji: 'That is Mount Fuji! It is a sleeping volcano, with a hat of snow. Shh! Let us not wake it up!', gates: 'We are riding through the red gates! There are thousands of them in Kyoto. Each one is a thank you!',
+    castle: 'A castle, with a golden fish on the roof! And look, a giant octopus! In Osaka, people love to eat.', seagate: 'See the red gate? It stands in the sea! When the water is low, you can walk to it.',
+  }),
+  shiba: ['shiba', 'Woof! I am Shiba! Once, a dog in Tokyo waited at the station for his best friend, every single day. Dogs never forget! I shake the bells!'],
+  moonrabbit: ['moonrabbit', 'Hello! I am Moon Rabbit! Look at the full moon. Can you see me? I am making rice cakes up there! Pound, pound, pound!'],
+  tanuki: ['tanuki', 'Ho ho! I am Tanuki, the raccoon dog! In the old stories, I drum on my round tummy. Pon poko pon! You try it!'],
+  sika: ['sika', 'Good day. I am Deer, from Nara. When we want a cookie, we bow. Will you bow with me? One, two, bow! I play the flute.'],
+  macaque: ['macaque', 'Ahh! I am Snow Monkey. When it snows, my family sits in a hot, hot bath! It is so cozy. I play the strings!'],
   ...everyday('fjell', {
     greet: 'Hei hei{n}! I am Fjell, the mountain train, from Norway! Get ready. We are going under the sea!',
     back: 'Left goes to the harbor. Right goes under the sea again!', wallway: 'Left goes past the little farms. Right climbs up to the ice, and the troll! Which way{n}?',
@@ -70,7 +92,8 @@ export const FAR_LINES = {
     back: 'Left goes round again. Right goes to the harbour, and the big ship!', wallway: 'Left goes to the salmon river. Right goes up, onto the high wooden bridge! Which way{n}?',
     aurora: 'Left goes up, up, up, onto the hill of lights! Right goes through the forest!', swap_ukraine: 'See the lights in the sky? They are a railway! Do you want to ride over the northern lights, all the way to Ukraine? Tap the picture!', over_ukraine: 'Look down! That is Ukraine! See the yellow sunflowers?',
     lights: 'Hold tight! Here we go, up onto the northern lights!', top: 'We are on top of the world{n}! When the sun blows on the sky, the sky starts to glow. That is what the northern lights are!',
-    coast: 'Left goes home to the village. Right follows the sea to California, where it is warm and sunny!', swap_california: 'That silver train is Sunny, from California! Do you want to drive Sunny down the coast? Tap the picture!', over_california: 'Look down! There is California, and a big red bridge!',
+    coast: 'Left goes home to the village. Right follows the sea, to California and Japan!', swap_california: 'That silver train is Sunny, from California! Do you want to drive Sunny down the coast? Tap the picture!', over_california: 'Look down! There is California, and a big red bridge!',
+    pacific: 'Left goes to sunny California! Right goes out over the ocean, to the paper cranes!', swap_japan: 'Look, paper cranes as big as boats! They fly to Japan, where Sakura the bullet train lives. Do you want to fly with them? Tap the picture!', over_japan: 'Look down! That is Japan! See the snowy mountain?',
     all: 'Everyone is on board! Now to Cedar Village. Somebody in the bay wants to say hello!', done: 'Look at the water{n}! The orca family is dancing for us, under the northern lights!',
     bye: 'Happy travels{n}! Come back to the forest soon!', swap_thai: 'There is the big ship, with Mali on board! Do you want to sail back to Thailand? Tap the picture!', over_thai: 'Look down! There is warm Thailand!',
     first: 'First Nations people have lived on this island for thousands and thousands of years. This is their home, and we are guests here.',
@@ -91,6 +114,7 @@ export const FAR_LINES = {
     clouds: 'We are riding above the clouds! They are made of tiny, tiny drops of water.', wall: 'This is the Great Wall! People built it by hand, stone by stone, for hundreds and hundreds of years.',
     bamboo: 'Bamboo looks like a tree, but it is a grass! Some kinds grow taller than you in just one week.', tea: 'See the green steps on the hill? Those are tea bushes. Tea is a leaf!',
     signs: 'Look at the signs! In Chinese, the word for tree looks like a tree. Two trees make a wood!', count: 'Let us count the lanterns! Ee, are, sahn, suh, woo! One, two, three, four, five!',
+    sunrise: 'Left goes along the Great Wall. Right goes over the sea to Japan, where the sun comes up!', swap_japan: 'That white and pink train is Sakura, from Japan! Do you want to drive her? Tap the picture!', over_japan: 'Look down! That is Japan! I can see a mountain with a hat of snow!',
   }),
   panda: ['panda', 'Nee how! I am Panda. I eat bamboo all day long, even lying down! I brought my big drum. Boom!'],
   monkey: ['monkey', 'Hee hee! I am Golden Monkey! My mountains are snowy, so my golden coat is thick and warm. I play the strings!'],
