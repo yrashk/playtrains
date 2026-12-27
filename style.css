@@ -25,6 +25,7 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; padding: 0; 
 :is(#head, #talk)[aria-pressed=true] i, :is(#head, #talk)[data-s=error] i, :is(#head, #talk)[data-s=denied] i { display: block; }
 :is(#head, #talk)[data-s=tracking] i { background: #5fe08a; } :is(#head, #talk)[data-s=error] i, :is(#head, #talk)[data-s=denied] i { background: var(--red); }
 :is(#head, #talk)[data-s=starting] i, :is(#head, #talk)[data-s=searching] i, :is(#head, #talk)[data-s=lost] i { animation: pulse .8s infinite; }
+#head .look, #head .drive { display: none; } #head[data-mode=look] .look, #head[data-mode=drive] .drive { display: inline; } #head:is([data-mode=look], [data-mode=drive]) .face { display: none; }
 #paints { top: calc(max(14px, env(safe-area-inset-top)) + 62px); right: var(--pad); display: flex; gap: 10px; padding: 10px; border-radius: 40px; background: var(--glass); }
 #paints button { width: 46px; height: 46px; border-radius: 50%; border: 4px solid rgba(255, 255, 255, .5); } #paints [aria-pressed=true] { border-color: #fff; transform: scale(1.12); }
 
@@ -79,6 +80,7 @@ noscript { position: fixed; inset: 0; display: grid; place-items: center; }
 @media (prefers-reduced-motion: reduce) { #play, .hud * { animation: none !important; } }
 #map { left: var(--pad); top: calc(max(14px, env(safe-area-inset-top)) + clamp(46px, 7.5vmin, 72px) + 14px); width: clamp(150px, 22vmin, 230px); aspect-ratio: 1.26; border-radius: 24px; background: var(--glass); transition: opacity .4s, width .3s; }
 #map svg { width: 100%; height: 100%; display: block; } #map .rail { fill: none; stroke: rgba(255, 246, 227, .5); stroke-width: 3; stroke-linecap: round; } #map .way { fill: none; stroke: var(--gold); stroke-width: 5; stroke-linecap: round; stroke-dasharray: 1 7; animation: march 1s linear infinite; }
+#map .halt circle, #world .halt circle { fill: rgba(27, 29, 69, .8); stroke: #ffd34d; stroke-width: 2; } #map .halt { opacity: .85; }
 #map .tree { fill: #5fe08a; } #map .next { animation: throb .9s infinite; transform-box: fill-box; transform-origin: center; } #map .me { fill: var(--red); stroke: #fff; stroke-width: 2.4; }
 #switch button.best::after { content: "★"; position: absolute; left: 50%; bottom: -16px; width: 40px; height: 40px; margin-left: -20px; border-radius: 50%; background: var(--gold); color: #7a4a12; font-size: 25px; line-height: 38px; animation: pulse 1s infinite; }
 @keyframes march { to { stroke-dashoffset: -8; } } @keyframes throb { 50% { transform: scale(1.4); } }

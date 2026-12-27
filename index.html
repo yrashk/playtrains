@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="en" data-voices="voices/index.json?v=64c07c64" data-helpers="?v=f6533104">
+<html lang="en" data-voices="voices/index.json?v=ca38f59e" data-helpers="?v=dfb972af">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#1b1d45">
 <title>Jingle the Christmas Train</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚂</text></svg>">
-<link rel="stylesheet" href="style.css?v=ea4be80f">
+<link rel="stylesheet" href="style.css?v=9c93f7c4">
 <script type="importmap">{ "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/",
@@ -14,10 +14,10 @@
   "./src/audio.js": "./src/audio.js?v=6c1be0f4",
   "./src/california.js": "./src/california.js?v=163c9548",
   "./src/canada.js": "./src/canada.js?v=32995abd",
-  "./src/china.js": "./src/china.js?v=6e02fcd7",
+  "./src/china.js": "./src/china.js?v=eca73526",
   "./src/commands.js": "./src/commands.js?v=977eab2d",
   "./src/echo-worklet.js": "./src/echo-worklet.js?v=fb9dce0e",
-  "./src/far-lines.js": "./src/far-lines.js?v=6bdc0ff2",
+  "./src/far-lines.js": "./src/far-lines.js?v=148fb1c7",
   "./src/flight.js": "./src/flight.js?v=065a3b4a",
   "./src/fly-past.js": "./src/fly-past.js?v=6ad27466",
   "./src/gifts.js": "./src/gifts.js?v=bd2c9b37",
@@ -30,7 +30,7 @@
   "./src/helper.js": "./src/helper.js?v=8a8ad075",
   "./src/kit.js": "./src/kit.js?v=3e088dc9",
   "./src/land-kit.js": "./src/land-kit.js?v=40a10435",
-  "./src/main.js": "./src/main.js?v=cf940e52",
+  "./src/main.js": "./src/main.js?v=91b92d34",
   "./src/mountain.js": "./src/mountain.js?v=d8e39ca0",
   "./src/name.js": "./src/name.js?v=bacfe782",
   "./src/norway.js": "./src/norway.js?v=f00038c9",
@@ -40,14 +40,14 @@
   "./src/songs.js": "./src/songs.js?v=cee6ed72",
   "./src/terrain.js": "./src/terrain.js?v=45168e3c",
   "./src/thai.js": "./src/thai.js?v=ce43612e",
-  "./src/track.js": "./src/track.js?v=ee427ab0",
+  "./src/track.js": "./src/track.js?v=a920a13e",
   "./src/train.js": "./src/train.js?v=e9e5983d",
   "./src/trains.js": "./src/trains.js?v=e06506e1",
   "./src/ukraine.js": "./src/ukraine.js?v=cd1359ae",
-  "./src/voice.js": "./src/voice.js?v=aa8458e1",
+  "./src/voice.js": "./src/voice.js?v=2b117fe2",
   "./src/voyages.js": "./src/voyages.js?v=c721c6c6",
   "./src/word-finder.js": "./src/word-finder.js?v=4c641872",
-  "./src/world-map.js": "./src/world-map.js?v=67492209",
+  "./src/world-map.js": "./src/world-map.js?v=2014359e",
   "./src/world.js": "./src/world.js?v=915e2944"
 } }</script>
 </head>
@@ -60,7 +60,7 @@
 <div id="tools" class="hud">
   <button id="cam" aria-label="Change view"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
   <button id="paint" aria-label="Paint Jingle" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M15 3l6 6-9 9H6v-6z"/><path d="M3 21h9"/></svg></button>
-  <button id="head" aria-label="Drive with your head (uses the camera)" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M9 10h.01M15 10h.01M9 14.5c1.7 1.6 4.3 1.6 6 0"/></svg><i></i></button>
+  <button id="head" aria-label="Head control (uses the camera)" aria-pressed="false" data-mode="off"><svg viewBox="0 0 24 24"><g class="face"><circle cx="12" cy="12" r="8"/><path d="M9 10h.01M15 10h.01M9 14.5c1.7 1.6 4.3 1.6 6 0"/></g><g class="look"><circle cx="12" cy="12" r="6"/><path d="M10 11h.01M14 11h.01M10 14c1.200.9 2.800.9 4 0M3.500 9L1 12l2.500 3M20.500 9L23 12l-2.500 3"/></g><g class="drive"><circle cx="12" cy="7" r="5"/><path d="M10.300 6.500h.01M13.700 6.500h.01M10.500 9c.9.700 2.100.7 3 0M4 22a8 6.500 0 0116 0M12 15.500v3M4 22h16"/></g></svg><i></i></button>
   <button id="center" aria-label="Look straight ahead, then press to re-center" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
   <button id="talk" aria-label="Talk to Jingle (uses the microphone)" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0013 0M12 18v3"/></svg><i></i></button>
   <button id="desk" aria-label="Driver’s desk: view above, controls below" aria-pressed="false" hidden><svg viewBox="0 0 24 24"><path d="M5 3h14v8H5zM3 14h18l-1.500 7h-15z"/><circle cx="8.500" cy="17.500" r="1"/><path d="M14 17.500h3"/></svg></button>
@@ -108,7 +108,7 @@
 <script>
 // Hosted without the speed headers? Let sw.js add them, reload once, then start.
 (async () => {
-  const start = () => { const s = document.createElement('script'); s.type = 'module'; s.src = 'src/main.js?v=cf940e52'; s.onload = () => delete sessionStorage.retry; s.onerror = () => { const n = +(sessionStorage.retry ?? 0); if (n < 3) { sessionStorage.retry = n + 1; setTimeout(() => location.reload(), 800); } }; document.body.append(s); }; // a lost connection: try again
+  const start = () => { const s = document.createElement('script'); s.type = 'module'; s.src = 'src/main.js?v=91b92d34'; s.onload = () => delete sessionStorage.retry; s.onerror = () => { const n = +(sessionStorage.retry ?? 0); if (n < 3) { sessionStorage.retry = n + 1; setTimeout(() => location.reload(), 800); } }; document.body.append(s); }; // a lost connection: try again
   if (window.crossOriginIsolated || !navigator.serviceWorker || !isSecureContext || sessionStorage.isolated) return start();
   sessionStorage.isolated = 1;
   try { await navigator.serviceWorker.register('sw.js'); await Promise.race([navigator.serviceWorker.ready, new Promise((_, no) => setTimeout(no, 5000))]); location.reload(); } catch { start(); }

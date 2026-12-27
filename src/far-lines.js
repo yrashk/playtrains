@@ -37,7 +37,7 @@ export const FAR_LINES = {
     all: 'Everybody is on board! To Sunflower Station! I have a surprise for you.', done: 'Look at the sunflowers{n}! They are glowing, just for you! Dyakuyu! That means thank you!',
     bye: 'Bye bye{n}! Come and see me again soon!', swap_canada: 'Cedar is waiting for you, beside the glass station! Do you want to ride the northern lights back to the forest? Tap the picture!', over_canada: 'Look down! There is the big green forest!',
     north: 'Left goes home along the river. Right goes north, to the mountains of Norway!', swap_norway: 'That red train is Fjell, from Norway! Do you want to ride under the sea, in a glass tunnel? Tap the picture!', over_norway: 'Look down! That is Norway, with waterfalls and deep blue water!',
-    first: 'Can you say pryvit? Pree vit! That is how we say hello in Ukraine!',
+    first: 'Can you say pryvit? Prih, veet! That is how we say hello in Ukraine!',
     kids: 'Do you see the little train by the fountain? Children drive it, all by themselves! In Kharkiv there is a real railway that kids help to run. They are engineers, just like you!',
     pysanka: 'What beautiful eggs! We call one egg a pysanka. You draw on it with wax, then you dip it in color, again and again!',
     sunflower: 'Young sunflowers turn their heads to follow the sun, all day long! Can you turn your head too?',

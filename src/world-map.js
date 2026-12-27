@@ -5,8 +5,8 @@ const PLACES = { // [column, row] on a wide screen and on a tall one
 };
 const WAYS = [['snow', 'thai', '🚇'], ['thai', 'china', '☁️'], ['thai', 'canada', '⛴️'], ['canada', 'california', '🛤️'], ['canada', 'ukraine', '✨'], ['ukraine', 'norway', '🚇'], ['norway', 'snow', '🦌']];
 const W = 210, H = 158;
-/** el: where to draw. boxes: the part of the world each country covers. rails: [{ d, pts }]. pics: faces of the friends. */
-export function worldMap(el, { boxes, rails, pics, lands, faceOf, now, onOpen, onClose }) {
+/** el: where to draw. boxes: the part of the world each country covers. rails: [{ d, pts }]. pics: faces of the friends. haltPins: draws the stations where trains are changed. */
+export function worldMap(el, { boxes, rails, pics, lands, haltPins, faceOf, now, onOpen, onClose }) {
   let tall = null, svg, me, near = null; const at = {};
   const seen = (r, b) => r.pts.some(p => p.x > b[0] && p.x < b[0] + b[2] && p.z > b[1] && p.z < b[1] + b[3]);
   const whole = () => (tall ? '0 0 610 1010' : '0 0 1010 560');
@@ -18,7 +18,7 @@ export function worldMap(el, { boxes, rails, pics, lands, faceOf, now, onOpen, o
       return `<path class="link" d="${d}"/><circle cx="${m[0]}" cy="${m[1]}" r="21"/><text x="${m[0]}" y="${m[1] + 9}" font-size="25">${icon}</text>`; }).join('');
     const land = k => { const [name, icon, color] = PLACES[k], [x, y] = at[k], b = boxes[k], l = lands[k];
       return `<g class="land" data-k="${k}" role="button" tabindex="0" aria-label="${name}"><rect x="${x - W / 2}" y="${y - H / 2}" width="${W}" height="${H}" rx="46" fill="${color}"/>
-        <svg x="${x - W / 2 + 12}" y="${y - H / 2 + 10}" width="${W - 24}" height="${H - 44}" viewBox="${b.join(' ')}">${rails.filter(r => seen(r, b)).map(r => `<path class="track" d="${r.d}"/>`).join('')}</svg>
+        <svg x="${x - W / 2 + 12}" y="${y - H / 2 + 10}" width="${W - 24}" height="${H - 44}" viewBox="${b.join(' ')}">${rails.filter(r => seen(r, b)).map(r => `<path class="track" d="${r.d}"/>`).join('')}${haltPins(l, b)}</svg>
         <text class="name" x="${x}" y="${y + H / 2 - 13}">${icon} ${name}</text>
         ${l.names.map((n, i) => `<image data-f="${n}" href="${pics[n]}" x="${x - 85 + i * 34}" y="${y + H / 2 - 3}" width="33" height="33"/>`).join('')}<text class="star" x="${x + W / 2 - 16}" y="${y - H / 2 + 24}" font-size="34">⭐</text></g>`; };
     const [tx, ty] = tall ? [408, 105] : [128, 385];

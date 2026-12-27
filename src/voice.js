@@ -121,16 +121,21 @@ export const LINES = {
   isit: ['jingle', '{N}!'],
   again: ['jingle', 'Oops, sorry! Tell me your name one more time.'],
   head: ['jingle', 'Now you can drive with your head! Lean in to go, and tilt to choose the track.'],
+  look: ['jingle', 'Now you can look around with your head! Turn, and see what is there.'],
 };
 
 const clips = new Map(), keys = new Map(); let db, worker, idle, report = () => {}, name = '', current, queue = Promise.resolve(), token = 0;
+// Words the voice model would spell out or read wrongly: [word, the sounds it makes of it, the right sounds]
+const SOUNDS = [['fjell', '[ˈˌ]?ɛfdʒ[ˈˌ]?ɛl', 'fjˈɛl'], ['pryvit', 'pɹ[ˈˌ]?aɪvɪt', 'pɹˈɪvˈiːt'], ['bzz', 'b[ˈˌ]?iːz[ˈˌ]?iːz[ˈˌ]?iː', 'bˈəzzz']];
+/** The corrections a sentence needs. They are part of its key, so clips from before are not used again. */
+const sounds = t => SOUNDS.filter(([w]) => t.toLowerCase().includes(w)).map(([, wrong, right]) => [wrong, right]);
 const text = id => LINES[id][1].replace('{n}', name && ', ' + name).replace('{N}', name);
-const key = id => JSON.stringify([text(id), ...CAST[LINES[id][0]].slice(0, 2), 'q8']);
+const key = id => JSON.stringify([text(id), ...CAST[LINES[id][0]].slice(0, 2), 'q8', ...sounds(LINES[id][1])]);
 // Every sentence is also shipped as a small sound file, named after its words and voice; without her name in it
 const hash = t => { let a = 0x811c9dc5, b = 0x1b873593; for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i); a = Math.imul(a ^ c, 0x01000193) >>> 0; b = Math.imul(b ^ c, 0x5bd1e995) >>> 0; b ^= b >>> 13; } return ((a >>> 0).toString(16).padStart(8, '0') + (b >>> 0).toString(16).padStart(8, '0')).slice(0, 12); };
-const plain = id => LINES[id][1].replace('{n}', ''), file = id => hash(JSON.stringify([plain(id), ...CAST[LINES[id][0]].slice(0, 2)]));
+const plain = id => LINES[id][1].replace('{n}', ''), file = id => hash(JSON.stringify([plain(id), ...CAST[LINES[id][0]].slice(0, 2), ...sounds(plain(id))]));
 /** What tools/record-voices.js has to record. */
-export const recipe = () => Object.keys(LINES).filter(id => id !== 'isit').map(id => ({ id, file: file(id), pack: group(id) ?? 'jingle', text: plain(id), voice: CAST[LINES[id][0]][0], speed: CAST[LINES[id][0]][1] }));
+export const recipe = () => Object.keys(LINES).filter(id => id !== 'isit').map(id => ({ id, file: file(id), pack: group(id) ?? 'jingle', text: plain(id), voice: CAST[LINES[id][0]][0], speed: CAST[LINES[id][0]][1], sounds: sounds(plain(id)) }));
 const req = r => new Promise((ok, no) => { r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
 // Lines of a faraway land are made only when she is about to go there
 const GROUPS = { ...FAR_GROUPS, mali: ['elephant', 'gibbon', 'buffalo', 'hornbill', 'cat'] }, group = id => Object.keys(GROUPS).find(g => id.startsWith(g + '_') || GROUPS[g].includes(id)), wanted = new Set();
@@ -175,7 +180,7 @@ async function prepare(ids, first) {
   for (const id of ids) {
     const k = key(id); if (keys.get(id) === k && clips.has(id)) continue; keys.delete(id); packed.has(id) ? clips.set(id, packed.get(id)) : clips.delete(id); if (!strong) continue;
     const c = db && await req(db.transaction('clips').objectStore('clips').get(k)).catch(() => null);
-    if (c) { clips.set(id, c); keys.set(id, k); } else todo.push({ id, dialog: DIALOG.has(id), key: k, text: text(id), voice: CAST[LINES[id][0]][0], speed: CAST[LINES[id][0]][1] });
+    if (c) { clips.set(id, c); keys.set(id, k); } else todo.push({ id, dialog: DIALOG.has(id), key: k, text: text(id), voice: CAST[LINES[id][0]][0], speed: CAST[LINES[id][0]][1], sounds: sounds(LINES[id][1]) });
   }
   if (todo.length) { clearTimeout(idle); engine().postMessage({ lines: todo, first }); }
 }

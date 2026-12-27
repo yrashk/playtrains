@@ -9,15 +9,15 @@ Start the game from this folder, then open http://localhost:8765
 (`serve.py` sends two headers that let the speech models use several cores, which makes them about three times faster. On hosts that cannot send them, such as GitHub Pages, `sw.js` adds them.)
 
 Controls: lever or ↑/↓ for speed, picture cards or ←/→ for the track, space to whistle, C to change view, drag to look around.
-The eye button switches between following, on top, in the cabin and from the sky. The map and the round picture always point to the next stop. Tap the map (or say "map") to see the whole world: every country with its rails, the friends found there and where the train is now. Tap a country to look closer.
-Head control (face button): turn or nod to look, keep turning to look all the way round, tilt to choose a track, lean in or back for speed, raise eyebrows to whistle. With it on, a still palm stops the train and waving blows the whistle.
+The eye button switches between following, on top, in the cabin and from the sky. The map and the round picture always point to the next stop. Small badges on the map are the stations where trains are changed, with a picture of the land they lead to. Tap the map (or say "map") to see the whole world: every country with its rails, the friends found there and where the train is now. Tap a country to look closer.
+Head control (face button) has three settings, one press each: off, **look around** (the head only moves the view), and **look and drive** (the head also drives the train). The game remembers which of the two was used last. When driving: turn or nod to look, keep turning to look all the way round, tilt to choose a track, lean in or back for speed, raise eyebrows to whistle. When driving, a still palm stops the train and waving blows the whistle.
 Voice control (microphone button): "go", "stop", "faster", "slower", "back", "left", "right", "mountain", "tunnel", "reindeer", "map", "whistle", "poof poof", "change the tune", "start over".
 Mountain line: go right at the pond, then right again. Stop at the summit for the bunny, and catch all 12 stars.
 Bin button: erase the name, friends and everything else, after a question.
 
 An internet connection is needed. These load from CDNs and run on the device:
 - three.js 0.180.0 (MIT)
-- Voices: recorded once with Kokoro-82M (Apache-2.0) and shipped in `voices/`, about 1 MB per country, so phones and tablets speak at once. On computers the model itself (kokoro-js 1.2.1, about 92 MB once) also puts her name into the sentences; phones and tablets leave the name out. After changing a sentence: run `tools/keep-voices.py <folder>`, open `tools/record.html`, then run `tools/pack-voices.py <folder>`
+- Voices: recorded once with Kokoro-82M (Apache-2.0) and shipped in `voices/`, about 1 MB per country, so phones and tablets speak at once. On computers the model itself (kokoro-js 1.2.1, about 92 MB once) also puts her name into the sentences; phones and tablets leave the name out. `SOUNDS` in `src/voice.js` corrects words the model misreads, such as Fjell and pryvit. After changing a sentence: run `tools/keep-voices.py <folder>`, open `tools/record.html`, then run `tools/pack-voices.py <folder>`
 - Whisper base through transformers.js 4.3.2 (Apache-2.0), about 77 MB, loaded behind the title screen when the name is not known yet, or when the microphone is used
 - MediaPipe Face and Hand Landmarkers (Apache-2.0), only when head control is on
 

@@ -16,5 +16,5 @@ export async function record() {
     for (let i = 0; i < n; i++) b.setInt16(44 + i * 2, Math.max(-1, Math.min(1, data.pcm[i])) * 32767, true);
     await fetch(KEEP + data.key, { method: 'POST', body: b.buffer }); state.done++; if (!--state.left) w.terminate();
   };
-  w.postMessage({ lines: todo.map(l => ({ id: l.id, key: l.file, dialog: true, text: l.text, voice: l.voice, speed: l.speed })) });
+  w.postMessage({ lines: todo.map(l => ({ id: l.id, key: l.file, dialog: true, text: l.text, voice: l.voice, speed: l.speed, sounds: l.sounds })) });
 }
