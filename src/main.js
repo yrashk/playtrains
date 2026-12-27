@@ -222,7 +222,7 @@ function setLever(v) {
   if (day.tired) v = 0; // the train is going to sleep
   if ((cine?.stage === 'change' || cine?.stage === 'voyage') && v) { if (cine.stage === 'voyage') cine.v.play(); return; }
   if (v === 0) { roll.on = false; roll.rest = 0; }
-  if (flight) v = Math.max(1, v); v = Math.max(-1, Math.min(3, v)); if (v !== lever && playing) sfx.click(); lever = v;
+  if (flight) v = Math.max(1, v); v = Math.max(-1, Math.min(3, v)); if (v !== lever) { easy = 0; if (playing) sfx.click(); } lever = v;
   leverEl.querySelector('b').style.top = 10 + (3 - v) * 20 + '%'; marks.forEach((m, i) => m.classList.toggle('sel', 3 - i === v));
   leverEl.setAttribute('aria-valuenow', v); leverEl.setAttribute('aria-valuetext', LABEL[v]);
 }
@@ -349,6 +349,14 @@ parentsPage(parentsBox, { ...page, rooms: { games: () => games.show() } }); // t
 
 const nudge = d => { look.yield(); setLever(lever + d); }, keys = { ArrowUp: () => nudge(1), w: () => nudge(1), ArrowDown: () => nudge(-1), s: () => nudge(-1), ArrowLeft: () => choose(0), a: () => choose(0), ArrowRight: () => choose(1), d: () => choose(1), c: () => $('#cam').click(), h: () => $('#head').click(), p: () => pause() };
 ['follow', 'roof', 'cabin', 'above'].forEach((v, i) => (keys[i + 1] = () => { told_you(COMMANDS[v][0]); COMMANDS[v][1](); }));
+/** The big key for small hands: one press rolls gently to a stop from any speed, and more presses never go backwards. In the air it means "down again".
+ *  With a platform just ahead it brakes a little more or less, so that the train ends up beside it. */
+const GENTLE = 2.6; let easy = 0; // metres per second lost each second; 0: the lever's own, firmer brake
+function halt() {
+  look.yield(); if (flight) return comeDown(); if (cine || lever === 0) return; setLever(0); easy = GENTLE; const v = train.speed; if (v < 1) return;
+  const stops = [...friends.filter(f => f.state === 'wait').map(f => f.stop), land.station, ...land.swaps].map(p => path.offsetTo(p.seg, p.s)).filter(o => o !== null).map(o => 4 - o).filter(m => m > 0).sort((a, b) => a - b); // metres to go
+  const fit = stops.map(m => v * v / 2 / m).find(a => a < 6.5 && v / a < 7); if (fit) easy = fit;
+}
 /** Everything stands still and is silent until the big button, P or Escape. */
 const pauseBox = $('#paused');
 function pause() { if (!playing || pauseBox.open || eraseBox.open || day.asleep) return; bookmark(); whistle(false); held.clear(); steer.x = steer.y = 0; ptr.clear(); touchDot.classList.remove('up'); pauseBox.showModal(); audio.suspend(true); }
@@ -358,6 +366,7 @@ addEventListener('keydown', e => {
   if (pauseBox.open) { if (key === 'p' && !e.repeat) { e.preventDefault(); pauseBox.close(); } return; }
   if (!playing || day.asleep || atDesk() || e.target.matches('input')) return;
   if (eraseBox.open) return; if (key === 'f') { flight ? comeDown() : fly(); return; } if (flight && e.key.startsWith('Arrow')) { held.add(e.key); e.preventDefault(); return; } if (cine && e.key === 'Enter' && !e.target.closest('button')) { if (cine.stage === 'voyage') { cine.s = Math.max(cine.s, cine.v.seconds - 5); snap = true; } else skip(); e.preventDefault(); return; }
+  if (e.key === 'Enter' && !e.target.closest('button')) { e.preventDefault(); if (!e.repeat) halt(); return; }
   if (e.key === ' ' && !e.target.closest('button')) { e.preventDefault(); if (!e.repeat) whistle(true); return; }
   const k = keys[key]; if (k) { e.preventDefault(); if (!e.repeat) k(); }
 });
@@ -869,7 +878,7 @@ function step(dt) {
       const blow = driving() && (look.brow || hands.waving); if (blow !== whistleHead) whistle(whistleHead = blow);
     } else { if (!look.active) look.yaw = look.pitch = look.roll = 0; if (whistleHead) whistle(whistleHead = false); }
     if (flySoon && !boxedIn()) fly();
-    if (!flight && !rolling(dt)) { const goal = targetSpeed(), rate = Math.abs(goal) < Math.abs(train.speed) || goal * train.speed < 0 ? 6.5 : onMountain() !== null ? 8 : 3.2, dv = goal - train.speed; train.speed += Math.sign(dv) * Math.min(Math.abs(dv), rate * dt); }
+    if (!flight && !rolling(dt)) { const goal = targetSpeed(), rate = Math.abs(goal) < Math.abs(train.speed) || goal * train.speed < 0 ? easy || 6.5 : onMountain() !== null ? 8 : 3.2, dv = goal - train.speed; train.speed += Math.sign(dv) * Math.min(Math.abs(dv), rate * dt); }
     train.notch = lever; train.whistling = whistling; if (train.inside !== (view === 2 && !filming())) train.setInside(view === 2 && !filming()); if (flight) flightStep(dt); else { train.move(dt); if (!day.asleep || cine) story(dt); } audio.setTempo(Math.min(1, Math.abs(train.speed) / 11)); flyPast(dt);
     const v = Math.abs(train.speed);
     if (Math.floor(train.travel / 1.35) !== chuff) { chuff = Math.floor(train.travel / 1.35); train.loco.diesel ? sfx.purr(v / 11) : sfx.chuff(v / 11); const c = train.loco.group.localToWorld(train.loco.chimney.clone()); if (land !== lands.moon && (!train.loco.diesel || chuff % 3 === 0)) puff(c, V(Math.random() - 0.5, 3.2, Math.random() - 0.5), train.loco.diesel ? 0.6 : 1.25, train.loco.diesel ? 1.1 : 1.8); }
