@@ -1,18 +1,33 @@
 // How long she may play. A daily limit, bedtime hours, and the page for parents behind a sum or a PIN.
 // Kept apart from the game's own save, so "erase everything" does not give the time back.
 const KEY = 'jingle-parents', MORNING = 4 * 3600e3, MORE = 600; // a new day begins at four in the night
-const START = { limit: 0, bed: false, from: '19:30', to: '07:00', pin: '', day: '', used: 0, extra: 0, stop: null, awake: 0 };
+const START = { limit: 0, bed: false, from: '19:30', to: '07:00', pin: '', day: '', used: 0, extra: 0, stop: null, awake: 0, zone: '', trip: 0 };
 let kept = { ...START }, owed = 0, flushed = 0;
 
 const dayOf = t => { const d = new Date(t - MORNING); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].join('-'); };
+const dayNumber = day => { const [y, m, d] = String(day).split('-').map(Number); return Date.UTC(y, m - 1, d) / 864e5; };
+// After a journey over two or more time zones the day starts afresh, but only once in 20 real hours: changing the clock there and back gains nothing
+const FAR = 120, AGAIN = 20 * 3600e3, zoneNow = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone ?? ''; } catch { return ''; } };
+/** How many minutes a place's clock is ahead of UTC. */
+function ahead(zone, t) {
+  const p = {}; for (const { type, value } of new Intl.DateTimeFormat('en-US', { timeZone: zone, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' }).formatToParts(t)) p[type] = +value;
+  return Math.round((Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) - t) / 60e3);
+}
+/** Has she travelled? Summer time is no journey: both places are compared at the same moment. */
+function travelled(s, t) {
+  const zone = zoneNow(), old = s.zone; if (!zone || zone === old) return false; s.zone = zone; if (!old) return false;
+  try { return Math.abs(ahead(zone, t) - ahead(old, t)) >= FAR && Math.abs(t - s.trip) >= AGAIN; } catch { return false; }
+}
 /** What is stored now (another tab may have changed it), with yesterday's minutes cleared. */
 function read(t = Date.now()) {
   try { const s = JSON.parse(localStorage[KEY] ?? 'null'); if (s) kept = { ...START, ...s }; } catch {}
-  for (const k of ['limit', 'used', 'extra', 'awake']) if (!Number.isFinite(kept[k])) kept[k] = 0; if (kept.stop !== null && !Number.isFinite(kept.stop)) kept.stop = null;
-  if (kept.day !== dayOf(t)) Object.assign(kept, { day: dayOf(t), used: 0, extra: 0, stop: null });
+  for (const k of ['limit', 'used', 'extra', 'awake', 'trip']) if (!Number.isFinite(kept[k])) kept[k] = 0; if (kept.stop !== null && !Number.isFinite(kept.stop)) kept.stop = null;
+  const zone = kept.zone, trip = travelled(kept, t), on = dayNumber(dayOf(t)) - dayNumber(kept.day); if (trip) kept.trip = t;
+  if (trip || !(on === 0 || on === -1)) Object.assign(kept, { day: dayOf(t), used: 0, extra: 0, stop: null }); // back to yesterday, by flying west, is no new day
+  if (kept.zone !== zone) write();
   return kept;
 }
-const write = () => { try { localStorage[KEY] = JSON.stringify(kept); } catch {} };
+function write() { try { localStorage[KEY] = JSON.stringify(kept); } catch {} }
 const change = f => { flush(); f(read()); write(); };
 function flush() { if (!owed) return; read().used += owed; owed = 0; flushed = Date.now(); write(); }
 
@@ -72,7 +87,7 @@ export function parentsPage(box, { onOpen, onClose, rooms = {} }) {
     ask.hidden = true; page.hidden = false; const s = playtime.now, left = playtime.left(), used = Math.floor(s.used / 60);
     box.querySelectorAll('[data-limit]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.limit === s.limit)); $('.bed').setAttribute('aria-pressed', s.bed); $('.bed').textContent = s.bed ? 'On' : 'Off'; $('.hours').hidden = !s.bed;
     for (const k of ['from', 'to']) if (document.activeElement !== $(`[name=${k}]`)) $(`[name=${k}]`).value = s[k];
-    $('.used').textContent = `Today: ${used}${s.limit ? ' of ' + Math.round((s.limit * 60 + s.extra) / 60) : ''} ${!s.limit && used === 1 ? 'minute' : 'minutes'}`; $('.left').textContent = left === Infinity ? 'No limit' : left ? `Ends in ${minutes(left)}` : 'Finished for now';
+    $('.used').textContent = `Today: ${used}${s.limit ? ' of ' + Math.round((s.limit * 60 + s.extra) / 60) : ''} ${!s.limit && used === 1 ? 'minute' : 'minutes'}${s.limit && s.trip && Date.now() - s.trip < AGAIN ? ', started again after your trip' : ''}`; $('.left').textContent = left === Infinity ? 'No limit' : left ? `Ends in ${minutes(left)}` : 'Finished for now';
     $('.more').disabled = left === Infinity; const stopped = s.stop !== null && s.stop <= s.used; $('.finish').hidden = left === 0 && !stopped; $('.finish').textContent = stopped ? 'Undo “Finish now”' : 'Finish now';
     $('.pin').textContent = s.pin ? 'Remove the PIN' : 'Use a PIN instead of the sum';
   }
