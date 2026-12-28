@@ -40,6 +40,7 @@ import { FlyPast } from './fly-past.js';
 import { engineer } from './train.js';
 import { headCamera } from './head-camera.js';
 import { playtime, parentsPage } from './parents.js';
+import { keyMap } from './key-map.js';
 import { savedGames, adopt } from './games.js';
 
 const $ = s => document.querySelector(s), V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -312,7 +313,7 @@ talk.answer = text => { if (!eraseBox.open) return false; const a = findAnswer(t
 $('#talk').hidden = !navigator.mediaDevices?.getUserMedia || !isSecureContext; $('#talk').onclick = () => (talk.active ? talk.stop() : void talk.start());
 
 // --- Play time: how long she may play, see parents.js --------------------------
-const day = { tired: false, asleep: false, evening: false, told: 0, wait: 0, t: 0, tick: 0, still: false, was: null }, sleepBox = $('#sleep'), parentsBox = $('#parents'), gamesBox = $('#games'), sunEl = $('#sun'), atDesk = () => parentsBox.open || gamesBox.open; // a page is open, the world stands still
+const day = { tired: false, asleep: false, evening: false, told: 0, wait: 0, t: 0, tick: 0, still: false, was: null }, sleepBox = $('#sleep'), parentsBox = $('#parents'), gamesBox = $('#games'), keysBox = $('#keys'), sunEl = $('#sun'), atDesk = () => parentsBox.open || gamesBox.open || keysBox.open; // a page is open, the world stands still
 /** Nothing sounds while the page is hidden, the game is paused, a parent is at the settings, or the train is fast asleep. */
 const hush = () => audio.suspend(document.hidden || pauseBox.open || atDesk() || (day.asleep && day.still));
 /** Called for every picture with the real seconds since the last one. Half a second is soon enough to look at the clock. */
@@ -346,13 +347,14 @@ const page = { onOpen() { bookmark(); whistle(false); held.clear(); steer.x = st
 const games = savedGames(gamesBox, { ...page, known: { lands, segs, gifts: Object.keys(GIFTS), paint: PAINTS[0] }, now: () => save, slot: name => { save.slot = name; store(); },
   open(game, name) { wiped = true; try { localStorage.jingle = JSON.stringify({ ...adopt(game, save), slot: name }); } catch {} location.reload(); } });
 parentsPage(parentsBox, { ...page, rooms: { games: () => games.show() } }); // the list of games is for grown-ups too
+const keyPage = keyMap(keysBox, page); // "/", the key with the question mark
 
 let downAt = -1e9; // when she last pressed down
 /** One step on the lever. Down ends at Stop: backwards takes a new press once the train stands still, not one of many quick ones. */
 const nudge = d => {
   const now = performance.now(), hasty = now - downAt < 700; if (d < 0) downAt = now;
   look.yield(); if (d < 0 && lever === 0 && (train.speed > 0.25 || hasty)) return; setLever(lever + d);
-}, keys = { ArrowUp: () => nudge(1), w: () => nudge(1), ArrowDown: () => nudge(-1), s: () => nudge(-1), ArrowLeft: () => choose(0), a: () => choose(0), ArrowRight: () => choose(1), d: () => choose(1), c: () => $('#cam').click(), h: () => $('#head').click(), p: () => pause() };
+}, keys = { ArrowUp: () => nudge(1), w: () => nudge(1), ArrowDown: () => nudge(-1), s: () => nudge(-1), ArrowLeft: () => choose(0), a: () => choose(0), ArrowRight: () => choose(1), d: () => choose(1), c: () => $('#cam').click(), h: () => $('#head').click(), p: () => pause(), r: () => { $('#center').click(); told_you('🎯'); } };
 ['follow', 'roof', 'cabin', 'above'].forEach((v, i) => (keys[i + 1] = () => { told_you(COMMANDS[v][0]); COMMANDS[v][1](); }));
 /** The big key for small hands: one press rolls gently to a stop from any speed, and more presses never go backwards. In the air it means "down again".
  *  With a platform just ahead it brakes a little more or less, so that the train ends up beside it. */
@@ -369,7 +371,7 @@ $('#resume').onclick = () => pauseBox.close(); pauseBox.onclose = () => { look.t
 addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey) return; const key = e.key.length === 1 ? e.key.toLowerCase() : e.key; // Caps Lock is fine
   if (pauseBox.open) { if (key === 'p' && !e.repeat) { e.preventDefault(); pauseBox.close(); } return; }
-  if (!playing || day.asleep || atDesk() || e.target.matches('input')) return;
+  if (day.asleep || atDesk() || e.target.matches('input')) return; if (keyPage.isKey(e) && !eraseBox.open) { e.preventDefault(); if (!e.repeat) keyPage.toggle(); return; } if (!playing) return;
   if (eraseBox.open) return; if (key === 'f') { flight ? comeDown() : fly(); return; } if (flight && e.key.startsWith('Arrow')) { held.add(e.key); e.preventDefault(); return; } if (cine && e.key === 'Enter' && !e.target.closest('button')) { if (cine.stage === 'voyage') { cine.s = Math.max(cine.s, cine.v.seconds - 5); snap = true; } else skip(); e.preventDefault(); return; }
   if (e.key === 'Enter' && !e.target.closest('button')) { e.preventDefault(); if (!e.repeat) halt(); return; }
   if (e.key === ' ' && !e.target.closest('button')) { e.preventDefault(); if (!e.repeat) whistle(true); return; }

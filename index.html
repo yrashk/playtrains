@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#1b1d45">
 <title>Jingle the Christmas Train</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚂</text></svg>">
-<link rel="stylesheet" href="style.css?v=27817db8">
+<link rel="stylesheet" href="style.css?v=894f19c7">
 <script type="importmap">{ "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/",
@@ -30,9 +30,10 @@
   "./src/head-pose.js": "./src/head-pose.js?v=5bcf22f0",
   "./src/helper.js": "./src/helper.js?v=8a8ad075",
   "./src/japan.js": "./src/japan.js?v=9bcce999",
+  "./src/key-map.js": "./src/key-map.js?v=81bae312",
   "./src/kit.js": "./src/kit.js?v=3e088dc9",
   "./src/land-kit.js": "./src/land-kit.js?v=40a10435",
-  "./src/main.js": "./src/main.js?v=b893b110",
+  "./src/main.js": "./src/main.js?v=f9ff71f4",
   "./src/moon.js": "./src/moon.js?v=1006005a",
   "./src/mountain.js": "./src/mountain.js?v=d8e39ca0",
   "./src/name.js": "./src/name.js?v=bacfe782",
@@ -116,6 +117,7 @@
 <dialog id="erase" aria-labelledby="erasetitle"><h2 id="erasetitle">Start all over?</h2><p>This erases your name, your friends and your golden bell.</p><div><button id="keep" autofocus>No, keep it</button><button id="sure">Yes, erase</button></div></dialog>
 <dialog id="paused" aria-label="The game is paused"><button id="resume" aria-label="Go on playing" autofocus><svg viewBox="0 0 24 24"><path d="M8 5l12 7-12 7z"/></svg><span>Paused</span></button></dialog>
 <dialog id="sleep" aria-label="The train is asleep"><button id="snore" aria-label="The train is asleep. See you tomorrow!" autofocus><i class="moon"></i><b class="zzz"><i>z</i><i>z</i><i>Z</i></b><span></span></button><button data-parents aria-label="For parents: hold for three seconds"><svg viewBox="0 0 24 24"><circle cx="8.500" cy="7" r="3.500"/><path d="M2.500 20c0-4 2.500-6.500 6-6.500s6 2.500 6 6.500"/><circle cx="17.500" cy="11.500" r="2.300"/><path d="M17 16.500c2.700 0 4.500 1.300 4.500 3.500"/></svg><em>Hold for 3 seconds</em></button></dialog>
+<dialog id="keys" aria-label="What the keys do"><button class="shut" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><p class="shows" aria-live="polite"></p><div class="board" tabindex="-1"></div></dialog>
 <dialog id="games" aria-labelledby="gamestitle"><button class="shut" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2 id="gamestitle">Saved games</h2>
   <form><input type="text" maxlength="40" autocomplete="off" spellcheck="false" aria-label="Name for this game" placeholder="Name for this game"><button>Save</button></form>
   <p class="note" role="status"></p><p class="none">No saved games yet.</p><ul class="list"></ul>
@@ -133,7 +135,7 @@
 <script>
 // Hosted without the speed headers? Let sw.js add them, reload once, then start.
 (async () => {
-  const start = () => { const s = document.createElement('script'); s.type = 'module'; s.src = 'src/main.js?v=b893b110'; s.onload = () => delete sessionStorage.retry; s.onerror = () => { const n = +(sessionStorage.retry ?? 0); if (n < 3) { sessionStorage.retry = n + 1; setTimeout(() => location.reload(), 800); } }; document.body.append(s); }; // a lost connection: try again
+  const start = () => { const s = document.createElement('script'); s.type = 'module'; s.src = 'src/main.js?v=f9ff71f4'; s.onload = () => delete sessionStorage.retry; s.onerror = () => { const n = +(sessionStorage.retry ?? 0); if (n < 3) { sessionStorage.retry = n + 1; setTimeout(() => location.reload(), 800); } }; document.body.append(s); }; // a lost connection: try again
   if (window.crossOriginIsolated || !navigator.serviceWorker || !isSecureContext || sessionStorage.isolated) return start();
   sessionStorage.isolated = 1;
   try { await navigator.serviceWorker.register('sw.js'); await Promise.race([navigator.serviceWorker.ready, new Promise((_, no) => setTimeout(no, 5000))]); location.reload(); } catch { start(); }

@@ -203,3 +203,11 @@ noscript { position: fixed; inset: 0; display: grid; place-items: center; }
 @media (max-height: 520px) { #mygames { position: fixed; right: var(--pad); bottom: max(14px, env(safe-area-inset-bottom)); margin: 0; } }
 #mygames { position: relative; } #mygames::after { inset: 0; z-index: -1; border-radius: inherit; background: linear-gradient(90deg, #238454 var(--held), transparent 0); -webkit-mask: none; mask: none; } #mygames { isolation: isolate; } #mygames em { right: 50%; transform: translateX(50%); }
 @media (max-height: 520px) { #mygames { position: fixed; } #mygames em { top: auto; bottom: calc(100% + 8px); right: 0; transform: none; } }
+/* The keyboard with pictures */
+#keys { width: min(1180px, calc(100vw - 24px), calc((100dvh - 150px) * 3)); min-width: min(100vw - 24px, 560px); max-height: calc(100dvh - 16px); margin: auto; padding: 18px 22px 22px; border: 0; border-radius: 34px; background: #22245a; color: inherit; overflow: hidden; box-sizing: border-box; } #keys::backdrop { background: rgba(14, 14, 44, .7); }
+#keys .shut { position: absolute; right: 14px; top: 14px; width: 52px; height: 52px; border-radius: 50%; background: var(--red); display: grid; place-items: center; } #keys .shut svg { width: 26px; fill: none; stroke: #fff; stroke-width: 4; stroke-linecap: round; }
+#keys .shows { display: flex; align-items: center; justify-content: center; gap: 18px; height: 76px; margin: 0 62px 14px; font-size: clamp(18px, 2.6vw, 30px); font-weight: 900; line-height: 1.15; } #keys .shows svg { flex: none; height: 76px; padding: 6px 10px; box-sizing: border-box; border-radius: 20px; background: var(--c); animation: pop .3s; }
+#keys .board { outline: none; } #keys .board svg { display: block; width: 100%; overflow: visible; } #keys text { fill: #fff6e3; font-weight: 800; font-family: inherit; }
+#keys .key { cursor: pointer; } #keys .key:not(.on) rect { fill: #2f3270; } #keys .key:not(.on) text { opacity: .55; } #keys .edge { fill: color-mix(in srgb, var(--c), #000 40%); } #keys .cap { fill: var(--c); }
+#keys .on text { paint-order: stroke; stroke: var(--c); stroke-width: 7px; stroke-linejoin: round; font-weight: 900; }
+#keys .key.on.lit { transform: translateY(5px); } #keys .lit .cap, #keys .key.lit:not(.on) rect { stroke: var(--gold); stroke-width: 7; }
