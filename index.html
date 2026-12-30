@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-voices="voices/index.json?v=72879b4c" data-helpers="?v=dfb972af">
+<html lang="en" data-voices="voices/index.json?v=aee627e4" data-helpers="?v=dfb972af">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
@@ -10,19 +10,19 @@
 <script type="importmap">{ "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/",
-  "./src/animals.js": "./src/animals.js?v=f5101b04",
-  "./src/audio.js": "./src/audio.js?v=a7eec6de",
+  "./src/animals.js": "./src/animals.js?v=587b8b82",
+  "./src/audio.js": "./src/audio.js?v=67e6a0b7",
   "./src/bud.js": "./src/bud.js?v=6b21fdd6",
   "./src/california.js": "./src/california.js?v=163c9548",
   "./src/canada.js": "./src/canada.js?v=cb8c04fd",
   "./src/china.js": "./src/china.js?v=50a20eaa",
   "./src/commands.js": "./src/commands.js?v=a81820a9",
   "./src/echo-worklet.js": "./src/echo-worklet.js?v=fb9dce0e",
-  "./src/far-lines.js": "./src/far-lines.js?v=8bd52ca7",
+  "./src/far-lines.js": "./src/far-lines.js?v=33b08121",
   "./src/flight.js": "./src/flight.js?v=69ecf180",
   "./src/fly-past.js": "./src/fly-past.js?v=6ad27466",
-  "./src/games.js": "./src/games.js?v=c6feb170",
-  "./src/garden.js": "./src/garden.js?v=4b55ced0",
+  "./src/games.js": "./src/games.js?v=d545d932",
+  "./src/garden.js": "./src/garden.js?v=b8effc4d",
   "./src/gifts.js": "./src/gifts.js?v=bd2c9b37",
   "./src/hand-camera.js": "./src/hand-camera.js?v=2bc58546",
   "./src/hand-detector.js": "./src/hand-detector.js?v=93552bd9",
@@ -35,7 +35,7 @@
   "./src/key-map.js": "./src/key-map.js?v=81bae312",
   "./src/kit.js": "./src/kit.js?v=3e088dc9",
   "./src/land-kit.js": "./src/land-kit.js?v=40a10435",
-  "./src/main.js": "./src/main.js?v=9524dc7b",
+  "./src/main.js": "./src/main.js?v=25090183",
   "./src/moon.js": "./src/moon.js?v=9781cc21",
   "./src/mountain.js": "./src/mountain.js?v=d8e39ca0",
   "./src/name.js": "./src/name.js?v=bacfe782",
@@ -137,7 +137,7 @@
 <script>
 // Hosted without the speed headers? Let sw.js add them, reload once, then start.
 (async () => {
-  const start = () => { const s = document.createElement('script'); s.type = 'module'; s.src = 'src/main.js?v=9524dc7b'; s.onload = () => delete sessionStorage.retry; s.onerror = () => { const n = +(sessionStorage.retry ?? 0); if (n < 3) { sessionStorage.retry = n + 1; setTimeout(() => location.reload(), 800); } }; document.body.append(s); }; // a lost connection: try again
+  const start = () => { const s = document.createElement('script'); s.type = 'module'; s.src = 'src/main.js?v=25090183'; s.onload = () => delete sessionStorage.retry; s.onerror = () => { const n = +(sessionStorage.retry ?? 0); if (n < 3) { sessionStorage.retry = n + 1; setTimeout(() => location.reload(), 800); } }; document.body.append(s); }; // a lost connection: try again
   if (window.crossOriginIsolated || !navigator.serviceWorker || !isSecureContext || sessionStorage.isolated) return start();
   sessionStorage.isolated = 1;
   try { await navigator.serviceWorker.register('sw.js'); await Promise.race([navigator.serviceWorker.ready, new Promise((_, no) => setTimeout(no, 5000))]); location.reload(); } catch { start(); }

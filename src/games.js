@@ -4,10 +4,12 @@ const KEY = 'jingle-games', APP = 'playtrains', MOST = 200;
 const HERE = ['ways', 'head', 'desk', 'slot']; // belongs to this device or this very moment, never to a saved game
 
 const isObject = o => !!o && typeof o === 'object' && !Array.isArray(o), title = s => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, 40);
+const ONCE = { ladybird: 'dot', honeybee: 'honey', snail: 'twirl', spider: 'lacy', robot: 'bolt' }; // the Garden Planet's friends had other names at first
+export const renamed = list => (Array.isArray(list) ? [...new Set(list.map(n => (Object.hasOwn(ONCE, n) ? ONCE[n] : n)))] : []);
 /** Only what the game knows, each thing of the right kind: a damaged or foreign file must never stop the game from starting. */
 export function cleanGame(raw, { lands, segs, gifts, paint }) {
   if (!isObject(raw)) return null; const some = (list, known) => (Array.isArray(list) ? [...new Set(list)].filter(n => known.includes(n)) : []), color = c => typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c);
-  const part = (p, l) => ({ riders: some(p?.riders, l.names), done: p?.done === true, ...(color(p?.paint) ? { paint: p.paint } : {}) }), g = { paint, ...part(raw, lands.snow) };
+  const part = (p, l) => ({ riders: some(renamed(p?.riders), l.names), done: p?.done === true, ...(color(p?.paint) ? { paint: p.paint } : {}) }), g = { paint, ...part(raw, lands.snow) };
   for (const [id, l] of Object.entries(lands)) if (id !== 'snow') g[id] = part(raw[id], l);
   g.land = typeof raw.land === 'string' && Object.hasOwn(lands, raw.land) ? raw.land : 'snow'; g.gifts = some(raw.gifts, gifts); g.name = typeof raw.name === 'string' ? raw.name.slice(0, 24) : ''; g.asked = raw.asked === true;
   for (const k of ['bell', 'bunny', 'star']) if (raw[k] === true) g[k] = true; if (Number.isInteger(raw.season)) g.season = raw.season; if (typeof raw.at === 'string') g.at = raw.at.slice(0, 20);

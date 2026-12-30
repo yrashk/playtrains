@@ -11,11 +11,11 @@ const everyday = (who, more) => {
 };
 export const FAR_CAST = { // [voice, speed, pitch]
   luna: ['af_nicole', 1.0, 1.08], tortoise: ['bm_george', 0.86, 0.96], waterbear: ['am_puck', 0.98, 1.34], jellyfish: ['bf_lily', 0.9, 1.2], moonmouse: ['af_sky', 1.08, 1.32], rover: ['am_michael', 0.98, 1.22],
-  flora: ['af_sky', 0.95, 1.1], ladybird: ['af_nicole', 1.05, 1.36], honeybee: ['bf_isabella', 1.06, 1.28], snail: ['bm_george', 0.84, 1.12], spider: ['bf_emma', 1.0, 1.22], robot: ['am_michael', 0.98, 1.26],
+  flora: ['af_sky', 0.95, 1.1], dot: ['af_nicole', 1.05, 1.36], honey: ['bf_isabella', 1.06, 1.28], twirl: ['bm_george', 0.84, 1.12], lacy: ['bf_emma', 1.0, 1.22], bolt: ['am_michael', 0.98, 1.26],
   sakura: ['af_kore', 1.0, 1.06], shiba: ['am_puck', 1.02, 1.12], moonrabbit: ['af_nicole', 1.02, 1.2], tanuki: ['am_fenrir', 0.95, 1.06], sika: ['bf_lily', 0.92, 1.08], macaque: ['bm_lewis', 0.92, 1.12],
   long: ['am_puck', 1.0, 1.08], fjell: ['bm_george', 0.98, 1.0], puffin: ['bf_isabella', 1.05, 1.24], moose: ['am_onyx', 0.9, 0.9], lynx: ['bf_emma', 0.98, 1.14], seal: ['af_sky', 0.96, 1.16], troll: ['am_fenrir', 0.94, 1.1], sonia: ['af_bella', 0.96, 1.1], stork: ['bm_fable', 0.94, 1.04], hedgehog: ['am_puck', 0.98, 1.28], foxcub: ['af_sky', 1.0, 1.22], squirrel: ['bf_lily', 1.12, 1.22], bee: ['af_nicole', 1.05, 1.32], sunny: ['af_heart', 1.02, 1.04], sealion: ['am_michael', 0.95, 1.04], pelican: ['bm_lewis', 0.94, 1.0], roadrunner: ['am_puck', 1.12, 1.2], grizzly: ['am_onyx', 0.94, 0.96], hummingbird: ['af_nicole', 1.12, 1.26], cedar: ['bf_emma', 0.94, 1.02], blackbear: ['am_fenrir', 0.95, 0.9], otter: ['af_sky', 0.95, 1.2], orca: ['af_bella', 0.86, 0.96], raccoon: ['am_puck', 1.0, 1.24], eagle: ['bm_george', 0.92, 1.06], panda: ['am_fenrir', 0.9, 1.0], monkey: ['af_sky', 1.0, 1.22], crane: ['bf_emma', 0.88, 1.08], tiger: ['bm_george', 0.95, 0.88], dragon: ['am_puck', 0.92, 1.32],
 };
-export const FAR_GROUPS = { flora: ['ladybird', 'honeybee', 'snail', 'spider', 'robot'], luna: ['tortoise', 'waterbear', 'jellyfish', 'moonmouse', 'rover'], sakura: ['shiba', 'moonrabbit', 'tanuki', 'sika', 'macaque'], fjell: ['puffin', 'moose', 'lynx', 'seal', 'troll'], sonia: ['stork', 'hedgehog', 'foxcub', 'squirrel', 'bee'], sunny: ['sealion', 'pelican', 'roadrunner', 'grizzly', 'hummingbird'], cedar: ['blackbear', 'otter', 'orca', 'raccoon', 'eagle'], long: ['panda', 'monkey', 'crane', 'tiger', 'dragon'] };
+export const FAR_GROUPS = { flora: ['dot', 'honey', 'twirl', 'lacy', 'bolt'], luna: ['tortoise', 'waterbear', 'jellyfish', 'moonmouse', 'rover'], sakura: ['shiba', 'moonrabbit', 'tanuki', 'sika', 'macaque'], fjell: ['puffin', 'moose', 'lynx', 'seal', 'troll'], sonia: ['stork', 'hedgehog', 'foxcub', 'squirrel', 'bee'], sunny: ['sealion', 'pelican', 'roadrunner', 'grizzly', 'hummingbird'], cedar: ['blackbear', 'otter', 'orca', 'raccoon', 'eagle'], long: ['panda', 'monkey', 'crane', 'tiger', 'dragon'] };
 export const FAR_LINES = {
   ...everyday('luna', {
     greet: 'Hello{n}! I am Luna, the train on the Moon! Everything is light here. Let us go and explore!',
@@ -40,9 +40,9 @@ export const FAR_LINES = {
   moonmouse: ['moonmouse', 'Squeak! I am Mouse! On the Moon, you weigh six times less. So I can jump as high as a house! Boing! Boing! Boing!'],
   rover: ['rover', 'Beep boop! I am Rover, the robot! These round holes are called craters. Big rocks fell from the sky, and made them. Boom! I play the drum!'],
   ...everyday('flora', {
-    greet: 'Hello{n}! I am Garden Planet, and this is my planet. We have the same name!', friends: 'Five friends live here. They all help me in the workshop!', slow: 'I see a friend on a flower! Slow down, and stop.',
+    greet: 'Hello{n}! I am Garden Planet, and this is my planet. We have the same name!', friends: 'Five children live here, and they can do magic! They are waiting for us on the vines. Let us go and find them!', slow: 'I see a friend, waiting on the vines! Slow down, and stop.',
     back: 'Left goes round the garden again. Right goes to the flower rocket, and back to the Moon!', wallway: 'Left goes through the meadow. Right climbs up, up, up, and then there is a loop! Which way{n}?',
-    all: 'Everyone is on board! Now to the workshop, in the castle. We are going to build something together!', done: 'Look what we made together{n}! A merry go round of flowers! And up there, the biggest flower of all is opening, just for you!', village: 'There is the castle! Slow down, and stop inside.',
+    all: 'Everyone is on board! Now to the workshop, in the castle. We are going to build something together!', done: 'Look what we made together{n}! A merry go round of flowers! And up there, the biggest flower of all is opening, just for you!', more: 'Listen{n}! Our band is growing! Now tap our friends, and see their magic!', village: 'There is the castle! Slow down, and stop inside.',
     bye: 'Bye bye{n}! Come back soon. The flowers will wait for you!', swap_moon: 'Do you want to fly to the Moon, and drive with Luna? Tap the picture!',
     aboard: 'Welcome{n}! On the Moon, everything is light. So a little flower can pull a whole train! Hold on tight.', n5: 'Five!', n4: 'Four!', n3: 'Three!', n2: 'Two!', n1: 'One!', push: 'Now push the lever!', liftoff: 'Up we go, little flower! Bye bye, Moon!',
     milkyway: 'Look back! All those stars slide together, into one big whirl. That is our galaxy. We live in there, where the pink light blinks!', blackhole: 'And here is a black hole. This one is kind. See, it smiles! It is our pretend short cut. A real black hole never lets anything out again.',
@@ -50,11 +50,11 @@ export const FAR_LINES = {
     homego: 'Time to fly to the Moon! Hold on tight.', liftoff2: 'Up we go, little flower! Pull!', byeplanet: 'Bye bye, little planet! See you soon!', colours2: 'Back through the kind black hole! Round and round!', homegalaxy: 'There is our galaxy! All of us live in there. We are almost home.', moonagain: 'And here is the Moon. We land very softly.',
     dots: 'The pink flowers puff out glowing dots! Blow the whistle, and all of them will do it at once!', vineloop: 'Hold on tight! The vine goes all the way round!', gate: 'Look, the vines open up for us! They know me. No other train can get through.', pondline: 'See the pond? Those flowers can swim!',
   }),
-  ladybird: ['ladybird', 'Hi! I am Dot, the ladybird. I am three! When I am scared, I pull in my legs, and play asleep. In the workshop, I paint all the dots!'],
-  honeybee: ['honeybee', 'Hello! I am Honey, the bee. I am four! Bees dance, to tell each other where the flowers are. I glue things together, with honey!'],
-  snail: ['snail', 'Hello. I am Twirl, the snail. I am five. My shell grew together with me. I am slow, and very careful, and I carry all the tools.'],
-  spider: ['spider', 'Hello! I am Lacy, the spider. I am six! My thread is thinner than a hair, but very strong. With eight legs, I can sew very fast!'],
-  robot: ['robot', 'Beep! I am Bolt, the robot. I am seven! We built me right here, in the workshop. I turn the big gears!'],
+  dot: ['dot', 'Hi! I am Dot. I am three! I can do magic! When I wiggle my fingers, dots of light come out, in every colour. I paint with them!'],
+  honey: ['honey', 'Hello! I am Honey. I am four! My magic is golden, like honey. It sticks broken things together again. Even a broken toy!'],
+  twirl: ['twirl', 'Hello! I am Twirl. I am five! I turn round once, and things begin to float! Look, my blocks can fly!'],
+  lacy: ['lacy', 'Hello! I am Lacy. I am six! I can sew with a thread of light. It is thinner than a hair, and it never, ever breaks.'],
+  bolt: ['bolt', 'Hey! I am Bolt. I am seven! I clap my hands, and little sparks jump out. Then all the big gears in the workshop wake up!'],
   ...everyday('sakura', {
     greet: 'Konnichiwa{n}! That means hello! I am Sakura, the bullet train from Japan! My name means cherry blossom. Hold on, I am very fast!',
     back: 'Left goes round Tokyo again. Right goes over the sea, to the snowy north!', wallway: 'Left goes to Mount Fuji, the big mountain! Right goes to the red gates of Kyoto! Which way{n}?',

@@ -43,12 +43,12 @@ import { engineer } from './train.js';
 import { headCamera } from './head-camera.js';
 import { playtime, parentsPage } from './parents.js';
 import { keyMap } from './key-map.js';
-import { savedGames, adopt } from './games.js';
+import { savedGames, adopt, renamed } from './games.js';
 
 const $ = s => document.querySelector(s), V = (x, y, z) => new THREE.Vector3(x, y, z);
 const SNOW_NAMES = ['fox', 'penguin', 'bear', 'owl', 'reindeer'], SPEEDS = { '-1': -3, 0: 0, 1: 4, 2: 7.5, 3: 11 }, LABEL = { '-1': 'Backwards', 0: 'Stop', 1: 'Slow', 2: 'Medium', 3: 'Fast' };
 const save = { riders: [], done: false, thai: { riders: [], done: false }, china: { riders: [], done: false }, canada: { riders: [], done: false }, california: { riders: [], done: false }, ukraine: { riders: [], done: false }, norway: { riders: [], done: false }, japan: { riders: [], done: false }, moon: { riders: [], done: false }, garden: { riders: [], done: false }, land: 'snow', gifts: [], name: '', asked: false, paint: PAINTS[0], ...(() => { try { return JSON.parse(localStorage.jingle ?? '{}'); } catch { return {}; } })() };
-let wiped = false; const store = () => { if (wiped) return; try { localStorage.jingle = JSON.stringify(save); } catch {} };
+save.garden.riders = renamed(save.garden.riders); let wiped = false; const store = () => { if (wiped) return; try { localStorage.jingle = JSON.stringify(save); } catch {} };
 
 // --- Scene -----------------------------------------------------------------
 const renderer = new THREE.WebGLRenderer({ canvas: $('#view'), antialias: true, alpha: true, powerPreference: 'high-performance' });
@@ -415,7 +415,7 @@ function tap(x, y) {
   if (h.object.name === 'trees') { sfx.snow(); sparks.burst(h.point, 30, ['#ffffff', '#cfe0ff'], 2.5, 1.2, 4); return; }
   let o = h.object; while (o && !o.userData.tap) o = o.parent; if (!o) return side_(); wobble(o);
   ({
-    friend: () => { sfx[o.userData.name]?.(); const f = F(o.userData.name); if (!f) return; f.joy = 1.5; if (!say.speaker) say(o.userData.name); },
+    friend: () => { sfx[o.userData.name]?.(); const f = F(o.userData.name); if (!f) return; f.joy = 1.5; land.place?.magic?.(f.name, f.mesh); if (!say.speaker) say(o.userData.name); },
     santa: () => { claus.scale.setScalar(1.35); sfx.reindeer(); if (!say.speaker) say('santa'); },
     gift: () => skip(), bunny: () => { bunny.joy = 1.5; sfx.boing(); },
     house: () => { sfx.bell(); sparks.burst(h.point, 24, ['#ff9ac0', '#ffd34d'], 3, 1.2, -1); }, snowman: () => sfx.boing(), skater: () => sfx.penguin(), loco: () => { if (o.userData.land !== land.id) return void change(o.userData.land); if (!o.userData.wheels && o !== train.loco.group) return; whistle(true); setTimeout(() => whistle(false), 350); }, elephant: () => { o.userData.want = 3; sfx.trumpet(); },
@@ -587,7 +587,7 @@ function findGoal() {
 }
 /** Under the mountain the next stop is the platform where trains are changed. */
 function swapGoal() { for (const q of land.swaps) { if (q === justCame) continue; const o = path.offsetTo(q.seg, q.s), e = path.locate(path.d); if (o === null || e.seg !== q.seg || o < -170 || o > 13) continue; return { name: 'swap', who: lands[q.to].who, stop: { seg: q.seg, s: q.s + 3, pos: q.seg.at(q.s + 3, new THREE.Vector3()) }, dist: -o, chain: [q.seg], turns: new Map() }; } return null; }
-const NAMED = { blackbear: 'black bear', otter: 'sea otter', sealion: 'sea lion', foxcub: 'fox cub', monkey: 'golden monkey', dragon: 'little dragon', shiba: 'shiba dog', moonrabbit: 'moon rabbit', tanuki: 'tanuki', sika: 'bowing deer', macaque: 'snow monkey', waterbear: 'water bear', moonmouse: 'mouse', honeybee: 'bee' };
+const NAMED = { blackbear: 'black bear', otter: 'sea otter', sealion: 'sea lion', foxcub: 'fox cub', monkey: 'golden monkey', dragon: 'little dragon', shiba: 'shiba dog', moonrabbit: 'moon rabbit', tanuki: 'tanuki', sika: 'bowing deer', macaque: 'snow monkey', waterbear: 'water bear', moonmouse: 'mouse', dot: 'Dot', honey: 'Honey', twirl: 'Twirl', lacy: 'Lacy', bolt: 'Bolt' }; // a name of one's own needs no "the"
 function guide() {
   const on = playing && !filming() && !flight;
   if (playing && time > guideT) {
@@ -598,7 +598,7 @@ function guide() {
     } else mapWay.setAttribute('d', '');
     $('#guide').classList.toggle('up', !!g);
     if (g && guide.shown !== (g.who ?? g.name)) { guide.shown = g.who ?? g.name; $('#guide .pic').innerHTML = g.name === 'tree' ? (land === lands.snow ? `<svg viewBox="0 0 24 24">${TREE_SVG}</svg>` : `<span class="big">${land.icon}</span>`) : pics[g.who ?? g.name] ? `<img alt="" src="${pics[g.who ?? g.name]}">` : `<span class="big">${Object.values(lands).find(l => l.who === g.who)?.icon ?? '🚂'}</span>`; }
-    if (g) { const near = g.dist < 14, text = g.name === 'tree' ? (near ? 'Stop here!' : land.goal) : near ? 'Stop here!' : g.who ? 'Change trains' : 'Find the ' + (NAMED[g.name] ?? g.name); if ($('#guide em').textContent !== text) $('#guide em').textContent = text; }
+    if (g) { const near = g.dist < 14, text = g.name === 'tree' ? (near ? 'Stop here!' : land.goal) : near ? 'Stop here!' : g.who ? 'Change trains' : (/^[A-Z]/.test(NAMED[g.name]) ? 'Find ' : 'Find the ') + (NAMED[g.name] ?? g.name); if ($('#guide em').textContent !== text) $('#guide em').textContent = text; }
     // A star on the card that leads there, when the choice matters
     const turn = upcoming && g?.turns.get(upcoming); cards.forEach((b, i) => b.classList.toggle('best', !!g && upcoming !== null && (upcoming.cross || (g.name !== 'tree' && (g.name === 'bunny' || upcoming.options.includes(g.stop.seg)))) && turn === i));
   }
@@ -822,7 +822,7 @@ function liftOff(c, s, q) {
 let space = 0, aloft = 0; // space: 1 under the black sky. aloft: how far the friends float up out of their seats
 /** What is different for Luna: springs that bob, friends who float, and lamps that blink instead of a whistle. */
 function lightness(dt) {
-  const { bud } = voyages, fl = lands.garden.train; if (fl) fl.wagons.forEach((w, i) => { const a = bud.under ? bud.free : 0; w.seat.position.y = 1.1 + a * (0.75 + 0.25 * Math.sin(time * 0.9 + i * 1.9)); w.seat.rotation.set(a * 0.2 * Math.sin(time * 0.7 + i), a * 0.5 * Math.sin(time * 0.4 + i * 2), a * 0.3 * Math.sin(time * 0.6 + i * 3)); });
+  const { bud } = voyages, fl = lands.garden.train; if (fl) fl.wagons.forEach((w, i) => { const a = bud.under ? bud.free : (lands.garden.place?.lift ?? 0) * 1.2; w.seat.position.y = 1.1 + a * (0.75 + 0.25 * Math.sin(time * 0.9 + i * 1.9)); w.seat.rotation.set(a * 0.2 * Math.sin(time * 0.7 + i), a * 0.5 * Math.sin(time * 0.4 + i * 2), a * 0.3 * Math.sin(time * 0.6 + i * 3)); });
   const t = lands.moon.train, v = voyages.rocket; if (!t) return; t.bounce = !t.route && !t.carry; const up = v.under ? v.free : land === lands.moon && floating(-4) ? 0.55 : 0; aloft += (up - aloft) * Math.min(1, dt * 2.5); flash = Math.max(0, flash - dt);
   t.wagons.forEach((w, i) => { w.seat.position.y = 1.1 + aloft * (1.05 + 0.3 * Math.sin(time * 0.9 + i * 1.9)); w.seat.rotation.set(aloft * 0.25 * Math.sin(time * 0.7 + i), aloft * 0.5 * Math.sin(time * 0.4 + i * 2), aloft * 0.35 * Math.sin(time * 0.6 + i * 3)); });
   const b = t.loco.beam, on = flash > 0 && Math.sin(time * 19) > 0; b.scale.setScalar(on ? 9 : 3.2); b.material.opacity = on ? 1 : 0.6;

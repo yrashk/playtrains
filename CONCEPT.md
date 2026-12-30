@@ -120,8 +120,8 @@ Everything is one real place. No loading screens: drive through the mountain or 
 ## The Garden Planet: a train and a planet with the same name
 **The way there:** only from the Moon, where taking off is easy. A flower bud pulls the train out of our galaxy, through a kind black hole and a tunnel of colours, and opens its petals to float down like a dandelion seed.
 - **Places:** the castle with the workshop inside a wall of vines; the dotty meadow; the high vine with a loop; the slow corner; giant vines around the whole planet, so that no other train gets in.
-- **Friends, in purple shirts with their age in white:** Dot the ladybird (3) paints dots, Honey the bee (4) glues with honey, Twirl the snail (5) carries the tools, Lacy the spider (6) sews, Bolt the robot (7) turns the gears.
-- **She learns:** all the stars we see belong to one great whirl, and we live in it; a real black hole lets nothing out again; bees dance to show the way to flowers; counting from 3 to 7.
+- **Friends: children with magic powers, waiting on the vines, in purple shirts with their age in white:** Dot (3) paints with dots of light, Honey (4) mends things with golden magic, Twirl (5) makes things float, Lacy (6) sews with a thread of light, Bolt (7) wakes the gears with sparks.
+- **She learns:** all the stars we see belong to one great whirl, and we live in it; a real black hole lets nothing out again; counting from 3 to 7.
 - **Finale:** they build a merry-go-round together, and the giant flower on the castle opens.
 
 Words in Thai, Chinese, Ukrainian, Norwegian and Japanese need checking by a speaker: the voices read them with an English accent.
