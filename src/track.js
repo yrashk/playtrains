@@ -73,16 +73,15 @@ const N4 = v(-48, 0, 16), d4 = v(0.6, 0, 0.8);
 // Where the mountain line leaves the pond and comes back in by the forest
 const Q = v(75, 0.2, -7), dq = v(-0.646, 0, -0.763), R = v(-77, 2, -12), dr = v(0.137, -0.06, 0.99);
 
-/** Climb, summit, big drop, a loop, hills and a dive into the forest. */
-function mountainLine() {
-  const enter = v(30, 4.6, -69), west = v(-1, 0, 0), rad = 9, shift = -4.8;
-  const raw = curve([Q, v(70, 2, -21), v(75, 6.5, -36), v(88, 14, -48), v(99, 24, -61), v(98, 34, -76), v(84, 39, -86), v(68, 31, -83), v(55, 13, -75), v(43, 5, -69.5), enter], dq, west), i0 = raw.length;
+/** A line with a loop in it: `before` leads up to `enter`, `after` leads on from the other side of the loop, which is `shift` beside it. */
+function coaster(name, from, dirA, before, enter, heading, rad, shift, after, to, dirB) {
+  const raw = curve([from, ...before, enter], dirA, heading), i0 = raw.length;
   const flag = raw.map(() => null);
-  for (let i = 1; i <= 90; i++) { const a = i / 90 * Math.PI * 2, k = i / 90; raw.push(enter.clone().addScaledVector(west, Math.sin(a) * rad).add(v(0, (1 - Math.cos(a)) * rad, shift * k * k * (3 - 2 * k)))); flag.push(v(Math.sin(a), Math.cos(a), 0)); }
-  const out = enter.clone().add(v(0, 0, shift)), tail = curve([out, v(15, 10, -76), v(-3, 21, -83), v(-20, 28, -88), v(-38, 22, -82), v(-51, 12, -71), v(-60, 12.5, -60), v(-68, 8, -50), v(-79, 9, -41), v(-83, 4, -27), R], west, dr).slice(1);
+  for (let i = 1; i <= 90; i++) { const a = i / 90 * Math.PI * 2, k = i / 90; raw.push(enter.clone().addScaledVector(heading, Math.sin(a) * rad).add(v(0, (1 - Math.cos(a)) * rad, 0)).addScaledVector(shift, k * k * (3 - 2 * k))); flag.push(v(-heading.x * Math.sin(a), Math.cos(a), -heading.z * Math.sin(a))); }
+  const tail = curve([enter.clone().add(shift), ...after, to], heading, dirB).slice(1);
   raw.push(...tail); tail.forEach(() => flag.push(null));
-  const m = new Segment('M', null, dq, dr, raw), len = [0]; for (let i = 1; i < raw.length; i++) len.push(len[i - 1] + raw[i].distanceTo(raw[i - 1]));
-  m.loop = [len[i0 - 1], len[i0 + 89]]; m.loopHead = west;
+  const m = new Segment(name, null, dirA, dirB, raw), len = [0]; for (let i = 1; i < raw.length; i++) len.push(len[i - 1] + raw[i].distanceTo(raw[i - 1]));
+  m.loop = [len[i0 - 1], len[i0 + 89]]; m.loopHead = heading;
   // Bank into the curves, level out for the ends and the loop
   const lean = m.pts.map((_, i) => { const a = m.tan[Math.max(0, i - 4)], b = m.tan[Math.min(m.count, i + 4)], k = b.clone().sub(a).divideScalar(8 * m.step); k.y = 0; return k.length() > 0.09 ? k.setLength(0.09) : k; });
   let j = 0; m.ups = m.pts.map((_, i) => {
@@ -93,13 +92,15 @@ function mountainLine() {
   });
   return m;
 }
+/** Climb, summit, big drop, a loop, hills and a dive into the forest. */
+const mountainLine = () => coaster('M', Q, dq, [v(70, 2, -21), v(75, 6.5, -36), v(88, 14, -48), v(99, 24, -61), v(98, 34, -76), v(84, 39, -86), v(68, 31, -83), v(55, 13, -75), v(43, 5, -69.5)], v(30, 4.6, -69), v(-1, 0, 0), 9, v(0, 0, -4.8), [v(15, 10, -76), v(-3, 21, -83), v(-20, 28, -88), v(-38, 22, -82), v(-51, 12, -71), v(-60, 12.5, -60), v(-68, 8, -50), v(-79, 9, -41), v(-83, 4, -27)], R, dr);
 
 // Just before the village the line splits: left to the big tree, right to the tunnel under the great mountain
 const P1 = v(-36, 0, 30), dp = v(0.775, 0, 0.632);
 // Thailand: J1 out of the mountain, S2 fields or sea, J2 both meet at the river, S1 round again or home through the mountain
 const J1 = v(-296, 0, -38), S2 = v(-314, 0.3, -41), J2 = v(-346, 0.3, 51), S1 = v(-296, 0, 47), west = v(-1, 0, 0), east = v(1, 0, 0), dS2 = v(-1, 0, -0.12), V3 = v(-353, 3.9, -57.6), dV3 = v(-26, 5.4, -14), V2 = v(-411, 1.2, 37), dV2 = v(0.62, 0, 0.78);
 /** Lands whose rails are laid. */
-const OPEN = new Set(['china', 'canada', 'california', 'ukraine', 'norway', 'snow', 'japan', 'moon']);
+const OPEN = new Set(['china', 'canada', 'california', 'ukraine', 'norway', 'snow', 'japan', 'moon', 'garden']);
 
 export const segs = {
   A: new Segment('A', [P1, v(-18, 0, 40), v(0, 0, 42), v(18, 0, 41.5), N1], dp, d1),
@@ -165,7 +166,7 @@ for (const s of [A0, K0, K4, C, B1]) s.short = true; // the next choice waits a 
  * 2 and 3 are the two ways round, 5 closes the ring. A lane may fork towards one more land, and that way may fork once more (`fork`).
  */
 function ring(p, land, N, L, forks = {}) {
-  const S = (n, a, mid, b) => (segs[p + n] = new Segment(p + n, [a[0], ...mid.map(q => v(...q)), b[0]], a[1], b[1]));
+  const S = (n, a, mid, b) => (segs[p + n] = L.loop?.[n] ? coaster(p + n, a[0], a[1], mid.map(q => v(...q)), ...L.loop[n], b[0], b[1]) : new Segment(p + n, [a[0], ...mid.map(q => v(...q)), b[0]], a[1], b[1]));
   const sw = o => { const q = { state: 0, land, ...o }; if (q.out === 0) q.state = 1; switches.push(q); return q; };
   const x = S('X', N.S1, L.X, N.J1), c0 = S('0', N.J1, L[0] ?? [], N.S2), c4 = S('4', N.J2, L[4] ?? [], N.S1), c5 = S('5', N.S1, L[5], N.J1); c0.short = c4.short = true;
   // the way to another land and home again, with one more fork on it when `fork` says so
@@ -234,10 +235,23 @@ ring('j', 'japan', { J1: [v(-775, 1, -395), v(0, 0, 1)], S2: [v(-773, 1, -368), 
 // The Moon: from the landing pad by the Sea of Tranquility, past the base, over the great crater or through the dark one
 ring('m', 'moon', { J1: [v(413, 1, -456), v(0.03, 0, 1)], S2: [v(414, 1.2, -434), v(0.05, 0, 1)], J2: [v(590, 1, -422), v(0, 0, -1)], S1: [v(588, 1, -460), v(0, 0, -1)] }, {
   X: [[589.5, 1.2, -480], [592, 1.5, -508], [593, 1.8, -544], [591, 2, -573], [584, 2, -597], [571, 2, -614.5], [555, 2, -627], [539, 2, -635], [526, 2, -638.6], [516, 2, -639], [474, 2, -639], [452, 1.9, -637], [430, 1.8, -628], [415, 1.6, -611], [409, 1.5, -590], [408, 1.4, -560], [409, 1.2, -525], [411, 1.1, -490], [412.5, 1, -470]],
-  2: [[420, 1.2, -417], [432, 1, -406], [446, 0.6, -401], [462, -0.8, -398.5], [480, -2.6, -397.5], [496, -3.2, -397], [514, -3.2, -397], [530, -2.4, -397.5], [548, -0.6, -398.5], [563, 0.5, -400.5], [577, 0.9, -404.5], [586.5, 1, -412]],
+  2: [[446, 0.6, -401], [462, -0.8, -398.5], [480, -2.6, -397.5], [496, -3.2, -397], [514, -3.2, -397], [530, -2.4, -397.5], [548, -0.6, -398.5], [563, 0.5, -400.5], [577, 0.9, -404.5], [586.5, 1, -412]],
   3: [[413.5, 1.6, -412], [411, 2, -392], [413, 2.2, -374], [424, 2.4, -358], [440, 3, -349.5], [456, 6, -346.5], [466, 9.6, -346], [486, 16.5, -346], [506, 9.6, -346.5], [516, 6, -347.5], [532, 3, -351], [552, 2, -358.5], [570, 1.6, -370], [582, 1.3, -385], [588.5, 1.1, -404]],
   5: [[584.5, 1, -476], [571, 1.1, -489], [546, 1.2, -495.5], [505, 1.2, -497], [462, 1.2, -496], [436, 1.1, -490], [419.5, 1, -476]], from: 'snow', back: 'back', say: 'wallway',
+}, { // to the little launch pad between the sea and the base, where the flower bud stands
+  2: { name: 'mG', to: 'garden', out: 0, say: 'gardenway', end: 'J2', pre: [[420.5, 1.1, -417]], at: [v(429.5, 1, -408), v(0.8, 0, 0.6)], line: [[440, 0.7, -403.6], [452, 0.5, -404.4], [463, 0.5, -409], [474, 0.7, -415], [484, 0.9, -418], [490, 1, -418], [526, 1, -418], [540, 1, -417], [560, 1, -412.5], [575, 1, -408.5], [586, 1, -411.5]] },
 });
+// The Garden Planet: down from the sky on the east side, round through the flowers or over the high vines, and right through the castle
+{ const X = 1120, Z = -500, g = (...q) => q.map(([x, y, z]) => [x + X, y, z + Z]), at = (x, y, z) => v(x + X, y, z + Z);
+  ring('g', 'garden', { J1: [at(10, 1.2, -56), v(-1, 0, 0)], S2: [at(-14, 1.2, -56), v(-1, 0, 0)], J2: [at(-42, 1.2, 0), v(1, 0, 0)], S1: [at(42, 1.2, 0), v(1, 0, 0)] }, {
+    X: g([57, 1.3, 3.5], [71, 1.5, 12], [85, 1.6, 17], [98, 1.6, 15], [106, 1.6, 6], [108, 1.6, -4], [108, 1.6, -10], [108, 1.6, -46], [105.5, 1.7, -60], [96, 1.9, -72], [79, 2, -79], [58, 1.8, -79.5], [39, 1.5, -73], [24, 1.3, -61.5]),
+    4: g([-24, 1.2, 0], [0, 1.2, 0], [24, 1.2, 0]),
+    2: g([-32, 1.5, -54], [-48, 2.6, -46], [-58, 3.2, -33], [-63, 2.8, -18], [-59.5, 1.8, -6.5], [-52, 1.3, -1.2]),
+    3: g([-33, 2.2, -59.5], [-54, 5.5, -67], [-76, 8.5, -64], [-94, 11, -50], [-102, 9, -30], [-103, 4.6, -10]),
+    5: g([54, 1.3, -3], [64, 1.8, -12], [68, 2.2, -26], [62, 2, -42], [48, 1.5, -52], [30, 1.2, -56]), from: 'moon', back: 'back', say: 'wallway',
+    loop: { 3: [at(-103, 2.6, 4), v(0, 0, 1), 8, v(4.8, 0, 0), g([-97, 3.4, 20], [-92, 6.5, 38], [-80, 9.5, 51], [-66, 10, 52], [-57, 8, 42], [-57.5, 5, 28], [-61, 3, 15], [-58, 1.8, 5], [-51, 1.3, 0.8]).map(q => v(...q))] },
+  }); }
+segs.mY = new Segment('mY', [v(478, 1, -425), v(490, 1, -425), v(516, 1, -425), v(528.5, 1, -425)], v(1, 0, 0), v(1, 0, 0)); segs.mY.next = segs.mY.prev = () => segs.mY; // where the flower bud pulls the garden train up
 { const k = segs.m3; k.gap = [k.nearest(466, -346), k.nearest(506, -346.5)]; } // here the train floats
 segs.vY = new Segment('vY', [v(-542, 6, 615), v(-530, 6, 615), v(-486, 6, 615), v(-476, 6, 615)], v(1, 0, 0), v(1, 0, 0)); segs.vY.next = segs.vY.prev = () => segs.vY; // where the paper cranes set Sakura down
 segs.uY = new Segment('uY', [v(8, 1.6, 349), v(20, 1.6, 349), v(56, 1.6, 349), v(66, 1.6, 349)], v(1, 0, 0), v(1, 0, 0)); segs.uY.next = segs.uY.prev = () => segs.uY; // where Cedar comes down from the sky
@@ -309,7 +323,22 @@ export function buildRails(root, group, tappable, p, land, gravel) { lay(root, O
 export function cutBy(list, top = 1e9) { const pts = list.flatMap(thin).filter(p => p.y < top); return (x, z) => { let h = 1e9; for (const p of pts) { const d = Math.hypot(p.x - x, p.z - z); if (d < 30) h = Math.min(h, p.y - 0.9 + Math.max(0, d - 3.4) * 1.3); } return h; }; }
 /** Samples of some rails, for nearBase. */
 export const along = (list, ok = () => true) => list.flatMap(thin).filter(ok);
+/** Living rails: a braid of thick vines, two smooth green runners on top, tendrils across, leaves and small pink flowers. */
+function layVines(scene, list) {
+  const k = new Kit(), ties = [], leaves = [], buds = [], G = ['#5f9e3a', '#7fbf45', '#4a8a3c'];
+  const strand = (seg, from, r, n) => { const N = Math.ceil(seg.length / 0.75), P = [], I = [], c = v(), e = v(); for (let i = 0; i <= N; i++) { const s = seg.length * i / N, f = seg.frame(s), [x, y] = from(s); c.copy(f.pos).addScaledVector(f.side, x).addScaledVector(f.up, y); for (let j = 0; j < n; j++) { const a = j / n * 6.2832; e.copy(c).addScaledVector(f.side, Math.cos(a) * r).addScaledVector(f.up, Math.sin(a) * r); P.push(e.x, e.y, e.z); } if (i < N) for (let j = 0; j < n; j++) { const q = i * n + j, w = i * n + (j + 1) % n; I.push(q, q + n, w, w, q + n, w + n); } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals(); return g; };
+  for (const s of list) {
+    for (let j = 0; j < 3; j++) k.add(strand(s, d => [Math.cos(d * 0.55 + j * 2.0944) * 0.5, -0.3 + Math.sin(d * 0.55 + j * 2.0944) * 0.26], 0.33, 7), G[j], 0, 0, 0, { pbr: [0.6, 0, 0.2] });
+    for (const x of [-0.6, 0.6]) k.add(strand(s, () => [x, 0.22], 0.14, 6), '#c3e85a', 0, 0, 0, { pbr: [0.35, 0, 0.35] });
+    for (let i = 0, n = Math.round(s.length / 1.05); i < n; i++) { const d = (i + 0.5) * s.length / n; ties.push(s.frame(d)); if (i % 2) leaves.push([s.frame(d), i % 4 > 1 ? 1 : -1, i]); if (i % 9 === 4) buds.push([s.frame(d), i % 2 ? 1 : -1]); }
+  }
+  const m = k.mesh(); scene.add(m); const o = new THREE.Object3D(), many = (geo, mat, L, set) => { const q = new THREE.InstancedMesh(geo, mat, L.length); L.forEach((e, i) => { set(e, i); o.updateMatrix(); q.setMatrixAt(i, o.matrix); }); q.receiveShadow = true; scene.add(q); return q; }, face = (f, side, up) => { o.up.copy(f.up); o.position.copy(f.pos).addScaledVector(f.up, up); o.lookAt(o.position.clone().add(f.tan)); o.position.addScaledVector(f.side, side); };
+  many(new THREE.CapsuleGeometry(0.09, 1.7, 3, 6).rotateZ(Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#8fc653', roughness: 0.7 }), ties, f => { face(f, 0, 0.1); o.scale.set(1, 1, 1); });
+  const leaf = new THREE.SphereGeometry(0.5, 8, 5); leaf.scale(1, 0.12, 0.5); leaf.translate(0.45, 0, 0); many(leaf, new THREE.MeshStandardMaterial({ color: '#79bf4a', roughness: 0.6 }), leaves, ([f, e, i]) => { face(f, e * 0.75, -0.1); o.rotateY(e > 0 ? 0.3 : Math.PI - 0.3); o.rotateZ(0.35 + (i % 3) * 0.15); o.scale.setScalar(0.8 + (i % 5) * 0.12); });
+  const bloom = new Kit(); for (let i = 0; i < 5; i++) bloom.add(ball(0.13, 8), '#ff7eb6', Math.cos(i * 1.2566) * 0.17, 0, Math.sin(i * 1.2566) * 0.17, { s: [1, 0.5, 1] }); bloom.add(ball(0.09, 8), '#ffd34d', 0, 0.05, 0); many(bloom.geometry(), solidMat, buds, ([f, e]) => { face(f, e * 1.05, 0.2); o.scale.setScalar(1.5); });
+}
 function lay(scene, list, plain, gravel = '#8d8aa6') {
+  if (gravel === 'vines') return layVines(scene, list);
   const bed = new Kit(), rails = new Kit(), at = [];
   for (const s of list) {
     const parts = s.gap ? [[0, s.gap[0]], [s.gap[1], s.length]] : [[0, s.length]];

@@ -80,6 +80,15 @@ export const TUNES = {
       A.5 B.5 C'.5 A.5 | A.5 E.5 E1 | E.5 G.5 B.5 G.5 | A1 A1 | C'.5 C'.5 G.5 G.5 | B.5 G.5 D1 | E.5 F.5 G.5 B.5 | A2 |
       E.5 A.5 C'.5 A.5 | F.5 A.5 D'1 | B.5 G.5 E.5 G.5 | A.5 C'.5 E1 | G.5 C'.5 G.5 E.5 | D.5 G.5 B1 | E.5 G.5 B.5 G.5 | A2`),
   ],
+  garden: [
+    song('The Garden Waltz', 3, 0.72, 'C Am F G C Em F G Am Em F C F C G C', `
+      E1 G1 C'1 | B1 A1 E1 | F1 A1 C'1 | B2 G1 | E1 G1 C'1 | B1 G1 E1 | A1 G1 F1 | G3 | C'1 B1 A1 | G2 E1 | A1 G1 F1 | E2 C1 | F1 A1 C'1 | G1 E1 C1 | D1 F1 b1 | C3`),
+    song("Lavender's Blue", 3, 0.66, 'C C F F C C G C C C F F C C G C', `
+      C1 G1 G1 | G.5 F.5 E.5 D.5 C1 | C1 A1 A1 | A3 | C1 G1 G1 | G.5 F.5 E.5 D.5 C1 | F1 E1 D1 | C3 | C1 G1 G1 | G.5 F.5 E.5 D.5 C1 | C1 A1 A1 | A3 | C1 G1 G1 | G.5 F.5 E.5 D.5 C1 | F1 E1 D1 | C3`),
+    song('Dots in the Air', 4, 0.95, 'C F C G Am F G C F C Dm G C F G C', `
+      C'.5 G.5 E.5 G.5 C'1 G1 | A.5 F.5 A.5 C'.5 A2 | G.5 E.5 G.5 C'.5 G1 E1 | D1 G1 G2 | A.5 C'.5 A.5 E.5 A1 C'1 | A.5 F.5 A.5 C'.5 F2 | G.5 B.5 D'.5 B.5 G1 B1 | C'4 |
+      A1 C'.5 A.5 F1 A1 | G1 E.5 G.5 C'2 | F1 A.5 F.5 D1 F1 | G1 B1 D'2 | C'.5 G.5 E.5 G.5 C'1 G1 | A.5 F.5 A.5 C'.5 A2 | G.5 F.5 E.5 D.5 b1 D1 | C4`),
+  ],
   moon: [
     song('Au clair de la lune', 4, 0.56, 'C G C C G C C C G C Dm D G C G C', `
       C1 C1 C1 D1 | E2 D2 | C1 E1 D1 D1 | C4 | C1 C1 C1 D1 | E2 D2 | C1 E1 D1 D1 | C4 | D1 D1 D1 D1 | a2 a2 | D1 C1 b1 a1 | g4 | C1 C1 C1 D1 | E2 D2 | C1 E1 D1 D1 | C4`),

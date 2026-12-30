@@ -160,7 +160,7 @@ export class Train {
   /** Hers to drive: the engineer climbs in and the headlight comes on. */
   mine(on) { this.loco.driver.visible = on; if (on) this.loco.group.add(spot, spot.target); }
   show(on) { if (this.shown === on) return; this.shown = on; for (const c of this.cars) c.group.visible = on; }
-  setPaint(c) { this.loco.paint.color.set(c); }
+  setPaint(c) { this.loco.paint.color.set(c); if (this.loco.shine) this.loco.paint.emissive.set(c).multiplyScalar(this.loco.shine); }
   /** Sit in the cab: the driver shuffles over to make room. */
   setInside(on) {
     const l = this.loco; l.cabin.visible = on; l.shell.visible = !on; l.driver.position.set(on ? 0.17 : 0, on ? 2.47 : 2.1, on ? -0.93 : -1.4); l.driver.rotation.y = on ? 2.6 : 0; l.driver.scale.setScalar(on ? 0.3 : 1); this.inside = on;

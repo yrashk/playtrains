@@ -7,8 +7,9 @@ import { paintGround, planted, scatter, broadTree, halt, aimed } from './scenery
 import { V, slab, groundOf, island, on, garland } from './land-kit.js';
 import { sign, SUN } from './world.js';
 import { launchPad, place, EARTH } from './rocket.js';
+import { buildBudPort } from './garden.js';
 
-const { mX, m0, m2, m3, m4, m5, V: gV, VY } = segs, ring = [mX, m0, m2, m3, m4, m5], GOLD = '#f2b632', WHITE = '#f4f6fc', STEEL = '#aeb6cc', HALF = Math.PI / 2, foil = { pbr: [0.25, 0.8, 0.2] };
+const { mX, m0, m2a, m2, m3, m4, m5, mG, mY, V: gV, VY } = segs, ring = [mX, m0, m2a, m2, m3, m4, m5, mG, mY], GOLD = '#f2b632', WHITE = '#f4f6fc', STEEL = '#aeb6cc', HALF = Math.PI / 2, foil = { pbr: [0.25, 0.8, 0.2] };
 const AREA = { x0: 352, x1: 648, z0: -676, z1: -322 }, BASE = { x: 550, z: -449 }, SEA = { x: 512, z: -392 }, GREAT = { x: 486, z: -346, r: 20.5 }, DARK = { x: 505, z: -497 }, HILL = { x: 387, z: -386 }, LANDER = { x: 520, z: -379 };
 /** Where the rocket stands: Luna's place on the Moon, and at the Moonport in the snow. [rails, where her engine stops, how far the rocket's engines are behind her] */
 export const HOME = [mX, mX.nearest(492, -639), 93], PORT = [VY, VY.nearest(76, 111), 66];
@@ -98,6 +99,7 @@ function* build(scene, tappable) {
 
   yield;
   // --- Rocket ground, platforms, friends and signs
+  buildBudPort(scene, ground);
   const pad = place(...HOME, true); launchPad(scene, pad, { side: -1, base: '#8f93a4', tower: '#cfd6e6', stripe: GOLD }); { const g = new Kit(), z = pad.pos.z, y = pad.pos.y; for (const o of [-0.6, 0.6]) g.add(slab(24, 0.16, 0.14), '#c9cede', 537, y + 0.02, z + o, { pbr: [0.3, 0.6, 0] }); for (let i = 0; i < 24; i++) g.add(slab(0.34, 0.12, 2), '#7a86a8', 526 + i * 1, y - 0.14, z); g.add(slab(24, 0.6, 3.4), '#8f93a4', 537, y - 0.5, z); k.raw(g.geometry()); }
   const look = { top: '#e4e8f2', top2: '#cfd6e6', edge: GOLD, base: '#7f86a0', post: WHITE, lamp: '#bfe4ff' }, stops = [['tortoise', m3, 411, -386, 'Telescope Hill'], ['rover', m3, 562, -364, 'Meteor Field'], ['jellyfish', m2, 470, -398, 'Sea of Tranquility'], ['moonmouse', m2, 556, -399, 'Bouncy Dust'], ['waterbear', m5, 505, -497, 'Dark Crater']].map(([name, seg, x, z, town]) => { const q = on([seg], x, z), b = sign(town, 3.2); scene.add(halt(q, 7, { ...look, sign: b })); return { name, seg: q.seg, s: q.s, pos: q.pos.clone().addScaledVector(q.side, 3).setY(q.pos.y + 0.62), angle: q.angle - HALF }; });
   const roof = (a, b, len) => { for (const z of [-len / 2 + 2, 0, len / 2 - 2]) a.add(cyl(0.12, 0.16, 3.4, 12), WHITE, 1, 2.2, z); a.add(new THREE.CylinderGeometry(2.1, 2.1, len, 26, 1, false, -1.25, 2.5), WHITE, 0.3, 2.2, 0, { r: [-HALF, 0, 0] }).add(new THREE.CylinderGeometry(2.16, 2.16, 0.4, 26, 1, false, -1.25, 2.5), GOLD, 0.3, 2.2, len / 2, { r: [-HALF, 0, 0], ...foil }).add(new THREE.CylinderGeometry(2.16, 2.16, 0.4, 26, 1, false, -1.25, 2.5), GOLD, 0.3, 2.2, -len / 2, { r: [-HALF, 0, 0], ...foil }); for (let i = 0; i <= len; i++) b.add(ball(0.09, 6), i % 2 ? '#ffd98a' : '#9fd4ff', -1.66, 2.86, -len / 2 + i); };
@@ -126,7 +128,7 @@ export const moon = {
   title: ['Luna', 'the train on the Moon'], who: 'luna', names: ['tortoise', 'waterbear', 'jellyfish', 'moonmouse', 'rover'], rails: 'm', gravel: '#8b8e9e', area: AREA, map: '340 -668 324 352', icon: '🌙', goal: 'To Moon Base!', beam: V(566, 0, -449), view: 1.15, look: 4, airless: true,
   light: { sky: '#9aa2bc', low: '#5c5e6c', hemi: 0.6, sun: '#fff4e2', power: 4, fog: '#05060f', near: 600, far: 2000 }, sky: [[0.01, 0.012, 0.03], [0.01, 0.012, 0.03], [0.01, 0.012, 0.03], [0.01, 0.012, 0.03]],
   swaps: [{ seg: mX, s: HOME[1], to: 'snow', voyage: 'rocket' }, { from: 'snow', seg: gV, s: port, to: 'moon', voyage: 'rocket', yaw: 0.75 }],
-  shots: [['mX', [470, 16, -612], [545, 6, -640]], ['m2', [500, 9, -404], [522, 0, -378]], ['m3', [464, 20, -322], [492, 8, -350]], ['m5', [532, 22, -470], [500, 0, -500]], ['m4', [598, 16, -424], [552, 4, -452]]],
+  shots: [['m2a', [462, 13, -392], [505, 0, -400]], ['mG', [546, 8, -412], [531, 4, -426]], ['mX', [470, 16, -612], [545, 6, -640]], ['m2', [500, 9, -404], [522, 0, -378]], ['m3', [464, 20, -322], [492, 8, -350]], ['m5', [532, 22, -470], [500, 0, -500]], ['m4', [598, 16, -424], [552, 4, -452]]],
   cues: [['radio', 'mX', HOME[1], 12, 40, 1], ['earthview', 'mX', at(mX, 409, -575), -12, 6], ['footprints', 'm2', at(m2, 500, -397), -8, 10], ['jump', 'm3', m3.gap[0], -30, -16, 1], ['darkcrater', 'm5', at(m5, 546, -495), -8, 6, 1], ['nowind', 'm2', at(m2, 526, -397), -4, 8], ['basehome', 'm4', 3, 0, 8]],
   start: () => new Path(mX, HOME[1]), build,
 };

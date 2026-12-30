@@ -29,6 +29,8 @@ import { ukraine } from './ukraine.js';
 import { japan } from './japan.js';
 import { moon, buildMoonport, HOME as MOON_HOME, PORT as MOON_PORT } from './moon.js';
 import { Rocket, EARTH } from './rocket.js';
+import { Bud } from './bud.js';
+import { garden, HOME as GARDEN_HOME, PORT as GARDEN_PORT } from './garden.js';
 import { norway } from './norway.js';
 import { atOnce } from './scenery.js';
 import { worldMap } from './world-map.js';
@@ -45,7 +47,7 @@ import { savedGames, adopt } from './games.js';
 
 const $ = s => document.querySelector(s), V = (x, y, z) => new THREE.Vector3(x, y, z);
 const SNOW_NAMES = ['fox', 'penguin', 'bear', 'owl', 'reindeer'], SPEEDS = { '-1': -3, 0: 0, 1: 4, 2: 7.5, 3: 11 }, LABEL = { '-1': 'Backwards', 0: 'Stop', 1: 'Slow', 2: 'Medium', 3: 'Fast' };
-const save = { riders: [], done: false, thai: { riders: [], done: false }, china: { riders: [], done: false }, canada: { riders: [], done: false }, california: { riders: [], done: false }, ukraine: { riders: [], done: false }, norway: { riders: [], done: false }, japan: { riders: [], done: false }, moon: { riders: [], done: false }, land: 'snow', gifts: [], name: '', asked: false, paint: PAINTS[0], ...(() => { try { return JSON.parse(localStorage.jingle ?? '{}'); } catch { return {}; } })() };
+const save = { riders: [], done: false, thai: { riders: [], done: false }, china: { riders: [], done: false }, canada: { riders: [], done: false }, california: { riders: [], done: false }, ukraine: { riders: [], done: false }, norway: { riders: [], done: false }, japan: { riders: [], done: false }, moon: { riders: [], done: false }, garden: { riders: [], done: false }, land: 'snow', gifts: [], name: '', asked: false, paint: PAINTS[0], ...(() => { try { return JSON.parse(localStorage.jingle ?? '{}'); } catch { return {}; } })() };
 let wiped = false; const store = () => { if (wiped) return; try { localStorage.jingle = JSON.stringify(save); } catch {} };
 
 // --- Scene -----------------------------------------------------------------
@@ -74,7 +76,7 @@ const lands = {
   snow: { title: ['Jingle', 'the Christmas train'], who: 'jingle', names: SNOW_NAMES, group: snowG, stops: world.stops, station: world.station, home: HOMES.snow, prog: save, paints: PAINTS, start: () => new Path(segs.A, world.station.s + 5), goal: 'To the big tree!', beam: V(0, 0, 25), swaps: [{ ...STOPS.jingle, to: 'thai' }] },
   thai: { title: ['Mali', 'the train from Thailand'], who: 'mali', names: ['elephant', 'gibbon', 'buffalo', 'hornbill', 'cat'], group: thaiG, stops: thai.stops, station: thai.station, home: HOMES.thai, prog: save.thai, paints: STYLES.mali.paints, start: () => new Path(STOPS.mali.seg, STOPS.mali.s), goal: 'To the river!', beam: V(thai.station.pos.x, 0, thai.station.pos.z + 14), swaps: [{ ...STOPS.mali, to: 'snow' }], place: thai, icon: '🏮' },
 };
-const FAR = { china, canada, california, ukraine, norway, japan, moon }; // lands that are built when she comes near
+const FAR = { china, canada, california, ukraine, norway, japan, moon, garden }; // lands that are built when she comes near
 for (const [id, f] of Object.entries(FAR)) { lands[id] = { ...f, id, far: true, prog: save[id], paints: STYLES[f.who].paints, home: HOMES[id], swaps: [] }; for (const q of f.swaps) lands[q.from ?? id].swaps.push(q); }
 const raising = new Set(); // lands being built right now
 const built = () => Object.values(lands).filter(l => l.train);
@@ -82,7 +84,7 @@ const giveTrain = (id, l, engine, cars = []) => { l.id = id; l.path = l.start();
 giveTrain('snow', lands.snow); giveTrain('thai', lands.thai);
 const voyages = { ferry: new Ferry(scene), aurora: new SkyRide(scene, segs.vU, segs.vU.nearest(-333, 420), segs.uY, segs.uY.nearest(52, 349), { rider: 'canada', far: 'ukraine', seconds: 36, lines: ['lights', 'top'], ways: [[[95, 16, 352], [122, 40, 374], [108, 62, 404], [40, 74, 428], [-60, 78, 440], [-180, 72, 452], [-300, 52, 458], [-395, 35, 452], [-432, 25, 437], [-420, 17, 424]], [[-285, 20, 421], [-235, 42, 428], [-180, 66, 432], [-125, 72, 418], [-85, 58, 392], [-50, 32, 366], [-20, 10, 352]]] }),
   sleigh: new SkyRide(scene, segs.nS, segs.nS.nearest(57, 836), segs.EY, segs.EY.nearest(71, 81), { rider: 'norway', far: 'snow', seconds: 46, lines: ['reindeer', 'stars'], deer: true, ways: [[[92, 9, 75], [104, 22, 58], [98, 38, 36], [74, 52, 18], [40, 62, 14], [4, 70, 40], [-18, 76, 100], [-24, 78, 200], [-20, 80, 420], [-30, 78, 620], [-66, 64, 760], [-84, 44, 812], [-66, 24, 835], [-34, 12, 836]], [[92, 13, 829], [116, 30, 806], [116, 48, 770], [92, 62, 720], [60, 74, 620], [24, 80, 440], [0, 80, 280], [-30, 76, 190], [-66, 64, 140], [-80, 50, 106], [-64, 36, 86], [-38, 22, 81], [-12, 9.5, 81]]] }),
-  rocket: new Rocket(scene, camera, MOON_HOME, MOON_PORT),
+  rocket: new Rocket(scene, camera, MOON_HOME, MOON_PORT), bud: new Bud(scene, camera, GARDEN_HOME, GARDEN_PORT),
   cranes: new SkyRide(scene, segs.jV, segs.jV.nearest(-654, -102), segs.vY, segs.vY.nearest(-490, 615), { rider: 'japan', far: 'canada', seconds: 42, lines: ['paper', 'thousand'], cranes: true, ways: [[[-448, 12, 607], [-428, 22, 580], [-444, 30, 540], [-500, 34, 480], [-580, 36, 380], [-650, 38, 240], [-720, 36, 90], [-772, 30, -20], [-790, 22, -72], [-764, 13, -100], [-730, 8.5, -103]], [[-612, 13, -98], [-584, 23, -72], [-582, 32, -20], [-612, 38, 90], [-660, 40, 240], [-672, 36, 400], [-656, 28, 520], [-622, 18, 590], [-580, 10, 613]]] }) }, BEYOND = ['canada', 'california', 'ukraine', 'norway'];
 let land = lands.snow, train = land.train, path = land.path; const jingle = lands.snow.train, P = () => land.prog;
 // Where she begins: Christmas time belongs to Jingle; otherwise where she left off, and newcomers start inside the mountain
@@ -95,7 +97,7 @@ const leftOff = save.pos && save.pos[0] === startLand && segs[save.pos[1]] ? new
 function bookmark() { if (!playing || flight || cine) return; const e = path.locate(path.d); save.pos = [land.id, e.seg.name, Math.round((path.d - e.start) * 10) / 10]; store(); }
 setInterval(bookmark, 4000); addEventListener('pagehide', bookmark); document.addEventListener('visibilitychange', bookmark);
 if (leftOff && startLand !== 'snow') lands[startLand].start = () => leftOff; if (leftOff && lands[startLand].train) lands[startLand].path = lands[startLand].train.path = leftOff; path = land.path;
-if (BEYOND.includes(startLand)) { voyages.ferry.set(1); lands.thai.train.carry = voyages.ferry.carry; } if (['ukraine', 'norway'].includes(startLand)) voyages.aurora.set(1); if (startLand !== 'moon') voyages.rocket.set(1); buildMoonport(snowG);
+if (BEYOND.includes(startLand)) { voyages.ferry.set(1); lands.thai.train.carry = voyages.ferry.carry; } if (['ukraine', 'norway'].includes(startLand)) voyages.aurora.set(1); if (!['moon', 'garden'].includes(startLand)) voyages.rocket.set(1); if (startLand !== 'garden') voyages.bud.set(1); buildMoonport(snowG);
 if (!leftOff && startLand === 'snow' && !xmas && (save.at === 'station' || (!save.asked && !save.riders.length))) lands.snow.path = path = land.train.path = new Path(STOPS.jingle.seg, STOPS.jingle.s);
 
 // --- Particles -------------------------------------------------------------
@@ -232,7 +234,7 @@ leverEl.onpointerdown = e => { leverEl.setPointerCapture(e.pointerId); leverAt(e
 
 let flash = 0, snap = true, whistling = false, whistleT = [], whistleHead = false;
 function whistle(on) {
-  if (on === whistling || (on && !playing)) return; whistling = on; audio.whistle(on, land.who); if (on && land === lands.moon && !cine) { flash = 1.6; setTimeout(() => sfx.radio(), 350); } // no air, no sound: she blinks her lights, and the friends answer by radio
+  if (on === whistling || (on && !playing)) return; whistling = on; audio.whistle(on, land.who); if (on && !cine) land.place?.whistle?.() && sfx.dots(); if (on && land === lands.moon && !cine) { flash = 1.6; setTimeout(() => sfx.radio(), 350); } // no air, no sound: she blinks her lights, and the friends answer by radio
   if (on && land === lands.snow) { if (save.bell) sfx.golden(); if (save.gifts.includes('birds')) setTimeout(sfx.birds, 250); } $('#whistle').classList.toggle('down', on); if (!on) return;
   const t = performance.now(); whistleT = [...whistleT.filter(x => t - x < 4500), t]; friends.forEach(f => (f.joy = 1));
   if (cine?.stage === 'voyage') cine.v.play(); else if (whistleT.length >= 3) { whistleT = []; shootingStar(); }
@@ -292,12 +294,14 @@ let toldT; function told_you(icon) { const e = $('#said'); e.textContent = icon;
 const COMMANDS = {
   reset: ['🧹', askErase], stop: ['✋', () => setLever(0)], go: ['⬆️', () => setLever(Math.max(2, lever))], back: ['⬇️', () => setLever(-1)], faster: ['🚀', () => setLever(lever < 0 ? 1 : lever + 1)], slower: ['🐢', () => setLever(lever > 0 ? lever - 1 : 0)],
   follow: ['👁️', () => setView(0)], roof: ['🔝', () => setView(1)], cabin: ['🏠', () => setView(2)], above: ['☁️', () => setView(3)],
-  world: ['🗺️', () => wmap.toggle()], fly: ['🪽', () => fly()], land: ['🛬', () => comeDown()], change: ['🔁', () => change()], tunnel: ['🚇', () => crossing(['thai', 'snow'], 0)], mountain: ['⛰️', () => { setSwitch(switches[0], 1); setSwitch(switches[8], 0); setSwitch(switches[2], 1); }], reindeer: ['🦌', toReindeer], moon: ['🚀', toMoon], left: ['👈', () => choose(0)], right: ['👉', () => choose(1)], tune: ['🎵', () => audio.nextSong()], whistle: ['🎺', () => { whistle(true); setTimeout(() => whistle(false), 900); }],
+  world: ['🗺️', () => wmap.toggle()], fly: ['🪽', () => fly()], land: ['🛬', () => comeDown()], change: ['🔁', () => change()], tunnel: ['🚇', () => crossing(['thai', 'snow'], 0)], mountain: ['⛰️', () => { setSwitch(switches[0], 1); setSwitch(switches[8], 0); setSwitch(switches[2], 1); }], reindeer: ['🦌', toReindeer], moon: ['🚀', toMoon], garden: ['🌸', toGarden], left: ['👈', () => choose(0)], right: ['👉', () => choose(1)], tune: ['🎵', () => audio.nextSong()], whistle: ['🎺', () => { whistle(true); setTimeout(() => whistle(false), 900); }],
   puff: ['💨', () => { for (let i = 0; i < 9; i++) setTimeout(() => { sfx.chuff(0.9); puff(train.loco.group.localToWorld(train.loco.chimney.clone()), V(Math.random() * 2 - 1, 4.5 + Math.random() * 2, Math.random() * 2 - 1), 2.4, 2.6); }, (i % 3) * 90 + Math.floor(i / 3) * 420); }],
 };
 /** To the reindeer, who fly between Christmas and Norway. From elsewhere: the way that leads towards them. */
 /** From Christmas land to the rocket; on the Moon, back to where it stands. */
-function toMoon() { if (land === lands.snow) { setSwitch(switches[0], 1); setSwitch(switches[8], 1); setSwitch(switches[9], 0); } else if (land === lands.moon) { const sw = switches.find(q => q.land === 'moon' && q.cross === 'snow'); setSwitch(sw, sw.out); } }
+function toMoon() { if (land === lands.snow) { setSwitch(switches[0], 1); setSwitch(switches[8], 1); setSwitch(switches[9], 0); } else if (land === lands.moon) { const sw = switches.find(q => q.land === 'moon' && q.cross === 'snow'); setSwitch(sw, sw.out); } else if (land === lands.garden) { const sw = switches.find(q => q.land === 'garden' && q.cross); setSwitch(sw, sw.out); } }
+/** The Garden Planet lies behind the Moon: first the way to the rocket, then the way to the flower. */
+function toGarden() { if (land === lands.moon) { setSwitch(switches.find(q => q.land === 'moon' && !q.cross), 0); const sw = switches.find(q => q.cross === 'garden'); setSwitch(sw, sw.out); } else if (land !== lands.garden) toMoon(); }
 function toReindeer() { for (const to of ['norway', 'snow']) { const sw = switches.find(q => (q.land ?? 'snow') === land.id && q.cross === to); if (!sw) continue; if (land === lands.snow) { setSwitch(switches[0], 1); setSwitch(switches[9], 1); } return setSwitch(sw, sw.out); } }
 /** Set the way to a neighbour land. */
 function crossing(to) { const sw = switches.find(q => (q.land ?? 'snow') === land.id && to.includes(q.cross)) ?? switches.find(q => (q.land ?? 'snow') === land.id && q.cross); if (sw) setSwitch(sw, sw.out); }
@@ -515,7 +519,7 @@ const FITS = {
   wild: () => onMountain() !== null, loop: () => onMountain() !== null, help: () => land === lands.snow && bunny.state === 'wait' && !cine, rolling: () => roll.on, fly: () => !!flight, soon: () => flySoon, head: () => look.active && driving() && !cine, look: () => look.active && !driving() && !cine, talk: () => talk.active && !cine, santa: () => !!cine, gift: () => cine?.stage === 'gift',
 };
 const PATIENT = new Set(['more', 'all', 'santa', 'gift', 'help', 'missing']), GROUND = new Set(['friends', 'slow', 'missed', 'choose', 'village', 'missing', 'help', 'wild', 'loop', 'tunnel', 'arrive', 'swap', 'sea', 'market', 'water', 'bridge', 'ferry', 'back', 'wallway']);
-const plainId = id => id.replace(/^(mali|long|cedar|sunny|sonia|fjell|sakura|luna)_/, '').replace(/^(swap|over)_.*/, '$1');
+const plainId = id => id.replace(/^(mali|long|cedar|sunny|sonia|fjell|sakura|luna|flora)_/, '').replace(/^(swap|over)_.*/, '$1');
 say.as = id => (land.who !== 'jingle' && LINES[land.who + '_' + id] ? land.who + '_' + id : id);
 say.fits = (raw, waited, id = plainId(raw)) => !FITS[id] || (FITS[id]() && !(flight && GROUND.has(id)) && (PATIENT.has(id) || waited < 7));
 function story(dt) {
@@ -583,7 +587,7 @@ function findGoal() {
 }
 /** Under the mountain the next stop is the platform where trains are changed. */
 function swapGoal() { for (const q of land.swaps) { if (q === justCame) continue; const o = path.offsetTo(q.seg, q.s), e = path.locate(path.d); if (o === null || e.seg !== q.seg || o < -170 || o > 13) continue; return { name: 'swap', who: lands[q.to].who, stop: { seg: q.seg, s: q.s + 3, pos: q.seg.at(q.s + 3, new THREE.Vector3()) }, dist: -o, chain: [q.seg], turns: new Map() }; } return null; }
-const NAMED = { blackbear: 'black bear', otter: 'sea otter', sealion: 'sea lion', foxcub: 'fox cub', monkey: 'golden monkey', dragon: 'little dragon', shiba: 'shiba dog', moonrabbit: 'moon rabbit', tanuki: 'tanuki', sika: 'bowing deer', macaque: 'snow monkey', waterbear: 'water bear', moonmouse: 'mouse' };
+const NAMED = { blackbear: 'black bear', otter: 'sea otter', sealion: 'sea lion', foxcub: 'fox cub', monkey: 'golden monkey', dragon: 'little dragon', shiba: 'shiba dog', moonrabbit: 'moon rabbit', tanuki: 'tanuki', sika: 'bowing deer', macaque: 'snow monkey', waterbear: 'water bear', moonmouse: 'mouse', honeybee: 'bee' };
 function guide() {
   const on = playing && !filming() && !flight;
   if (playing && time > guideT) {
@@ -723,7 +727,7 @@ function travelStory() {
   for (const sw of switches) if (sw.cross && (sw.land ?? 'snow') === land.id && !lands[sw.cross].train && path.list.some(e => e.seg === sw.options[sw.out]) && path.locate(path.d).seg === sw.options[sw.out]) raise(sw.cross);
   for (const s of land.swaps) { const o = path.offsetTo(s.seg, s.s); if (o === null || !lands[s.to].train) continue; const l = lands[s.to], other = l.swaps.find(x => x.to === land.id);
     if (o > -130 && o < 60) { if (l.at !== other) beside(s.to); }
-    if (o > -60 && o < -24 && lever > 0 && !['norway', 'moon'].includes(s.to) && land !== lands.moon) once('arrive', 2); if (o > 60 && save.at === 'station') { save.at = land.id; store(); for (const sw of switches) if (sw.cross && (sw.land ?? 'snow') === land.id) setSwitch(sw, 1 - sw.out); } }
+    if (o > -60 && o < -24 && lever > 0 && !['norway', 'moon', 'garden'].includes(s.to) && ![lands.moon, lands.garden].includes(land)) once('arrive', 2); if (o > 60 && save.at === 'station') { save.at = land.id; store(); for (const sw of switches) if (sw.cross && (sw.land ?? 'snow') === land.id) setSwitch(sw, 1 - sw.out); } }
   if (land === lands.snow) { const o = path.offsetTo(segs.T, T_IN + 26); if (o !== null && o > 0 && o < 8 && lever > 0) once('inside', 2); return; }
   for (const [id, seg, s, a, b, n, dark] of land.cues ?? []) { const q = path.offsetTo(segs[seg], s); if (q !== null && q > a && q < b && lever > 0) { if (dark && dusk < 1) dusk = dark; once(id, n ?? 1); } }
   if (land !== lands.thai) return;
@@ -741,7 +745,7 @@ function raise(id, now = false) {
 function* raiser(id, l, hurry) {
   const g = (l.group = new THREE.Group()); g.visible = false; scene.add(g);
   buildRails(scene, g, tappable, l.rails, id, l.gravel); for (const s of switches) if (s.land === id) { s.post.userData.tap = 'switch'; s.post.userData.sw = s; } showSwitches(); yield;
-  const q = (l.place = yield* l.build(g, tappable, { sparks, rockets, scene })); l.stops = q.stops; l.station = q.station; yield;
+  const q = (l.place = yield* l.build(g, tappable, { sparks, rockets, scene })); q.done = l.prog.done; l.stops = q.stops; l.station = q.station; yield;
   const f = makeFriends(l); yield; const cars = []; for (let i = 0; i < 5; i++) { cars.push(carriageOf(l.who, i)); yield; } const engine = engineOf(l.who); yield;
   l.friends = f; giveTrain(id, l, engine, cars); seatAll(l); yield;
   if (!hurry()) { let ready = false; prepareSurfaces(g).then(() => (ready = true)); while (!ready && !hurry()) yield 'wait'; }
@@ -818,13 +822,14 @@ function liftOff(c, s, q) {
 let space = 0, aloft = 0; // space: 1 under the black sky. aloft: how far the friends float up out of their seats
 /** What is different for Luna: springs that bob, friends who float, and lamps that blink instead of a whistle. */
 function lightness(dt) {
+  const { bud } = voyages, fl = lands.garden.train; if (fl) fl.wagons.forEach((w, i) => { const a = bud.under ? bud.free : 0; w.seat.position.y = 1.1 + a * (0.75 + 0.25 * Math.sin(time * 0.9 + i * 1.9)); w.seat.rotation.set(a * 0.2 * Math.sin(time * 0.7 + i), a * 0.5 * Math.sin(time * 0.4 + i * 2), a * 0.3 * Math.sin(time * 0.6 + i * 3)); });
   const t = lands.moon.train, v = voyages.rocket; if (!t) return; t.bounce = !t.route && !t.carry; const up = v.under ? v.free : land === lands.moon && floating(-4) ? 0.55 : 0; aloft += (up - aloft) * Math.min(1, dt * 2.5); flash = Math.max(0, flash - dt);
   t.wagons.forEach((w, i) => { w.seat.position.y = 1.1 + aloft * (1.05 + 0.3 * Math.sin(time * 0.9 + i * 1.9)); w.seat.rotation.set(aloft * 0.25 * Math.sin(time * 0.7 + i), aloft * 0.5 * Math.sin(time * 0.4 + i * 2), aloft * 0.35 * Math.sin(time * 0.6 + i * 3)); });
   const b = t.loco.beam, on = flash > 0 && Math.sin(time * 19) > 0; b.scale.setScalar(on ? 9 : 3.2); b.material.opacity = on ? 1 : 0.6;
 }
 function surroundings(dt) {
   const x = camera.position.x, inHere = !playing ? land !== lands.snow || path.locate(path.d).seg === segs.T : indoors(), c = inHere ? Math.min(smooth(-103, -122, x), smooth(-263, -244, x)) : 0, evening = (land.place?.party > 0 && cine) || dusk > 0 || day.evening ? 0.12 : 1; dayNow += (evening - dayNow) * Math.min(1, dt * (dusk > 0 ? 2 : day.evening ? 0.25 : 0.8)); const z = camera.position.z, off = a => Math.hypot(Math.max(a.x0 - x, 0, x - a.x1), Math.max(a.z0 - z, 0, z - a.z1)); let farL = null, farK = 0; for (const l of Object.values(lands)) if (l.far) { const k = smooth(95, 0, off(l.area)); if (k > farK) { farK = k; farL = l; } }
-  const rocket = voyages.rocket; if (rocket.under) { farK = rocket.space; farL = lands.moon; } space = farL?.airless ? farK : 0; audio.vacuum(space > 0.5);
+  const { rocket, bud } = voyages; if (rocket.under) { farK = rocket.space; farL = lands.moon; } else if (bud.under) { farK = 1; farL = lands[bud.world]; } space = farL?.airless ? farK : 0; audio.vacuum(space > 0.5);
   const away = Math.max(farK, smooth(-125, -235, x)), d = away * (farL?.airless ? 1 : Math.max(0.12, dayNow));
   const e = path.locate(path.d), s = path.d - e.start, mine = land === lands.snow, close = mine ? e.seg === segs.T && s > T_IN - 95 || (path.offsetTo(segs.T, T_OUT) ?? 99) < 60 : e.seg === segs.K1 || (path.offsetTo(segs.K1, K_OUT) ?? 99) < 70 || (e.seg === segs.K4);
   overThere.visible = !!offered && !cine && !!lands[offered.to].train && voyages[offered.voyage]?.rider !== land.id; if (overThere.visible) { const t = lands[offered.to].train.loco.group.position; overThere.position.set(t.x, t.y + 7.4 + Math.abs(Math.sin(time * 3)) * 1.2, t.z); overThere.rotation.y = time * 1.5; }
@@ -838,7 +843,7 @@ function surroundings(dt) {
   hemi.color.copy(col('sky')); hemi.groundColor.copy(col('low')); hemi.intensity = num('hemi'); sun.color.copy(col('sun')); sun.intensity = num('power'); scene.fog.color.copy(col('fog')); scene.fog.near = num('near'); scene.fog.far = num('far'); seaK += ((camera.position.y < -1 && underSea(20, 20) ? 1 : 0) - seaK) * Math.min(1, dt * 3); if (seaK > 0.01) { scene.fog.color.lerp(seaFog.set(land.place?.sea?.dark ?? '#1f7f9f'), seaK); scene.fog.near += (14 - scene.fog.near) * seaK; scene.fog.far += (105 - scene.fog.far) * seaK; } beamDir.copy(SUN).lerp(DOWN, c).normalize();
   const env = d > 0.5 ? morningSky : eveningSky; if (scene.environment !== env) scene.environment = env; scene.environmentIntensity = 0.55 * (0.25 + 0.75 * Math.abs(d * 2 - 1)) * (1 - c * 0.35);
   if (space > 0) { const q = EARTH.eclipse * space, dark = land === lands.moon ? (land.place?.shade ?? 0) * space : 0; sun.intensity *= (1 - 0.95 * q) * (1 - 0.93 * dark); hemi.intensity *= (1 + 0.35 * q) * (1 - 0.45 * dark); hemi.color.lerp(mixA.set('#ff6a3c'), q * 0.85); hemi.groundColor.lerp(mixA.set('#7a2418'), q * 0.8); scene.environmentIntensity *= 1 - space * (0.6 + 0.25 * Math.max(q, dark)); }
-  world.heavens.at(camera, time, Math.max(d, space)); rocket.heavens(space, time); audio.echo(c);
+  world.heavens.at(camera, time, Math.max(d, space)); rocket.deep = bud.under ? bud.deep : 0; bud.px = ratio * viewH() / 700; rocket.heavens(space, time); bud.heavens(time); audio.echo(c);
 }
 
 // --- Every frame -------------------------------------------------------------
@@ -854,6 +859,7 @@ function cameraWork(dt) {
   else if (filming() && cine.stage === 'voyage') rate = cine.v.camera(wantEye, wantAim, cine.s, tall);
   else if (filming() && cine.stage === 'change' && !cine.under) { const m = cine.pts[2]; wantEye.copy(m).addScaledVector(tan, 14).addScaledVector(side, 3); wantEye.y += 7; wantAim.copy(cine.at); wantAim.y += 0.8; rate = 2.6; }
   else if (filming() && cine.stage === 'change') { wantEye.set(-190 + (cine.at.x + 190) * 0.3, 9.5 - cine.at.y * 0.12, 17); wantAim.copy(cine.at); wantAim.y += 0.8; rate = 2.6; }
+  else if (filming() && cine.stage === 'party' && land.film) rate = land.film(wantEye, wantAim, cine.t, Math.min(1.7, tall));
   else if (filming() && cine.stage === 'party') { const a = -0.5 + cine.t * 0.05, b = land.beam; const turn = land.view ?? 0; wantAim.set(b.x, b.y + 8 + smooth(2, 12, cine.t) * 9, b.z + (turn ? 0 : 4)); wantEye.set(b.x + Math.sin(a + turn) * 40, b.y + 7, b.z - Math.cos(a + turn) * 44); wantEye.y = Math.max(wantEye.y, landAt(wantEye.x, wantEye.z) + 3); rate = 1.4; }
   else if (!playing) { const a = 0.95 + Math.sin(time * 0.12) * 0.35; wantAim.set(4, 5.5, 34); wantEye.set(4 + Math.sin(a) * 30 * tall, 10, 40 + Math.cos(a) * 19 * tall); rate = 1.5; }
   else if (filming() && (cine.stage === 'fly' || cine.stage === 'hop')) { const a = -0.62 + cine.t * 0.03, q = smooth(5, 10, cine.stage === 'hop' ? 12 : cine.s); wantAim.set(-7 * q, 9 - 5 * q, 27); wantEye.set(Math.sin(a) * 42 * tall, 15 - q * 3, 30 + Math.cos(a) * (33 - q * 8) * tall); rate = 1.3; }
@@ -888,9 +894,9 @@ function step(dt) {
     if (!flight && !rolling(dt)) { const goal = targetSpeed(), rate = Math.abs(goal) < Math.abs(train.speed) || goal * train.speed < 0 ? easy || 6.5 : onMountain() !== null ? 8 : 3.2, dv = goal - train.speed; train.speed += Math.sign(dv) * Math.min(Math.abs(dv), rate * dt); }
     train.notch = lever; train.whistling = whistling; if (train.inside !== (view === 2 && !filming())) train.setInside(view === 2 && !filming()); if (flight) flightStep(dt); else { train.move(dt); if (!day.asleep || cine) story(dt); } audio.setTempo(Math.min(1, Math.abs(train.speed) / 11)); flyPast(dt);
     const v = Math.abs(train.speed);
-    if (Math.floor(train.travel / 1.35) !== chuff) { chuff = Math.floor(train.travel / 1.35); train.loco.diesel ? sfx.purr(v / 11) : sfx.chuff(v / 11); const c = train.loco.group.localToWorld(train.loco.chimney.clone()); if (land !== lands.moon && (!train.loco.diesel || chuff % 3 === 0)) puff(c, V(Math.random() - 0.5, 3.2, Math.random() - 0.5), train.loco.diesel ? 0.6 : 1.25, train.loco.diesel ? 1.1 : 1.8); }
+    if (Math.floor(train.travel / 1.35) !== chuff) { chuff = Math.floor(train.travel / 1.35); train.loco.diesel ? sfx.purr(v / 11) : sfx.chuff(v / 11); const c = train.loco.group.localToWorld(train.loco.chimney.clone()); if (![lands.moon, lands.garden].includes(land) && (!train.loco.diesel || chuff % 3 === 0)) puff(c, V(Math.random() - 0.5, 3.2, Math.random() - 0.5), train.loco.diesel ? 0.6 : 1.25, train.loco.diesel ? 1.1 : 1.8); }
     if (train.speed < -0.3 && (beepT -= dt) < 0) { beepT = 0.7; sfx.beep(); }
-    if (whistling && land !== lands.moon && Math.random() < dt * 25) puff(train.loco.group.localToWorld(V(0.3, 3.3, 0.15)), V((Math.random() - 0.5) * 3, 5, (Math.random() - 0.5) * 3), 0.8, 0.7);
+    if (whistling && ![lands.moon, lands.garden].includes(land) && Math.random() < dt * 25) puff(train.loco.group.localToWorld(V(0.3, 3.3, 0.15)), V((Math.random() - 0.5) * 3, 5, (Math.random() - 0.5) * 3), 0.8, 0.7);
     if (cine) { cine.t += dt; if (lever !== 0) cine.own = true; } if (document.body.classList.contains('show') !== filming()) document.body.classList.toggle('show', filming());
   }
   if (snowG.visible && (smokeT -= dt) < 0) { smokeT = 0.45; const s = world.smokers[Math.floor(Math.random() * world.smokers.length)]; if (s.distanceTo(camera.position) < 90) puff(s, V(0.3, 1.1, 0.2), 1.1, 3.4); }

@@ -55,7 +55,7 @@ Everything is one real place. No loading screens: drive through the mountain or 
 ### Build order
 1. Tunnel, mountain station, changing trains, the season rule, Mali, flights over the mountain.
 2. The Thai loop: folding market, water bridge, five friends, island ride, lantern finale.
-3. China. 4. Vancouver Island. 5. California. 6. Ukraine. 7. Norway. 8. Japan. 9. The Moon. Each is tested and committed on its own.
+3. China. 4. Vancouver Island. 5. California. 6. Ukraine. 7. Norway. 8. Japan. 9. The Moon. 10. The Garden Planet. Each is tested and committed on its own.
 
 ### Risks
 - Drawing: snow land alone is already heavy. Only the land she is in gets full detail; the other is a simple version seen from the air.
@@ -116,6 +116,13 @@ Everything is one real place. No loading screens: drive through the mountain or 
 - **She learns:** things float in space; the Moon has no air, so no sound, no wind and a black sky; everything weighs six times less; craters are holes made by falling rocks; footprints stay for ever; an eclipse is one ball in the shadow of another.
 - **Friends, in bubble helmets:** tortoise, water bear, jellyfish and mouse, who have all really been to space, and a rover.
 - **Finale:** the Earth covers the Sun. A red ring, all the sunrises and sunsets at once, lights Moon Base.
+
+## The Garden Planet: a train and a planet with the same name
+**The way there:** only from the Moon, where taking off is easy. A flower bud pulls the train out of our galaxy, through a kind black hole and a tunnel of colours, and opens its petals to float down like a dandelion seed.
+- **Places:** the castle with the workshop inside a wall of vines; the dotty meadow; the high vine with a loop; the slow corner; giant vines around the whole planet, so that no other train gets in.
+- **Friends, in purple shirts with their age in white:** Dot the ladybird (3) paints dots, Honey the bee (4) glues with honey, Twirl the snail (5) carries the tools, Lacy the spider (6) sews, Bolt the robot (7) turns the gears.
+- **She learns:** all the stars we see belong to one great whirl, and we live in it; a real black hole lets nothing out again; bees dance to show the way to flowers; counting from 3 to 7.
+- **Finale:** they build a merry-go-round together, and the giant flower on the castle opens.
 
 Words in Thai, Chinese, Ukrainian, Norwegian and Japanese need checking by a speaker: the voices read them with an English accent.
 
