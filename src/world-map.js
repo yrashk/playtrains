@@ -1,21 +1,22 @@
 // The map of the whole world: every country with its real rails, and the journeys between them.
 const PLACES = { // [column, row] on a wide screen and on a tall one
   china: ['China', '🐉', '#7fb38a', [0, 0], [0, 0]], thai: ['Thailand', '🏮', '#6fbf73', [1, 0], [0, 1]], snow: ['Christmas', '🎄', '#cfdcff', [1, 1], [1, 1]], canada: ['Canada', '🐋', '#4f9f7a', [2, 0], [0, 2]],
-  ukraine: ['Ukraine', '🌻', '#a9c35a', [2, 1], [1, 2]], california: ['California', '🎡', '#e0b56a', [3, 0], [0, 3]], norway: ['Norway', '🏔️', '#6fae8c', [3, 1], [1, 3]], japan: ['Japan', '🗻', '#f0a8c0', [0, 1], [1, 0]], moon: ['Moon', '🌙', '#aeb4cc', null, null], garden: ['Garden', '🌸', '#a5d86a', null, null],
+  ukraine: ['Ukraine', '🌻', '#a9c35a', [2, 1], [1, 2]], california: ['California', '🎡', '#e0b56a', [3, 0], [0, 3]], norway: ['Norway', '🏔️', '#6fae8c', [3, 1], [1, 3]], japan: ['Japan', '🗻', '#f0a8c0', [0, 1], [1, 0]], moon: ['Moon', '🌙', '#aeb4cc', null, null], garden: ['Garden', '🌸', '#a5d86a', null, null], core: ['Dinosaurs', '🦕', '#ff8a3c', null, null],
 };
-const WAYS = [['japan', 'canada', '🕊️'], ['china', 'japan', '⛩️'], ['snow', 'thai', '🚇'], ['thai', 'china', '☁️'], ['thai', 'canada', '⛴️'], ['canada', 'california', '🛤️'], ['canada', 'ukraine', '✨'], ['ukraine', 'norway', '🚇'], ['norway', 'snow', '🦌'], ['snow', 'moon', '🚀'], ['moon', 'garden', '🌀']];
-const W = 210, H = 158, BALL = 136, round = k => k === 'moon' || k === 'garden'; // the Moon and the Garden Planet are balls that hang above everything else
+const WAYS = [['japan', 'canada', '🕊️'], ['china', 'japan', '⛩️'], ['snow', 'thai', '🚇'], ['thai', 'china', '☁️'], ['thai', 'canada', '⛴️'], ['canada', 'california', '🛤️'], ['canada', 'ukraine', '✨'], ['ukraine', 'norway', '🚇'], ['norway', 'snow', '🦌'], ['snow', 'moon', '🚀'], ['moon', 'garden', '🌀'], ['snow', 'core', '🌋']];
+const W = 210, H = 158, BALL = 136, round = k => k === 'moon' || k === 'garden' || k === 'core'; // the Moon and the Garden Planet are balls that hang above everything else
 const size = k => (round(k) ? [BALL, BALL] : [W, H]);
 /** el: where to draw. boxes: the part of the world each country covers. rails: [{ d, pts }]. pics: faces of the friends. haltPins: draws the stations where trains are changed. */
 export function worldMap(el, { boxes, rails, pics, lands, haltPins, faceOf, now, onOpen, onClose }) {
   let tall = null, UP = 92, svg, me, near = null; const at = {};
   const seen = (r, b) => r.pts.some(p => p.x > b[0] && p.x < b[0] + b[2] && p.z > b[1] && p.z < b[1] + b[3]);
-  const whole = () => (tall ? '0 0 610 1300' : '0 0 1010 704');
+  const whole = () => (tall ? '0 0 610 1462' : '0 0 1010 872');
   function draw() {
     tall = innerHeight > innerWidth; UP = tall ? 238 : 92;
-    for (const k in PLACES) { if (round(k)) continue; const [c, r] = PLACES[k][tall ? 4 : 3]; at[k] = tall ? [140 + c * 268, 157 + UP + r * 246] : [128 + c * 251, 172 + UP + r * 270]; } at.moon = tall ? [424, 224] : [504, 78]; at.garden = tall ? [150, 224] : [772, 78];
+    for (const k in PLACES) { if (round(k)) continue; const [c, r] = PLACES[k][tall ? 4 : 3]; at[k] = tall ? [140 + c * 268, 157 + UP + r * 246] : [128 + c * 251, 172 + UP + r * 270]; } at.moon = tall ? [424, 224] : [504, 78]; at.garden = tall ? [150, 224] : [772, 78]; at.core = [at.snow[0], tall ? 1368 : 784]; /* the middle of the Earth lies under everything */
     const ways = WAYS.map(([a, b, icon]) => { const [x, y] = at[a], [u, v] = at[b]; let d = `M${x} ${y}L${u} ${v}`, m = [(x + u) / 2, (y + v) / 2 + (x === u ? 15 : 0)];
       if (a === 'norway') [d, m] = tall ? [`M${x + 60} ${y}C625 ${y - 90} 625 ${v + 90} ${u + 60} ${v}`, [575, (y + v) / 2]] : [`M${x} ${y + 50}C${x - 90} ${642 + UP} ${u + 90} ${642 + UP} ${u} ${v + 50}`, [(x + u) / 2, 576 + UP]];
+      if (b === 'core' && tall) [d, m] = [`M${x - 50} ${y + 70}C${x - 70} ${y + 130} 286 ${y + 120} 286 ${y + 220}V${v - 150}C286 ${v - 70} 320 ${v - 30} ${u} ${v}`, [286, 1133]]; // down between the two rows
       if (b === 'moon') [d, m] = tall ? [`M${x + 80} ${y - 40}C625 ${y - 90} 600 356 ${u + 50} ${v + 50}`, [574, 432]] : [`M${x + 70} ${y - 60}C504 ${y - 110} 504 ${y - 160} 504 ${y - 210}L${u} ${v}`, [504, 354]];
       if (b === 'canada' && a === 'japan') [d, m] = tall ? [`M${x - 60} ${y + 40}C265 ${270 + UP} 274 ${330 + UP} 274 ${430 + UP}S250 ${610 + UP} ${u + 70} ${v - 40}`, [272, 526 + UP]] : [`M${x + 70} ${y - 45}C290 ${335 + UP} 330 ${354 + UP} 410 ${352 + UP}S560 ${330 + UP} ${u - 60} ${v + 50}`, [305, 344 + UP]];
       return `<path class="link" data-w="${a} ${b}" d="${d}"/><circle cx="${m[0]}" cy="${m[1]}" r="21"/><text x="${m[0]}" y="${m[1] + 9}" font-size="25">${icon}</text>`; }).join('');

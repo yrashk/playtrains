@@ -181,7 +181,7 @@ export class Train {
     });
     const ph = this.travel / 0.62;
     for (const r of this.loco.rods) { r.position.y = 0.96 - Math.sin(ph) * 0.3; r.position.z = Math.cos(ph) * 0.3 - 0.05; }
-    const l = this.loco; l.fanBlades?.forEach(f => (f.rotation.z = t * 14)); l.driver.rotation.y = this.inside ? 1.9 + Math.sin(t * 0.6) * 0.7 : Math.sin(t * 0.8) * 0.5;
+    const l = this.loco; l.fanBlades?.forEach(f => (f.rotation.z = t * 14)); if (l.drill) l.drill.userData.turn.rotation.y = this.bore = (this.bore ?? 0) + Math.min(0.5, 0.02 + Math.abs(this.speed) * 0.012 + (this.digs ?? 0) * 0.3); l.driver.rotation.y = this.inside ? 1.9 + Math.sin(t * 0.6) * 0.7 : Math.sin(t * 0.8) * 0.5;
     l.speedo.rotation.z = 2.2 - Math.min(1, v / 11) * 4 + Math.sin(t * 23) * 0.03 * Math.min(1, v); l.steam.rotation.z = Math.sin(t * 0.7) * 0.35 - 0.3 + (this.whistling ? 0.9 : 0);
     this.ring = Math.max(0, (this.ring ?? 0) - 0.012); if (this.whistling) this.ring = 1; l.bell.rotation.x = Math.sin(t * 11) * 0.75 * this.ring + Math.sin(this.travel * 1.2) * 0.05 * Math.min(1, v);
     l.water.rotation.z = 0.5 + Math.sin(t * 0.4) * 0.25; l.lamp.rotation.z = Math.sin(t * 2.3) * 0.05 * (0.4 + v / 5); l.lamp.rotation.x = Math.sin(t * 1.7) * 0.05 * (0.4 + v / 5);

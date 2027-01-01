@@ -55,7 +55,7 @@ Everything is one real place. No loading screens: drive through the mountain or 
 ### Build order
 1. Tunnel, mountain station, changing trains, the season rule, Mali, flights over the mountain.
 2. The Thai loop: folding market, water bridge, five friends, island ride, lantern finale.
-3. China. 4. Vancouver Island. 5. California. 6. Ukraine. 7. Norway. 8. Japan. 9. The Moon. 10. The Garden Planet. Each is tested and committed on its own.
+3. China. 4. Vancouver Island. 5. California. 6. Ukraine. 7. Norway. 8. Japan. 9. The Moon. 10. The Garden Planet. 11. The Middle of the Earth. Each is tested and committed on its own.
 
 ### Risks
 - Drawing: snow land alone is already heavy. Only the land she is in gets full detail; the other is a simple version seen from the air.
@@ -123,6 +123,13 @@ Everything is one real place. No loading screens: drive through the mountain or 
 - **Friends: children with magic powers, waiting on the vines, in purple shirts with their age in white:** Dot (3) paints with dots of light, Honey (4) mends things with golden magic, Twirl (5) makes things float, Lacy (6) sews with a thread of light, Bolt (7) wakes the gears with sparks.
 - **She learns:** all the stars we see belong to one great whirl, and we live in it; a real black hole lets nothing out again; counting from 3 to 7.
 - **Finale:** they build a merry-go-round together, and the giant flower on the castle opens.
+
+## The Middle of the Earth: Ember, the drill train
+**The way there:** from the platform beside the Christmas tunnel, straight down. The ground is cut open like an ant farm, so every layer can be seen, the youngest on top and the oldest below.
+- **Places:** the camp of the first people; the giant ribs; the fossil wall; the lava shore; the Crystal Cave with the Earth's heart.
+- **Friends:** little dinosaurs, each with an egg: Trike, Rex, Stego, Longneck and Ptera (a flying reptile, and not a dinosaur).
+- **She learns:** deeper means older; what the first people made their tools from; birds are the dinosaurs' family.
+- **Finale:** the five eggs hatch in the nest, and the Earth's heart gives the train the power to go home.
 
 Words in Thai, Chinese, Ukrainian, Norwegian and Japanese need checking by a speaker: the voices read them with an English accent.
 

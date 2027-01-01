@@ -74,6 +74,7 @@ export const LINES = {
   world: ['jingle', 'This is our whole world{n}! Look, there is our train!'],
   pole: ['jingle', 'Left goes around the frozen pond. Right goes to the reindeer station!'],
   moonport: ['jingle', 'Left goes to the Moonport! A real rocket is waiting there! Right goes to the reindeer station!'],
+  swap_core: ['jingle', 'That train with the big drill is Ember! She can dig all the way down, to the middle of the Earth, where the dinosaurs live! Do you want to go? Tap the picture!'],
   swap_moon: ['jingle', 'That silver train is Luna! She lives on the Moon! Do you want to fly there in a rocket? Tap the picture!'],
   swap_norway: ['jingle', 'That red train is Fjell, from Norway! Do you want to fly there with the reindeer? Tap the picture!'],
   over_norway: ['jingle', 'Look down there! That is Norway, with tall mountains and waterfalls!'],
@@ -132,7 +133,8 @@ const clips = new Map(), keys = new Map(); let db, worker, idle, report = () => 
 // Words the voice model would spell out or read wrongly: [word, the sounds it makes of it, the right sounds]
 const SOUNDS = [['fjell', '[ˈˌ]?ɛfdʒ[ˈˌ]?ɛl', 'fjˈɛl'], ['pryvit', 'pɹ[ˈˌ]?aɪvɪt', 'pɹˈɪvˈiːt'], ['bzz', 'b[ˈˌ]?iːz[ˈˌ]?iːz[ˈˌ]?iː', 'bˈəzzz'],
   ['sakura', 's[æa]kjˈʊə?ɹ+ə', 'sˈɑːkʊɹɑː'], ['arigato', '[æa]ɹɪɡˈɑː[ɾtT](?:oʊ|əʊ|O|Q)', 'ɑːɹiɡˈɑːtoʊ'], ['konnichiwa', 'kˈ(?:ɑː|ɒ)nɪʃˌɪwə', 'koʊnnˈiːtʃiwɑː'], ['sayonara', 'sˌaɪənˈɑːɹ+ə', 'sˌɑːjoʊnˈɑːɹɑː'], ['kyoto', 'kaɪˈ(?:oʊ|əʊ)[ɾtT](?:oʊ|əʊ)', 'kjˈoʊtoʊ'], ['tokyo', 'tˈ(?:oʊ|əʊ)kɪˌ(?:oʊ|əʊ)', 'tˈoʊkjoʊ'],
-  ['osaka', '(?:ɑː|ɒ)sˈɑːkə', 'ˈoʊsɑːkɑː'], ['sapporo', 's[æa]pˈ[oɔ]ːɹ(?:oʊ|əʊ)', 'sˈɑːpoʊɹoʊ'], ['tohoku', 't(ˈ)(?:oʊ|əʊ)h(?:oʊ|əʊ)kˌuː', 'toʊhˈoʊkuː'], ['tanuki', 't(?:ˈæn|anˈ)uːki', 'tˈɑːnuːki']];
+  ['osaka', '(?:ɑː|ɒ)sˈɑːkə', 'ˈoʊsɑːkɑː'], ['sapporo', 's[æa]pˈ[oɔ]ːɹ(?:oʊ|əʊ)', 'sˈɑːpoʊɹoʊ'], ['tohoku', 't(ˈ)(?:oʊ|əʊ)h(?:oʊ|əʊ)kˌuː', 'toʊhˈoʊkuː'], ['tanuki', 't(?:ˈæn|anˈ)uːki', 'tˈɑːnuːki'],
+  ['ptera', 'tˈiəɹə', 'tˈɛɹə'], ['stego', 'stˈiːɡ', 'stˈɛɡ']];
 /** The corrections a sentence needs. They are part of its key, so clips from before are not used again. */
 const sounds = t => SOUNDS.filter(([w]) => t.toLowerCase().includes(w)).map(([, wrong, right]) => [wrong, right]);
 const text = id => LINES[id][1].replace('{n}', name && ', ' + name).replace('{N}', name);

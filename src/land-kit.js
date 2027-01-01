@@ -45,7 +45,7 @@ export function island(group, a, b, { name = 'Station', len = 30, top = '#d9d2c2
   const k = new Kit(), w = new Kit(), g = new THREE.Group(), d = b.pos.clone().sub(a.pos); d.addScaledVector(a.tan, -d.dot(a.tan)); const W = Math.hypot(d.x, d.z) - wide * 2, c = a.pos.clone().addScaledVector(d, 0.5).addScaledVector(a.tan, -len / 2 + 7);
   k.add(slab(W, depth, len), base, 0, 0.6 - depth / 2, 0, { pbr: [0.95, 0, 0] }); const nx = Math.max(2, Math.round(W / 0.95)), nz = Math.round(len / 0.95); for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) k.add(slab(W / nx - 0.03, 0.06, len / nz - 0.03), (i + j) % 2 ? top : top2, -W / 2 + (i + 0.5) * W / nx, 0.62, -len / 2 + (j + 0.5) * len / nz, { pbr: [0.5, 0, 0.1] }); k.pair(slab(0.16, 0.1, len), edge, W / 2 - 0.1, 0.66, 0);
   roofed(k, w, W, len, g); for (const z of [-len / 2 + 9.5, -2]) bench(k, 0, 0.65, z, Math.PI / 2);
-  for (const r of [0, Math.PI]) { const s = sign(name, Math.min(3.6, W + 0.4)); s.position.set(0, 3.55, len / 2 - 5 + (r ? -0.05 : 0.05)); s.rotation.y = r; g.add(s); } k.pair(cyl(0.06, 0.08, 3.4, 10), '#5b4038', Math.min(1.6, W / 2 - 0.2), 2.2, len / 2 - 5);
+  for (const r of [0, Math.PI]) { const s = sign(name, Math.min(3.6, W + 0.4)); s.position.set(0, 3.55, len / 2 - 5 + (r ? -0.1 : 0.1)); s.rotation.y = r; g.add(s); } k.pair(cyl(0.06, 0.08, 3.4, 10), '#5b4038', Math.min(1.6, W / 2 - 0.2), 2.2, len / 2 - 5);
   g.add(k.mesh(), w.mesh(glowMat)); g.position.copy(c); g.rotation.y = a.angle; group.add(g); return g;
 }
 

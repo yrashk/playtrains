@@ -251,10 +251,10 @@ function bigTree(scene) {
   return { group: g, tiers, star, starGlow: sgl, light };
 }
 
-export function sign(text, wide) {
-  const c = document.createElement('canvas'); c.width = 512; c.height = 112; const x = c.getContext('2d'); x.fillStyle = '#24584a'; x.fillRect(0, 0, 512, 112); x.strokeStyle = '#ffd98a'; x.lineWidth = 7; x.strokeRect(9, 9, 494, 94);
-  x.fillStyle = '#fff6e3'; x.font = '900 58px ui-rounded, "Arial Rounded MT Bold", system-ui'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, 256, 60); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
-  return new THREE.Mesh(new THREE.PlaneGeometry(wide, wide * 112 / 512), new THREE.MeshStandardMaterial({ map: t, roughness: 0.6, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0.25 }));
+export function sign(text, wide) { // a long name gets a longer board, with letters of the same size
+  const c = document.createElement('canvas'), x = c.getContext('2d'), FONT = '900 58px ui-rounded, "Arial Rounded MT Bold", system-ui'; x.font = FONT; const W = Math.max(512, Math.ceil(x.measureText(text).width) + 64); c.width = W; c.height = 112; x.fillStyle = '#24584a'; x.fillRect(0, 0, W, 112); x.strokeStyle = '#ffd98a'; x.lineWidth = 7; x.strokeRect(9, 9, W - 18, 94);
+  x.fillStyle = '#fff6e3'; x.font = FONT; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, W / 2, 60); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  return new THREE.Mesh(new THREE.PlaneGeometry(wide * W / 512, wide * 112 / 512), new THREE.MeshStandardMaterial({ map: t, roughness: 0.6, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0.25 }));
 }
 export function lampPost(k, w, g, x, y, z) {
   k.add(cyl(0.16, 0.2, 0.25, 12), '#2d294d', x, y + 0.12, z).add(cyl(0.05, 0.075, 2.9, 12), '#2d294d', x, y + 1.6, z).add(ball(0.09, 12), '#ffd34e', x, y + 0.95, z).add(cyl(0.16, 0.08, 0.1, 6), '#2d294d', x, y + 3.08, z).add(cone(0.26, 0.24, 6), '#2d294d', x, y + 3.62, z).add(cone(0.21, 0.13, 6), '#ffffff', x, y + 3.72, z).add(ball(0.05, 8), '#ffd34e', x, y + 3.8, z);

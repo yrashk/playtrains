@@ -100,7 +100,7 @@ const P1 = v(-36, 0, 30), dp = v(0.775, 0, 0.632);
 // Thailand: J1 out of the mountain, S2 fields or sea, J2 both meet at the river, S1 round again or home through the mountain
 const J1 = v(-296, 0, -38), S2 = v(-314, 0.3, -41), J2 = v(-346, 0.3, 51), S1 = v(-296, 0, 47), west = v(-1, 0, 0), east = v(1, 0, 0), dS2 = v(-1, 0, -0.12), V3 = v(-353, 3.9, -57.6), dV3 = v(-26, 5.4, -14), V2 = v(-411, 1.2, 37), dV2 = v(0.62, 0, 0.78);
 /** Lands whose rails are laid. */
-const OPEN = new Set(['china', 'canada', 'california', 'ukraine', 'norway', 'snow', 'japan', 'moon', 'garden']);
+const OPEN = new Set(['china', 'canada', 'california', 'ukraine', 'norway', 'snow', 'japan', 'moon', 'garden', 'core']);
 
 export const segs = {
   A: new Segment('A', [P1, v(-18, 0, 40), v(0, 0, 42), v(18, 0, 41.5), N1], dp, d1),
@@ -251,6 +251,16 @@ ring('m', 'moon', { J1: [v(413, 1, -456), v(0.03, 0, 1)], S2: [v(414, 1.2, -434)
     5: g([54, 1.3, -3], [64, 1.8, -12], [68, 2.2, -26], [62, 2, -42], [48, 1.5, -52], [30, 1.2, -56]), from: 'moon', back: 'back', say: 'wallway',
     loop: { 3: [at(-103, 2.6, 4), v(0, 0, 1), 8, v(4.8, 0, 0), g([-97, 3.4, 20], [-92, 6.5, 38], [-80, 9.5, 51], [-66, 10, 52], [-57, 8, 42], [-57.5, 5, 28], [-61, 3, 15], [-58, 1.8, 5], [-51, 1.3, 0.8]).map(q => v(...q))] },
   }); }
+// The middle of the Earth: round the Crystal Cave by the camp of the first people, or outside through the ribs of a giant, and along the lava
+{ const X = 1120, Z = 300, g = (...q) => q.map(([x, y, z]) => [x + X, y, z + Z]), at = (x, y, z) => v(x + X, y, z + Z);
+  ring('e', 'core', { J1: [at(10, 1.2, -56), v(-1, 0, 0)], S2: [at(-14, 1.2, -56), v(-1, 0, 0)], J2: [at(-42, 1.2, 0), v(1, 0, 0)], S1: [at(42, 1.2, 0), v(1, 0, 0)] }, {
+    X: g([57, 1.3, 3.5], [71, 1.5, 12], [85, 1.6, 17], [98, 1.6, 15], [106, 1.6, 6], [108, 1.6, -4], [108, 1.6, -10], [108, 1.6, -46], [105.5, 1.7, -60], [96, 1.9, -72], [79, 2, -79], [58, 1.8, -79.5], [39, 1.5, -73], [24, 1.3, -61.5]),
+    4: g([-24, 1.2, 0], [0, 1.2, 0], [24, 1.2, 0]),
+    2: g([-32, 1.3, -54], [-48, 1.6, -46], [-58, 1.9, -33], [-63, 1.9, -18], [-59.5, 1.6, -6.5], [-52, 1.3, -1.2]),
+    3: g([-33, 1.8, -59.5], [-54, 3, -67], [-76, 3.6, -66], [-95, 3.4, -54], [-105, 3, -34], [-107, 3.4, -12], [-104, 5.5, 8], [-99, 7.6, 24], [-91, 9.3, 39], [-79, 10, 50], [-66, 9.6, 51], [-57, 7.8, 42], [-56.5, 5, 28], [-60, 3, 15], [-58, 1.8, 5], [-51, 1.3, 0.8]),
+    5: g([54, 1.3, -3], [64, 1.5, -12], [68, 1.7, -26], [62, 1.7, -42], [48, 1.5, -52], [30, 1.2, -56]), from: 'snow', back: 'back', say: 'wallway',
+  }); }
+segs.DY = new Segment('DY', [v(-56, 0, 60), v(-62, 0, 59.2), v(-93, 0, 55), v(-100, 0, 54.1)], v(-0.991, 0, -0.134), v(-0.991, 0, -0.134)); segs.DY.next = segs.DY.prev = () => segs.DY; // beside the Christmas tunnel, where the drill train goes down
 segs.mY = new Segment('mY', [v(478, 1, -425), v(490, 1, -425), v(516, 1, -425), v(528.5, 1, -425)], v(1, 0, 0), v(1, 0, 0)); segs.mY.next = segs.mY.prev = () => segs.mY; // where the flower bud pulls the garden train up
 { const k = segs.m3; k.gap = [k.nearest(466, -346), k.nearest(506, -346.5)]; } // here the train floats
 segs.vY = new Segment('vY', [v(-542, 6, 615), v(-530, 6, 615), v(-486, 6, 615), v(-476, 6, 615)], v(1, 0, 0), v(1, 0, 0)); segs.vY.next = segs.vY.prev = () => segs.vY; // where the paper cranes set Sakura down
@@ -299,7 +309,7 @@ export function sweep(seg, profile, from = 0, to = seg.length) {
   return g;
 }
 
-const thin = s => s.pts.filter((_, i) => i % 3 === 0), SNOW = Object.values(segs).filter(s => ['A', 'B0', 'B1', 'B1b', 'E0', 'E', 'E1', 'EY', 'V', 'B2', 'C', 'D0', 'D1', 'D2', 'A0', 'T'].includes(s.name)), THAI = [K0, K1, K2, K3a, K3, K3b, K7, K4, K5];
+const thin = s => s.pts.filter((_, i) => i % 3 === 0), SNOW = Object.values(segs).filter(s => ['A', 'B0', 'B1', 'B1b', 'E0', 'E', 'E1', 'EY', 'V', 'B2', 'C', 'D0', 'D1', 'D2', 'A0', 'T', 'DY'].includes(s.name)), THAI = [K0, K1, K2, K3a, K3, K3b, K7, K4, K5];
 const samples = SNOW.flatMap(thin).filter(p => p.x > -116), warm = THAI.flatMap(thin).filter(p => p.x < -250 && p.y < 2.6 && p.x > -376 && p.z < 59), high = segs.M.pts.filter((_, i) => i % 3 === 0);
 /** The village line, which the snow follows. */
 export const nearThai = (x, z) => nearBase(x, z, warm);

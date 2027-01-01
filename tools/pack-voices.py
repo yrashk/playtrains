@@ -7,7 +7,7 @@ old, MAC = {}, '/usr/bin/afconvert'
 if os.path.exists(os.path.join(OUT, 'index.json')):
     was = json.load(open(os.path.join(OUT, 'index.json'))); had = {k[5:]: open(os.path.join(OUT, k[5:] + '.bin'), 'rb').read() for k in was if k.startswith('pack:')}
     for l in recipe:
-        if l['file'] in was: a, n = was[l['file']]; old[l['file']] = had[l['pack']][a:a + n]
+        if l['file'] in was and l['pack'] in had: a, n = was[l['file']]; old[l['file']] = had[l['pack']][a:a + n]
 def encode(wav, m4a):
     subprocess.run([MAC, '-f', 'm4af', '-d', 'aac', '-b', '48000', '-q', '127', wav, m4a] if os.path.exists(MAC) else [shutil.which('ffmpeg') or 'ffmpeg', '-v', 'error', '-y', '-i', wav, '-c:a', 'aac', '-b:a', '48k', '-movflags', '+faststart', m4a], check=True)
     return open(m4a, 'rb').read()

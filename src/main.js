@@ -30,6 +30,8 @@ import { japan } from './japan.js';
 import { moon, buildMoonport, HOME as MOON_HOME, PORT as MOON_PORT } from './moon.js';
 import { Rocket, EARTH } from './rocket.js';
 import { Bud } from './bud.js';
+import { Drill } from './drill.js';
+import { core, buildDrillPort, HOME as CORE_HOME, PORT as CORE_PORT, JINGLE as DRILL_STOP } from './core.js';
 import { garden, HOME as GARDEN_HOME, PORT as GARDEN_PORT } from './garden.js';
 import { norway } from './norway.js';
 import { atOnce } from './scenery.js';
@@ -47,7 +49,7 @@ import { savedGames, adopt, renamed } from './games.js';
 
 const $ = s => document.querySelector(s), V = (x, y, z) => new THREE.Vector3(x, y, z);
 const SNOW_NAMES = ['fox', 'penguin', 'bear', 'owl', 'reindeer'], SPEEDS = { '-1': -3, 0: 0, 1: 4, 2: 7.5, 3: 11 }, LABEL = { '-1': 'Backwards', 0: 'Stop', 1: 'Slow', 2: 'Medium', 3: 'Fast' };
-const save = { riders: [], done: false, thai: { riders: [], done: false }, china: { riders: [], done: false }, canada: { riders: [], done: false }, california: { riders: [], done: false }, ukraine: { riders: [], done: false }, norway: { riders: [], done: false }, japan: { riders: [], done: false }, moon: { riders: [], done: false }, garden: { riders: [], done: false }, land: 'snow', gifts: [], name: '', asked: false, paint: PAINTS[0], ...(() => { try { return JSON.parse(localStorage.jingle ?? '{}'); } catch { return {}; } })() };
+const save = { riders: [], done: false, thai: { riders: [], done: false }, china: { riders: [], done: false }, canada: { riders: [], done: false }, california: { riders: [], done: false }, ukraine: { riders: [], done: false }, norway: { riders: [], done: false }, japan: { riders: [], done: false }, moon: { riders: [], done: false }, garden: { riders: [], done: false }, core: { riders: [], done: false }, land: 'snow', gifts: [], name: '', asked: false, paint: PAINTS[0], ...(() => { try { return JSON.parse(localStorage.jingle ?? '{}'); } catch { return {}; } })() };
 save.garden.riders = renamed(save.garden.riders); let wiped = false; const store = () => { if (wiped) return; try { localStorage.jingle = JSON.stringify(save); } catch {} };
 
 // --- Scene -----------------------------------------------------------------
@@ -76,7 +78,7 @@ const lands = {
   snow: { title: ['Jingle', 'the Christmas train'], who: 'jingle', names: SNOW_NAMES, group: snowG, stops: world.stops, station: world.station, home: HOMES.snow, prog: save, paints: PAINTS, start: () => new Path(segs.A, world.station.s + 5), goal: 'To the big tree!', beam: V(0, 0, 25), swaps: [{ ...STOPS.jingle, to: 'thai' }] },
   thai: { title: ['Mali', 'the train from Thailand'], who: 'mali', names: ['elephant', 'gibbon', 'buffalo', 'hornbill', 'cat'], group: thaiG, stops: thai.stops, station: thai.station, home: HOMES.thai, prog: save.thai, paints: STYLES.mali.paints, start: () => new Path(STOPS.mali.seg, STOPS.mali.s), goal: 'To the river!', beam: V(thai.station.pos.x, 0, thai.station.pos.z + 14), swaps: [{ ...STOPS.mali, to: 'snow' }], place: thai, icon: '🏮' },
 };
-const FAR = { china, canada, california, ukraine, norway, japan, moon, garden }; // lands that are built when she comes near
+const FAR = { china, canada, california, ukraine, norway, japan, moon, garden, core }; // lands that are built when she comes near
 for (const [id, f] of Object.entries(FAR)) { lands[id] = { ...f, id, far: true, prog: save[id], paints: STYLES[f.who].paints, home: HOMES[id], swaps: [] }; for (const q of f.swaps) lands[q.from ?? id].swaps.push(q); }
 const raising = new Set(); // lands being built right now
 const built = () => Object.values(lands).filter(l => l.train);
@@ -84,7 +86,7 @@ const giveTrain = (id, l, engine, cars = []) => { l.id = id; l.path = l.start();
 giveTrain('snow', lands.snow); giveTrain('thai', lands.thai);
 const voyages = { ferry: new Ferry(scene), aurora: new SkyRide(scene, segs.vU, segs.vU.nearest(-333, 420), segs.uY, segs.uY.nearest(52, 349), { rider: 'canada', far: 'ukraine', seconds: 36, lines: ['lights', 'top'], ways: [[[95, 16, 352], [122, 40, 374], [108, 62, 404], [40, 74, 428], [-60, 78, 440], [-180, 72, 452], [-300, 52, 458], [-395, 35, 452], [-432, 25, 437], [-420, 17, 424]], [[-285, 20, 421], [-235, 42, 428], [-180, 66, 432], [-125, 72, 418], [-85, 58, 392], [-50, 32, 366], [-20, 10, 352]]] }),
   sleigh: new SkyRide(scene, segs.nS, segs.nS.nearest(57, 836), segs.EY, segs.EY.nearest(71, 81), { rider: 'norway', far: 'snow', seconds: 46, lines: ['reindeer', 'stars'], deer: true, ways: [[[92, 9, 75], [104, 22, 58], [98, 38, 36], [74, 52, 18], [40, 62, 14], [4, 70, 40], [-18, 76, 100], [-24, 78, 200], [-20, 80, 420], [-30, 78, 620], [-66, 64, 760], [-84, 44, 812], [-66, 24, 835], [-34, 12, 836]], [[92, 13, 829], [116, 30, 806], [116, 48, 770], [92, 62, 720], [60, 74, 620], [24, 80, 440], [0, 80, 280], [-30, 76, 190], [-66, 64, 140], [-80, 50, 106], [-64, 36, 86], [-38, 22, 81], [-12, 9.5, 81]]] }),
-  rocket: new Rocket(scene, camera, MOON_HOME, MOON_PORT), bud: new Bud(scene, camera, GARDEN_HOME, GARDEN_PORT),
+  rocket: new Rocket(scene, camera, MOON_HOME, MOON_PORT), bud: new Bud(scene, camera, GARDEN_HOME, GARDEN_PORT), drill: new Drill(scene, camera, CORE_HOME, CORE_PORT),
   cranes: new SkyRide(scene, segs.jV, segs.jV.nearest(-654, -102), segs.vY, segs.vY.nearest(-490, 615), { rider: 'japan', far: 'canada', seconds: 42, lines: ['paper', 'thousand'], cranes: true, ways: [[[-448, 12, 607], [-428, 22, 580], [-444, 30, 540], [-500, 34, 480], [-580, 36, 380], [-650, 38, 240], [-720, 36, 90], [-772, 30, -20], [-790, 22, -72], [-764, 13, -100], [-730, 8.5, -103]], [[-612, 13, -98], [-584, 23, -72], [-582, 32, -20], [-612, 38, 90], [-660, 40, 240], [-672, 36, 400], [-656, 28, 520], [-622, 18, 590], [-580, 10, 613]]] }) }, BEYOND = ['canada', 'california', 'ukraine', 'norway'];
 let land = lands.snow, train = land.train, path = land.path; const jingle = lands.snow.train, P = () => land.prog;
 // Where she begins: Christmas time belongs to Jingle; otherwise where she left off, and newcomers start inside the mountain
@@ -97,7 +99,7 @@ const leftOff = save.pos && save.pos[0] === startLand && segs[save.pos[1]] ? new
 function bookmark() { if (!playing || flight || cine) return; const e = path.locate(path.d); save.pos = [land.id, e.seg.name, Math.round((path.d - e.start) * 10) / 10]; store(); }
 setInterval(bookmark, 4000); addEventListener('pagehide', bookmark); document.addEventListener('visibilitychange', bookmark);
 if (leftOff && startLand !== 'snow') lands[startLand].start = () => leftOff; if (leftOff && lands[startLand].train) lands[startLand].path = lands[startLand].train.path = leftOff; path = land.path;
-if (BEYOND.includes(startLand)) { voyages.ferry.set(1); lands.thai.train.carry = voyages.ferry.carry; } if (['ukraine', 'norway'].includes(startLand)) voyages.aurora.set(1); if (!['moon', 'garden'].includes(startLand)) voyages.rocket.set(1); if (startLand !== 'garden') voyages.bud.set(1); buildMoonport(snowG);
+if (BEYOND.includes(startLand)) { voyages.ferry.set(1); lands.thai.train.carry = voyages.ferry.carry; } if (['ukraine', 'norway'].includes(startLand)) voyages.aurora.set(1); if (!['moon', 'garden'].includes(startLand)) voyages.rocket.set(1); if (startLand !== 'garden') voyages.bud.set(1); if (startLand !== 'core') voyages.drill.set(1); buildMoonport(snowG); buildDrillPort(snowG);
 if (!leftOff && startLand === 'snow' && !xmas && (save.at === 'station' || (!save.asked && !save.riders.length))) lands.snow.path = path = land.train.path = new Path(STOPS.jingle.seg, STOPS.jingle.s);
 
 // --- Particles -------------------------------------------------------------
@@ -294,7 +296,7 @@ let toldT; function told_you(icon) { const e = $('#said'); e.textContent = icon;
 const COMMANDS = {
   reset: ['🧹', askErase], stop: ['✋', () => setLever(0)], go: ['⬆️', () => setLever(Math.max(2, lever))], back: ['⬇️', () => setLever(-1)], faster: ['🚀', () => setLever(lever < 0 ? 1 : lever + 1)], slower: ['🐢', () => setLever(lever > 0 ? lever - 1 : 0)],
   follow: ['👁️', () => setView(0)], roof: ['🔝', () => setView(1)], cabin: ['🏠', () => setView(2)], above: ['☁️', () => setView(3)],
-  world: ['🗺️', () => wmap.toggle()], fly: ['🪽', () => fly()], land: ['🛬', () => comeDown()], change: ['🔁', () => change()], tunnel: ['🚇', () => crossing(['thai', 'snow'], 0)], mountain: ['⛰️', () => { setSwitch(switches[0], 1); setSwitch(switches[8], 0); setSwitch(switches[2], 1); }], reindeer: ['🦌', toReindeer], moon: ['🚀', toMoon], garden: ['🌸', toGarden], left: ['👈', () => choose(0)], right: ['👉', () => choose(1)], tune: ['🎵', () => audio.nextSong()], whistle: ['🎺', () => { whistle(true); setTimeout(() => whistle(false), 900); }],
+  world: ['🗺️', () => wmap.toggle()], fly: ['🪽', () => fly()], land: ['🛬', () => comeDown()], change: ['🔁', () => change()], tunnel: ['🚇', () => crossing(['thai', 'snow'], 0)], mountain: ['⛰️', () => { setSwitch(switches[0], 1); setSwitch(switches[8], 0); setSwitch(switches[2], 1); }], reindeer: ['🦌', toReindeer], moon: ['🚀', toMoon], garden: ['🌸', toGarden], core: ['🦕', toCore], left: ['👈', () => choose(0)], right: ['👉', () => choose(1)], tune: ['🎵', () => audio.nextSong()], whistle: ['🎺', () => { whistle(true); setTimeout(() => whistle(false), 900); }],
   puff: ['💨', () => { for (let i = 0; i < 9; i++) setTimeout(() => { sfx.chuff(0.9); puff(train.loco.group.localToWorld(train.loco.chimney.clone()), V(Math.random() * 2 - 1, 4.5 + Math.random() * 2, Math.random() * 2 - 1), 2.4, 2.6); }, (i % 3) * 90 + Math.floor(i / 3) * 420); }],
 };
 /** To the reindeer, who fly between Christmas and Norway. From elsewhere: the way that leads towards them. */
@@ -302,6 +304,8 @@ const COMMANDS = {
 function toMoon() { if (land === lands.snow) { setSwitch(switches[0], 1); setSwitch(switches[8], 1); setSwitch(switches[9], 0); } else if (land === lands.moon) { const sw = switches.find(q => q.land === 'moon' && q.cross === 'snow'); setSwitch(sw, sw.out); } else if (land === lands.garden) { const sw = switches.find(q => q.land === 'garden' && q.cross); setSwitch(sw, sw.out); } }
 /** The Garden Planet lies behind the Moon: first the way to the rocket, then the way to the flower. */
 function toGarden() { if (land === lands.moon) { setSwitch(switches.find(q => q.land === 'moon' && !q.cross), 0); const sw = switches.find(q => q.cross === 'garden'); setSwitch(sw, sw.out); } else if (land !== lands.garden) toMoon(); }
+/** Down to the dinosaurs: the drill train stands beside the Christmas tunnel. In the middle of the Earth: the way up again. */
+function toCore() { if (land === lands.core) { const sw = switches.find(q => q.land === 'core' && q.cross); setSwitch(sw, sw.out); } else crossing(['snow', 'thai']); }
 function toReindeer() { for (const to of ['norway', 'snow']) { const sw = switches.find(q => (q.land ?? 'snow') === land.id && q.cross === to); if (!sw) continue; if (land === lands.snow) { setSwitch(switches[0], 1); setSwitch(switches[9], 1); } return setSwitch(sw, sw.out); } }
 /** Set the way to a neighbour land. */
 function crossing(to) { const sw = switches.find(q => (q.land ?? 'snow') === land.id && to.includes(q.cross)) ?? switches.find(q => (q.land ?? 'snow') === land.id && q.cross); if (sw) setSwitch(sw, sw.out); }
@@ -519,7 +523,7 @@ const FITS = {
   wild: () => onMountain() !== null, loop: () => onMountain() !== null, help: () => land === lands.snow && bunny.state === 'wait' && !cine, rolling: () => roll.on, fly: () => !!flight, soon: () => flySoon, head: () => look.active && driving() && !cine, look: () => look.active && !driving() && !cine, talk: () => talk.active && !cine, santa: () => !!cine, gift: () => cine?.stage === 'gift',
 };
 const PATIENT = new Set(['more', 'all', 'santa', 'gift', 'help', 'missing']), GROUND = new Set(['friends', 'slow', 'missed', 'choose', 'village', 'missing', 'help', 'wild', 'loop', 'tunnel', 'arrive', 'swap', 'sea', 'market', 'water', 'bridge', 'ferry', 'back', 'wallway']);
-const plainId = id => id.replace(/^(mali|long|cedar|sunny|sonia|fjell|sakura|luna|flora)_/, '').replace(/^(swap|over)_.*/, '$1');
+const plainId = id => id.replace(/^(mali|long|cedar|sunny|sonia|fjell|sakura|luna|flora|ember)_/, '').replace(/^(swap|over)_.*/, '$1');
 say.as = id => (land.who !== 'jingle' && LINES[land.who + '_' + id] ? land.who + '_' + id : id);
 say.fits = (raw, waited, id = plainId(raw)) => !FITS[id] || (FITS[id]() && !(flight && GROUND.has(id)) && (PATIENT.has(id) || waited < 7));
 function story(dt) {
@@ -562,7 +566,7 @@ const mapEl = $('#map'), TREE_SVG = '<path d="M12 1l5 7h-2.5l4 5.5H16l4.5 6H14V2
 const VIEWBOX = { ...Object.fromEntries(Object.entries(FAR).map(([k, f]) => [k, f.map])), snow: '-108 -99 214 200', cave: '-268 -86 186 168', thai: '-444 -88 190 192' }, onMap = l => [...l.stops, ...(l === lands.snow ? [{ ...world.wild.stop, name: 'bunny' }] : [])];
 /** The stations where trains are changed: a small badge with the picture of the land they lead to. The one under the mountain has its own sign.
     With a box (the world map) they are bigger and stay inside it. */
-const haltPins = (l, box) => l.swaps.filter(q => ![segs.T, segs.K1].includes(q.seg)).map(q => { const p = q.seg.at(q.s, new THREE.Vector3()), size = box ? box[2] / 125 : 1, m = 12 * size; if (box) { p.x = Math.max(box[0] + m, Math.min(box[0] + box[2] - m, p.x)); p.z = Math.max(box[1] + m, Math.min(box[1] + box[3] - m, p.z)); } return `<g class="halt" transform="translate(${p.x.toFixed(1)} ${p.z.toFixed(1)}) scale(${size})"><circle r="10.5"/><text y="4.6" font-size="13" text-anchor="middle">${lands[q.to].icon ?? '🎄'}</text></g>`; }).join('');
+const haltPins = (l, box) => l.swaps.filter(q => q.seg !== segs.K1 && q.seg !== segs.T || q.voyage).map(q => { const p = q.seg.at(q.s, new THREE.Vector3()), size = box ? box[2] / 125 : 1, m = 12 * size; if (box) { p.x = Math.max(box[0] + m, Math.min(box[0] + box[2] - m, p.x)); p.z = Math.max(box[1] + m, Math.min(box[1] + box[3] - m, p.z)); } return `<g class="halt" transform="translate(${p.x.toFixed(1)} ${p.z.toFixed(1)}) scale(${size})"><circle r="10.5"/><text y="4.6" font-size="13" text-anchor="middle">${lands[q.to].icon ?? '🎄'}</text></g>`; }).join('');
 mapEl.innerHTML = `<svg viewBox="${VIEWBOX.snow}">${Object.values(segs).map(s => `<path class="rail" d="${line(s.pts.filter((_, i) => i % 6 === 0 || i === s.count))}"/>`).join('')}<path class="way"/>${Object.values(lands).map(l => l.far ? `<text class="tree" data-n="tree" data-l="${l.id}" x="${l.beam.x}" y="${l.beam.z + 9}" font-size="26" text-anchor="middle">${l.icon}</text>` : `<g class="tree" data-n="tree" data-l="${l.id}"><g transform="translate(${l.beam.x - 13} ${l.beam.z - 18}) scale(1.15)">${l === lands.snow ? TREE_SVG : '<circle cx="12" cy="11" r="9" fill="#ff8a3c"/><path d="M8 2h8v3H8zM8 18h8v3H8z" fill="#ffd34d"/>'}</g></g>`).join('')}<g data-station="1"><circle cx="-190" cy="5" r="11" fill="#ffd34d"/><path d="M-196 9v-6a6 6 0 0112 0v6z" fill="#7a4a12"/></g>${Object.values(lands).map(l => `<g data-halts="${l.id}">${haltPins(l)}</g>`).join('')}${built().flatMap(l => onMap(l).map(s => `<image data-n="${s.name}" data-l="${l.id}" href="${pics[s.name]}" x="${s.pos.x - 12}" y="${s.pos.z - 13}" width="24" height="24"/>`)).join('')}<circle class="me" r="6"/></svg>`;
 const mapSvg = mapEl.querySelector('svg'), inBox = (a, p, m = 0) => p.x > a.x0 - m && p.x < a.x1 + m && p.z > a.z0 - m && p.z < a.z1 + m;
 function mapFriends(l) { const NS = 'http://www.w3.org/2000/svg'; for (const q of l.stops) { const e = document.createElementNS(NS, 'image'); Object.entries({ 'data-n': q.name, 'data-l': l.id, href: pics[q.name], x: q.pos.x - 12, y: q.pos.z - 13, width: 24, height: 24 }).forEach(([k, v]) => e.setAttribute(k, v)); mapSvg.insertBefore(e, mapEl.querySelector('.me')); } }
@@ -586,8 +590,8 @@ function findGoal() {
   walk(here.seg, here.start - path.d, [], new Map()); return best;
 }
 /** Under the mountain the next stop is the platform where trains are changed. */
-function swapGoal() { for (const q of land.swaps) { if (q === justCame) continue; const o = path.offsetTo(q.seg, q.s), e = path.locate(path.d); if (o === null || e.seg !== q.seg || o < -170 || o > 13) continue; return { name: 'swap', who: lands[q.to].who, stop: { seg: q.seg, s: q.s + 3, pos: q.seg.at(q.s + 3, new THREE.Vector3()) }, dist: -o, chain: [q.seg], turns: new Map() }; } return null; }
-const NAMED = { blackbear: 'black bear', otter: 'sea otter', sealion: 'sea lion', foxcub: 'fox cub', monkey: 'golden monkey', dragon: 'little dragon', shiba: 'shiba dog', moonrabbit: 'moon rabbit', tanuki: 'tanuki', sika: 'bowing deer', macaque: 'snow monkey', waterbear: 'water bear', moonmouse: 'mouse', dot: 'Dot', honey: 'Honey', twirl: 'Twirl', lacy: 'Lacy', bolt: 'Bolt' }; // a name of one's own needs no "the"
+function swapGoal() { for (const q of [...land.swaps].sort((a, b) => (path.offsetTo(b.seg, b.s) ?? -999) - (path.offsetTo(a.seg, a.s) ?? -999))) { if (q === justCame) continue; const o = path.offsetTo(q.seg, q.s), e = path.locate(path.d); if (o === null || e.seg !== q.seg || o < -170 || o > 13) continue; return { name: 'swap', who: lands[q.to].who, stop: { seg: q.seg, s: q.s + 3, pos: q.seg.at(q.s + 3, new THREE.Vector3()) }, dist: -o, chain: [q.seg], turns: new Map() }; } return null; }
+const NAMED = { blackbear: 'black bear', otter: 'sea otter', sealion: 'sea lion', foxcub: 'fox cub', monkey: 'golden monkey', dragon: 'little dragon', shiba: 'shiba dog', moonrabbit: 'moon rabbit', tanuki: 'tanuki', sika: 'bowing deer', macaque: 'snow monkey', waterbear: 'water bear', moonmouse: 'mouse', dot: 'Dot', honey: 'Honey', twirl: 'Twirl', lacy: 'Lacy', bolt: 'Bolt', trike: 'Trike', rex: 'Rex', stego: 'Stego', longneck: 'Longneck', ptera: 'Ptera' }; // a name of one's own needs no "the"
 function guide() {
   const on = playing && !filming() && !flight;
   if (playing && time > guideT) {
@@ -725,9 +729,10 @@ const swapBtn = $('#swap'); swapBtn.onclick = () => change(); let offered = null
 function travelStory() {
   const near_ = rollingIn(); if (wantSwap) { const q = land.swaps.find(k => k.to === wantSwap), o = q && rollingIn() === q ? path.offsetTo(q.seg, q.s) : null; look.yield(); if (o === null) wantSwap = null; else if (parked()) change(wantSwap); else setLever(o < -7 && train.speed < 3 ? 1 : 0); } const far_ = k => { const o = path.offsetTo(k.seg, k.s); return o === null || Math.abs(o) > 60; }; /* well clear of where the offer begins (-42) and ends (24) */ if (justCame === true) justCame = land.swaps.find(k => !far_(k)) ?? false; if (justCame && far_(justCame)) justCame = false; const q = near_ === justCame ? null : near_; if (q !== offered) { offered = q; swapBtn.classList.toggle('up', !!q); if (q) { raise(q.to, true); const l = lands[q.to]; swapBtn.innerHTML = `<img alt="" data-pic="${l.who}" src="${pics[l.who] ?? 'data:,'}"><b>⇄</b><em>Drive ${l.title[0]}!</em>`; swapBtn.setAttribute('aria-label', 'Drive ' + l.who); void voicesFor(l.who); say('swap_' + q.to, { now: true }); if (save.at !== 'station') { save.at = 'station'; store(); } } }
   for (const sw of switches) if (sw.cross && (sw.land ?? 'snow') === land.id && !lands[sw.cross].train && path.list.some(e => e.seg === sw.options[sw.out]) && path.locate(path.d).seg === sw.options[sw.out]) raise(sw.cross);
+  if (land === lands.snow && !lands.core.train) { const o = path.offsetTo(segs.T, DRILL_STOP); if (o !== null && o > -130 && o < 0) raise('core'); } // Ember should stand at her platform when we come
   for (const s of land.swaps) { const o = path.offsetTo(s.seg, s.s); if (o === null || !lands[s.to].train) continue; const l = lands[s.to], other = l.swaps.find(x => x.to === land.id);
     if (o > -130 && o < 60) { if (l.at !== other) beside(s.to); }
-    if (o > -60 && o < -24 && lever > 0 && !['norway', 'moon', 'garden'].includes(s.to) && ![lands.moon, lands.garden].includes(land)) once('arrive', 2); if (o > 60 && save.at === 'station') { save.at = land.id; store(); for (const sw of switches) if (sw.cross && (sw.land ?? 'snow') === land.id) setSwitch(sw, 1 - sw.out); } }
+    if (o > -60 && o < -24 && lever > 0 && !['norway', 'moon', 'garden', 'core'].includes(s.to) && ![lands.moon, lands.garden, lands.core].includes(land)) once('arrive', 2); if (o > 60 && save.at === 'station') { save.at = land.id; store(); for (const sw of switches) if (sw.cross && (sw.land ?? 'snow') === land.id) setSwitch(sw, 1 - sw.out); } }
   if (land === lands.snow) { const o = path.offsetTo(segs.T, T_IN + 26); if (o !== null && o > 0 && o < 8 && lever > 0) once('inside', 2); return; }
   for (const [id, seg, s, a, b, n, dark] of land.cues ?? []) { const q = path.offsetTo(segs[seg], s); if (q !== null && q > a && q < b && lever > 0) { if (dark && dusk < 1) dusk = dark; once(id, n ?? 1); } }
   if (land !== lands.thai) return;
@@ -797,7 +802,7 @@ function guests(to) {
   caveG.updateMatrixWorld(true); ride.forEach((f, i) => { f.joy = 6; if (to !== lands.snow) i === ride.length - 1 ? move(f.mesh, to.train.wagons.at(-1).seat, V(0.42, 0, -0.95), 0.3, 1.2, 0.72) : move(f.mesh, caveG, seats[i], -Math.PI / 2 + (i % 2 ? 2.6 : 0.5), 0.5 + i * 0.35, 1.15); else move(f.mesh, jingle.wagons[f.wagon].seat, V(0, 0, 0), 0, 0.5 + i * 0.3, 1.15); });
   if (bunny.state === 'ride') to !== lands.snow ? move(bunny.mesh, caveG, seats[5], 1, 2, 0.62) : move(bunny.mesh, jingle.wagons.at(-1).seat, V(0.5, 0, -0.95), 0.3, 1.6, 0.62); return out;
 }
-function landFinale() { P().done = true; store(); refresh(); cine = { t: 0, s: 0, stage: 'party' }; land.place.party = 0.01; fire = land === lands.moon ? 4 : 22; /* the Moon keeps its sky clear for the Earth */ friends.forEach(f => (f.joy = 30)); orbit.yaw = orbit.pitch = 0; sfx.ding(); audio.restartMusic(); say('done', { now: true }); }
+function landFinale() { P().done = true; store(); refresh(); cine = { t: 0, s: 0, stage: 'party' }; land.place.party = 0.01; fire = land === lands.moon ? 4 : land === lands.core ? 0 : 22; /* the Moon keeps its sky clear for the Earth, and a cave has no sky */ friends.forEach(f => (f.joy = 30)); orbit.yaw = orbit.pitch = 0; sfx.ding(); audio.restartMusic(); say('done', { now: true }); }
 
 /** Now and then the other train flies by and toots. */
 let passing = null, passT = 45;
@@ -829,12 +834,12 @@ function lightness(dt) {
 }
 function surroundings(dt) {
   const x = camera.position.x, inHere = !playing ? land !== lands.snow || path.locate(path.d).seg === segs.T : indoors(), c = inHere ? Math.min(smooth(-103, -122, x), smooth(-263, -244, x)) : 0, evening = (land.place?.party > 0 && cine) || dusk > 0 || day.evening ? 0.12 : 1; dayNow += (evening - dayNow) * Math.min(1, dt * (dusk > 0 ? 2 : day.evening ? 0.25 : 0.8)); const z = camera.position.z, off = a => Math.hypot(Math.max(a.x0 - x, 0, x - a.x1), Math.max(a.z0 - z, 0, z - a.z1)); let farL = null, farK = 0; for (const l of Object.values(lands)) if (l.far) { const k = smooth(95, 0, off(l.area)); if (k > farK) { farK = k; farL = l; } }
-  const { rocket, bud } = voyages; if (rocket.under) { farK = rocket.space; farL = lands.moon; } else if (bud.under) { farK = 1; farL = lands[bud.world]; } space = farL?.airless ? farK : 0; audio.vacuum(space > 0.5);
+  const { rocket, bud, drill } = voyages; if (rocket.under) { farK = rocket.space; farL = lands.moon; } else if (bud.under) { farK = 1; farL = lands[bud.world]; } else if (drill.under && drill.inside) { farK = 1; farL = lands.core; } space = farL?.airless ? farK : 0; audio.vacuum(space > 0.5);
   const away = Math.max(farK, smooth(-125, -235, x)), d = away * (farL?.airless ? 1 : Math.max(0.12, dayNow));
   const e = path.locate(path.d), s = path.d - e.start, mine = land === lands.snow, close = mine ? e.seg === segs.T && s > T_IN - 95 || (path.offsetTo(segs.T, T_OUT) ?? 99) < 60 : e.seg === segs.K1 || (path.offsetTo(segs.K1, K_OUT) ?? 99) < 70 || (e.seg === segs.K4);
   overThere.visible = !!offered && !cine && !!lands[offered.to].train && voyages[offered.voyage]?.rider !== land.id; if (overThere.visible) { const t = lands[offered.to].train.loco.group.position; overThere.position.set(t.x, t.y + 7.4 + Math.abs(Math.sin(time * 3)) * 1.2, t.z); overThere.rotation.y = time * 1.5; }
   caveG.visible = !flight && close || !playing && inHere; mountain.darks.forEach(q => (q.visible = !caveG.visible));
-  snowG.visible = flight && land !== lands.moon ? x > -300 : land === lands.moon && x < 290 || (land === lands.norway && z < 340 && x > -190) || mine && (!inHere || x > -150 || (e.seg === segs.T && (s < T_IN + 45 || s > T_OUT - 45))); thaiG.visible = off(THAI_BOX) < (flight || cine?.stage === 'voyage' ? 230 : 120) && (flight || (!mine && (!inHere || x < -230)));
+  snowG.visible = flight && land !== lands.moon ? x > -300 : land === lands.moon && x < 290 || land === lands.core && x < 500 || (land === lands.norway && z < 340 && x > -190) || mine && (!inHere || x > -150 || (e.seg === segs.T && (s < T_IN + 45 || s > T_OUT - 45))); thaiG.visible = off(THAI_BOX) < (flight || cine?.stage === 'voyage' ? 230 : 120) && (flight || (!mine && (!inHere || x < -230)));
   for (const l of built()) if (l.far) l.group.visible = off(l.area) < (flight || cine?.stage === 'voyage' ? 210 : 130);
   for (const l of built()) if (l !== land) l.train.show(!!l.train.route || !!l.at && (![segs.T, segs.K1].includes(l.at.seg) || caveG.visible)); if (!playing && inHere) { lands.snow.train.show(true); lands.thai.train.show(true); }
   flakes.visible = c < 0.5 && away < 0.5; flakes.material.opacity = 0.85 * (1 - smooth(0.1, 0.5, away));
@@ -843,7 +848,7 @@ function surroundings(dt) {
   hemi.color.copy(col('sky')); hemi.groundColor.copy(col('low')); hemi.intensity = num('hemi'); sun.color.copy(col('sun')); sun.intensity = num('power'); scene.fog.color.copy(col('fog')); scene.fog.near = num('near'); scene.fog.far = num('far'); seaK += ((camera.position.y < -1 && underSea(20, 20) ? 1 : 0) - seaK) * Math.min(1, dt * 3); if (seaK > 0.01) { scene.fog.color.lerp(seaFog.set(land.place?.sea?.dark ?? '#1f7f9f'), seaK); scene.fog.near += (14 - scene.fog.near) * seaK; scene.fog.far += (105 - scene.fog.far) * seaK; } beamDir.copy(SUN).lerp(DOWN, c).normalize();
   const env = d > 0.5 ? morningSky : eveningSky; if (scene.environment !== env) scene.environment = env; scene.environmentIntensity = 0.55 * (0.25 + 0.75 * Math.abs(d * 2 - 1)) * (1 - c * 0.35);
   if (space > 0) { const q = EARTH.eclipse * space, dark = land === lands.moon ? (land.place?.shade ?? 0) * space : 0; sun.intensity *= (1 - 0.95 * q) * (1 - 0.93 * dark); hemi.intensity *= (1 + 0.35 * q) * (1 - 0.45 * dark); hemi.color.lerp(mixA.set('#ff6a3c'), q * 0.85); hemi.groundColor.lerp(mixA.set('#7a2418'), q * 0.8); scene.environmentIntensity *= 1 - space * (0.6 + 0.25 * Math.max(q, dark)); }
-  world.heavens.at(camera, time, Math.max(d, space)); rocket.deep = bud.under ? bud.deep : 0; bud.px = ratio * viewH() / 700; rocket.heavens(space, time); bud.heavens(time); audio.echo(c);
+  world.heavens.at(camera, time, Math.max(d, space)); rocket.deep = bud.under ? bud.deep : 0; bud.px = ratio * viewH() / 700; rocket.heavens(space, time); bud.heavens(time); drill.heavens(time); audio.echo(c);
 }
 
 // --- Every frame -------------------------------------------------------------
@@ -902,6 +907,7 @@ function step(dt) {
   if (snowG.visible && (smokeT -= dt) < 0) { smokeT = 0.45; const s = world.smokers[Math.floor(Math.random() * world.smokers.length)]; if (s.distanceTo(camera.position) < 90) puff(s, V(0.3, 1.1, 0.2), 1.1, 3.4); }
   for (const l of built()) if (l === land || l.train.shown || (l.group.visible && flight)) l.friends.forEach(f => { f.joy = Math.max(0, f.joy - dt); const talk = say.speaker === f.name ? 0.5 : 0; animate(f.mesh, time * (f.state === 'ride' ? 6.5 : 4) + f.phase, Math.min(1, f.joy + talk)); if (f.state === 'wait') f.mesh.position.y = f.stop.pos.y + Math.abs(Math.sin(time * 5 + f.phase)) * 0.45 * Math.min(1, f.joy); f.beacon.material.opacity = 0.42 + 0.2 * Math.sin(time * 4); });
   for (const [o, w] of wob) { w.t += dt; const k = Math.sin(w.t * 22) * Math.exp(-w.t * 5) * 0.16; o.scale.set(w.s * (1 - k), w.s * (1 + k), w.s * (1 - k)); if (w.t > 1.1) { o.scale.setScalar(w.s); wob.delete(o); } }
+  if (land === lands.core) { while (land.place?.sounds.length) sfx[land.place.sounds.shift()](); friends.forEach(f => { f.mesh.userData.egg.visible = !P().done; }); } // the eggs are in the nest now
   if (fire > 0) { fire -= dt; if (Math.random() < dt * 2.6) { rockets.burst(land === lands.snow ? V((Math.random() - 0.5) * 70, 26 + Math.random() * 16, 5 - Math.random() * 25) : V(land.beam.x + (Math.random() - 0.5) * 70, land.beam.y + 26 + Math.random() * 16, land.beam.z + (Math.random() - 0.5) * 40), 130, [PARTY[Math.floor(Math.random() * 6)], PARTY[Math.floor(Math.random() * 6)]], 15, 2, 4); sfx.boom(); } }
   santaStory(dt);
   dusk = Math.max(0, dusk - dt); if (starWait > 0 && (starWait -= dt) <= 0) { starT = 2.4; sfx.star(); }

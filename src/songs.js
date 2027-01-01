@@ -80,6 +80,16 @@ export const TUNES = {
       A.5 B.5 C'.5 A.5 | A.5 E.5 E1 | E.5 G.5 B.5 G.5 | A1 A1 | C'.5 C'.5 G.5 G.5 | B.5 G.5 D1 | E.5 F.5 G.5 B.5 | A2 |
       E.5 A.5 C'.5 A.5 | F.5 A.5 D'1 | B.5 G.5 E.5 G.5 | A.5 C'.5 E1 | G.5 C'.5 G.5 E.5 | D.5 G.5 B1 | E.5 G.5 B.5 G.5 | A2`),
   ],
+  core: [
+    song('The Dinosaur Stomp', 4, 0.9, 'C C F C F C G G C C F C F C G C', `
+      C1 C1 E1 G1 | A1 G1 E2 | F1 F1 A1 C'1 | G3 E1 | F1 A1 C'1 A1 | G1 E1 C2 | D1 E1 F1 A1 | G4 |
+      C1 C1 E1 G1 | A1 G1 E2 | F1 F1 A1 C'1 | G3 E1 | F1 A1 C'1 A1 | G1 E1 C2 | D1 D1 b1 D1 | C4`),
+    song('Egg Lullaby', 3, 0.64, 'C Am F G C Am Dm G F C F C Am F G C', `
+      G2 E1 | A2 E1 | F1 A1 C'1 | B3 | G2 E1 | A2 C'1 | F1 E1 F1 | D3 | A1 C'1 A1 | G2 E1 | A1 C'1 A1 | G3 | E1 G1 A1 | C'1 A1 F1 | E1 D1 b1 | C3`),
+    song('Down, Down, Down', 4, 1, 'C G Am F C F G C F C G C F C G C', `
+      C'.5 C'.5 B.5 B.5 A1 G1 | B.5 B.5 A.5 A.5 G2 | A.5 A.5 G.5 G.5 E1 C1 | F1 A1 C'2 | G.5 G.5 E.5 E.5 C1 E1 | F.5 F.5 A.5 A.5 C'1 A1 | G1 B1 D'1 B1 | C'4 |
+      A1 C'1 A1 F1 | G1 C'1 G1 E1 | D1 G1 B1 G1 | E1 G1 C'2 | A.5 A.5 G.5 G.5 F1 A1 | G.5 G.5 F.5 F.5 E1 G1 | F1 D1 b1 D1 | C4`),
+  ],
   garden: [
     song('The Garden Waltz', 3, 0.72, 'C Am F G C Em F G Am Em F C F C G C', `
       E1 G1 C'1 | B1 A1 E1 | F1 A1 C'1 | B2 G1 | E1 G1 C'1 | B1 G1 E1 | A1 G1 F1 | G3 | C'1 B1 A1 | G2 E1 | A1 G1 F1 | E2 C1 | F1 A1 C'1 | G1 E1 C1 | D1 F1 b1 | C3`),
